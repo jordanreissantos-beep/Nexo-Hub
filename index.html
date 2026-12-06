@@ -141,11 +141,21 @@
 
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-slate-900">Fila de Atendimento</h2>
             <div class="flex items-center gap-2">
-              <input id="leadSearch" oninput="renderLeads()" type="text" placeholder="Filtrar empresa ou cidade..." class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs" />
+              <h2 class="text-sm font-bold text-slate-900">Fila de Atendimento</h2>
+              <button type="button" onclick="purgeInvalidLeads()" class="px-2 py-0.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-[11px] font-semibold transition">
+                Limpar Inválidos
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="leadSearch" oninput="debouncedRenderLeads()" type="text" placeholder="Filtrar empresa ou cidade..." class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs" />
+              <select id="leadStatusFilter" onchange="resetLeadPaginationAndRender()" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white font-medium">
+                <option value="ACTIVE">Ativos</option>
+                <option value="DISCARDED">Descartados</option>
+                <option value="ALL_STATUS">Todos Status</option>
+              </select>
               
-              <select id="leadCrmFilter" onchange="renderLeads()" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white">
+              <select id="leadCrmFilter" onchange="resetLeadPaginationAndRender()" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white">
                 <option value="ALL">Todos CRMs</option>
                 <option value="Planilha / CNPJá">Planilha / CNPJá</option>
                 <option value="HubSpot">HubSpot</option>
@@ -159,7 +169,7 @@
                 <option value="Ploomes">Ploomes</option>
               </select>
     
-              <select id="leadOwnerFilter" onchange="renderLeads()" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white">
+              <select id="leadOwnerFilter" onchange="resetLeadPaginationAndRender()" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white">
                 <option value="ALL">Todos</option>
                 <option value="Jordan">Jordan</option>
                 <option value="Francine">Francine</option>
@@ -519,7 +529,8 @@
           if (remoteLeads.length > 0) {
             state.leads = remoteLeads;
             localStorage.setItem("tonhub_leads", JSON.stringify(state.leads));
-            renderLeads();
+            sanitizeStoredLeads();
+    renderLeads();
           }
           setConnectionStatus("online");
         }, () => {
@@ -671,11 +682,122 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       window.open(url, "_blank");
     }
 
+    let visibleLeadsLimit = 30;
+    let _searchDebounceTimer = null;
+
+    function isBogusLeadText(str) {
+      const s = String(str || "").trim();
+      if (!s) return true;
+      // Detecta trechos de código JS/HTML/CSS que não deveriam virar lead
+      const codePatterns = [
+        /showToast\s*\(/i,
+        /navigator\.clipboard/i,
+        /prazoLabel\s*\)/i,
+        /(const|let|var|function|return|async|await|document\.|window\.|localStorage)/,
+        /<\/?[a-z][\w-]*(\s|>)/i,
+        /class="[^"]*"/,
+        /=>|\{\s*$|^\s*\}\);?$/
+      ];
+      return codePatterns.some((rx) => rx.test(s));
+    }
+
+    function sanitizeStoredLeads() {
+      const beforeCount = state.leads.length;
+      state.leads = state.leads.filter((l) => {
+        const hasValidCnpj = String(l.cnpj || "").replace(/\D/g, "").length === 14;
+        const hasValidPhone = String(l.telefone || "").replace(/\D/g, "").length >= 10;
+        const combined = `${l.empresa || ""} ${l.tomador || ""} ${l.razaoSocial || ""}`;
+        if (hasValidCnpj || hasValidPhone) return !isBogusLeadText(l.empresa);
+        return !isBogusLeadText(combined) && String(l.empresa || "").trim().length >= 3;
+      });
+      if (state.leads.length !== beforeCount) {
+        localStorage.setItem("tonhub_leads", JSON.stringify(state.leads));
+      }
+    }
+
+    function purgeInvalidLeads() {
+      const before = state.leads.length;
+      const kept = [];
+      const removedIds = [];
+      state.leads.forEach((l) => {
+        const hasValidCnpj = String(l.cnpj || "").replace(/\D/g, "").length === 14;
+        const hasValidPhone = String(l.telefone || "").replace(/\D/g, "").length >= 10;
+        const combined = `${l.empresa || ""} ${l.tomador || ""} ${l.razaoSocial || ""}`;
+        const invalid = (!hasValidCnpj && !hasValidPhone && isBogusLeadText(combined)) || isBogusLeadText(l.empresa);
+        if (invalid) {
+          removedIds.push(l.id);
+        } else {
+          kept.push(l);
+        }
+      });
+      state.leads = kept;
+      if (state.selectedLeadId && removedIds.includes(state.selectedLeadId)) {
+        state.selectedLeadId = null;
+      }
+      localStorage.setItem("tonhub_leads", JSON.stringify(state.leads));
+      if (db && removedIds.length) {
+        const batch = db.batch();
+        removedIds.slice(0, 450).forEach((id) => {
+          batch.delete(db.collection("tonhub_leads").doc(String(id)));
+        });
+        batch.commit().catch(() => {});
+      }
+      visibleLeadsLimit = 30;
+      renderLeads();
+      const diff = before - kept.length;
+      showToast(diff > 0 ? `${diff} registro(s) inválido(s) removido(s)!` : "Nenhum registro inválido encontrado.");
+    }
+
     function saveLeadToCloud(lead) {
       localStorage.setItem("tonhub_leads", JSON.stringify(state.leads));
       if (db) {
-        db.collection("tonhub_leads").doc(lead.id).set(lead, { merge: true }).catch(() => {});
+        db.collection("tonhub_leads").doc(String(lead.id)).set(lead, { merge: true }).catch(() => {});
       }
+    }
+
+    function saveLeadsBatchToCloud(leadsArr) {
+      localStorage.setItem("tonhub_leads", JSON.stringify(state.leads));
+      if (!db || !leadsArr.length) return;
+      // Envia em blocos de até 400 documentos para evitar sobrecarga de rede/UI
+      for (let i = 0; i < leadsArr.length; i += 400) {
+        const chunk = leadsArr.slice(i, i + 400);
+        const batch = db.batch();
+        chunk.forEach((item) => {
+          const ref = db.collection("tonhub_leads").doc(String(item.id));
+          batch.set(ref, item, { merge: true });
+        });
+        batch.commit().catch(() => {});
+      }
+    }
+
+    function discardLead(id, event) {
+      if (event) event.stopPropagation();
+      const idx = state.leads.findIndex((l) => String(l.id) === String(id));
+      if (idx === -1) return;
+      state.leads[idx] = {
+        ...state.leads[idx],
+        status: "Descartado",
+        discardedAt: new Date().toISOString()
+      };
+      if (String(state.selectedLeadId) === String(id)) {
+        state.selectedLeadId = null;
+      }
+      saveLeadToCloud(state.leads[idx]);
+      renderLeads();
+      showToast("Lead descartado.");
+    }
+
+    function restoreLead(id, event) {
+      if (event) event.stopPropagation();
+      const idx = state.leads.findIndex((l) => String(l.id) === String(id));
+      if (idx === -1) return;
+      state.leads[idx] = {
+        ...state.leads[idx],
+        status: "Novo"
+      };
+      saveLeadToCloud(state.leads[idx]);
+      renderLeads();
+      showToast("Lead restaurado para a fila ativa.");
     }
 
     function cleanVal(v) {
@@ -689,16 +811,17 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
         return sociosMap[cnpjDigits].join(", ");
       }
       const explicitSocio = cleanVal(rowObj.socio || rowObj.tomador || rowObj.responsavel || rowObj.proprietario);
-      if (explicitSocio) return explicitSocio;
+      if (explicitSocio && !isBogusLeadText(explicitSocio)) return explicitSocio;
       // Em Empresário Individual / MEI, a Razão Social costuma vir como "XX.XXX.XXX NOME COMPLETO"
       const matchEI = razao.match(/^\d{2}\.?\d{3}\.?\d{3}\s+(.+)$/);
-      if (matchEI && matchEI[1]) return matchEI[1].trim();
-      return razao || "Responsável não informado";
+      if (matchEI && matchEI[1] && !isBogusLeadText(matchEI[1])) return matchEI[1].trim();
+      if (razao && !isBogusLeadText(razao)) return razao;
+      return "Responsável não informado";
     }
 
     function formatWhatsApp(rawPhone) {
       const digits = String(rawPhone || "").replace(/\D/g, "");
-      if (!digits) return { display: "", waUrl: "" };
+      if (!digits || digits.length < 10) return { display: "", waUrl: "" };
       const withCountry = digits.startsWith("55") ? digits : ("55" + digits);
       return {
         display: digits,
@@ -710,10 +833,19 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       const cnpjDigits = String(rawItem.cnpj || "").replace(/\D/g, "");
       const razao = cleanVal(rawItem.razaoSocial || rawItem.razao_social || rawItem.empresa);
       const fantasia = cleanVal(rawItem.nomeFantasia || rawItem.nome_fantasia || rawItem.estabelecimento);
-      const nomeEstabelecimento = fantasia || razao || "Estabelecimento sem nome";
+      const nomeEstabelecimento = fantasia || razao || "";
+      const wa = formatWhatsApp(cleanVal(rawItem.telefone || rawItem.telefonePrincipal || rawItem.phone));
+
+      if (!nomeEstabelecimento || isBogusLeadText(nomeEstabelecimento)) {
+        if (cnpjDigits.length !== 14 && !wa.display) return null;
+      }
+
+      const finalEmpresa = (!isBogusLeadText(nomeEstabelecimento) && nomeEstabelecimento)
+        ? nomeEstabelecimento
+        : (cnpjDigits.length === 14 ? `CNPJ ${cnpjDigits}` : "");
+      if (!finalEmpresa) return null;
+
       const tomador = extractDecisionMaker(rawItem, razao, sociosMap);
-      const telRaw = cleanVal(rawItem.telefone || rawItem.telefonePrincipal || rawItem.phone);
-      const wa = formatWhatsApp(telRaw);
       const porte = cleanVal(rawItem.porte) || "Não informado";
       const segmento = cleanVal(rawItem.segmento || rawItem.atividade || rawItem.cnae) || "Segmento não informado";
       const enderecoParts = [
@@ -729,12 +861,12 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       const situacao = cleanVal(rawItem.situacao) || "Ativa";
       const abertura = cleanVal(rawItem.abertura) || "";
       const crm = cleanVal(rawItem.crm) || document.getElementById("importCrmSource")?.value || "Planilha / CNPJá";
-      const id = cnpjDigits || ("lead_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
+      const id = cnpjDigits.length === 14 ? cnpjDigits : ("lead_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7));
 
       return {
         id,
         cnpj: cnpjDigits,
-        empresa: nomeEstabelecimento,
+        empresa: finalEmpresa,
         razaoSocial: razao,
         nomeFantasia: fantasia,
         tomador,
@@ -753,18 +885,28 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
 
     function ingestLeadsBatch(items, sociosMap = {}) {
       let added = 0;
+      const newlyAdded = [];
+      const seenCnpjs = new Set(state.leads.map((x) => x.cnpj).filter(Boolean));
+      const seenPhones = new Set(state.leads.map((x) => x.telefone).filter(Boolean));
+
       items.forEach((item) => {
         const lead = buildCleanLead(item, sociosMap);
-        const exists = state.leads.some((x) =>
-          (lead.cnpj && x.cnpj === lead.cnpj) ||
-          (lead.telefone && x.telefone === lead.telefone && lead.empresa.toLowerCase() === x.empresa.toLowerCase())
-        );
-        if (!exists && (lead.cnpj || lead.telefone || lead.empresa !== "Estabelecimento sem nome")) {
-          state.leads.unshift(lead);
-          saveLeadToCloud(lead);
+        if (!lead) return;
+        const dupCnpj = lead.cnpj && seenCnpjs.has(lead.cnpj);
+        const dupPhone = lead.telefone && seenPhones.has(lead.telefone);
+        if (!dupCnpj && !dupPhone) {
+          if (lead.cnpj) seenCnpjs.add(lead.cnpj);
+          if (lead.telefone) seenPhones.add(lead.telefone);
+          newlyAdded.push(lead);
           added++;
         }
       });
+
+      if (newlyAdded.length) {
+        state.leads = [...newlyAdded, ...state.leads];
+        saveLeadsBatchToCloud(newlyAdded);
+      }
+      visibleLeadsLimit = 30;
       renderLeads();
       return added;
     }
@@ -782,7 +924,6 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
             const data = new Uint8Array(e.target.result);
             const wb = XLSX.read(data, { type: "array" });
 
-            // Mapear sócios se existir aba Sócios
             const sociosMap = {};
             if (wb.SheetNames.includes("Sócios")) {
               const sRows = XLSX.utils.sheet_to_json(wb.Sheets["Sócios"], { header: 1, defval: "" });
@@ -969,9 +1110,7 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
               return { ...parsed, fonte: p.name };
             }
           }
-        } catch (_) {
-          // tenta próximo provedor gratuito sem limite de 50 créditos
-        }
+        } catch (_) {}
       }
       return null;
     }
@@ -989,15 +1128,13 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
         statusEl.textContent = "Não foi possível consultar este CNPJ nas bases públicas agora.";
         return;
       }
-      const novo = {
-        id: digits,
+      const novo = buildCleanLead({
         cnpj: digits,
         empresa: info.empresa,
         telefone: info.telefone,
-        cidade: info.cidade,
-        operador: state.operador,
-        status: "Novo"
-      };
+        endereco: info.cidade
+      });
+      if (!novo) return;
       state.leads = [novo, ...state.leads.filter((x) => x.id !== digits)];
       saveLeadToCloud(novo);
       renderLeads();
@@ -1011,11 +1148,38 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       showToast("Cliente vinculado ao simulador.");
     }
 
+    function debouncedRenderLeads() {
+      clearTimeout(_searchDebounceTimer);
+      _searchDebounceTimer = setTimeout(() => {
+        visibleLeadsLimit = 30;
+        renderLeads();
+      }, 160);
+    }
+
+    function resetLeadPaginationAndRender() {
+      visibleLeadsLimit = 30;
+      renderLeads();
+    }
+
+    function loadMoreLeads() {
+      visibleLeadsLimit += 40;
+      renderLeads();
+    }
+
     function renderLeads() {
-      const q = (document.getElementById("leadSearch")?.value || "").toLowerCase();
+      const q = (document.getElementById("leadSearch")?.value || "").toLowerCase().trim();
       const owner = document.getElementById("leadOwnerFilter")?.value || "ALL";
       const crmFilter = document.getElementById("leadCrmFilter")?.value || "ALL";
+      const statusFilter = document.getElementById("leadStatusFilter")?.value || "ACTIVE";
+
+      const activeLeadsCount = state.leads.filter((l) => l.status !== "Descartado").length;
+      document.getElementById("leadCountBadge").textContent = activeLeadsCount;
+
       const filtered = state.leads.filter((l) => {
+        const isDiscarded = l.status === "Descartado";
+        if (statusFilter === "ACTIVE" && isDiscarded) return false;
+        if (statusFilter === "DISCARDED" && !isDiscarded) return false;
+
         const matchOwner = owner === "ALL" || l.operador === owner;
         const matchCrm = crmFilter === "ALL" || (l.crm || "Planilha / CNPJá") === crmFilter;
         const blob = `${l.empresa} ${l.tomador || ""} ${l.segmento || ""} ${l.porte || ""} ${l.endereco || l.cidade || ""} ${l.cnpj || ""} ${l.crm || ""}`.toLowerCase();
@@ -1023,16 +1187,18 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
         return matchOwner && matchCrm && matchText;
       });
 
-      document.getElementById("leadCountBadge").textContent = state.leads.length;
       const container = document.getElementById("leadsList");
       if (!filtered.length) {
-        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">Nenhum lead na fila.</div>`;
+        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">Nenhum lead encontrado neste filtro.</div>`;
         return;
       }
-      container.innerHTML = filtered.map((l) => {
+
+      const slice = filtered.slice(0, visibleLeadsLimit);
+      const cardsHtml = slice.map((l) => {
+        const isDiscarded = l.status === "Descartado";
         const waHref = l.whatsappUrl || (l.telefone ? `https://wa.me/55${String(l.telefone).replace(/\D/g, "")}` : "");
         return `
-        <div onclick="selectLead('${l.id}')" class="cursor-pointer p-3.5 rounded-xl border ${state.selectedLeadId === l.id ? "border-emerald-500 bg-emerald-50/40" : "border-slate-200 hover:bg-slate-50"} space-y-2 transition">
+        <div onclick="selectLead('${l.id}')" class="cursor-pointer p-3.5 rounded-xl border ${state.selectedLeadId === l.id ? "border-emerald-500 bg-emerald-50/40" : "border-slate-200 hover:bg-slate-50"} ${isDiscarded ? "opacity-75 bg-slate-50/70" : ""} space-y-2">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div class="text-xs font-bold text-slate-900">${l.empresa}</div>
@@ -1041,6 +1207,7 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
+              ${isDiscarded ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">Descartado</span>` : ""}
               <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${l.crm || "Planilha / CNPJá"}</span>
               <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${l.porte || "Porte N/I"}</span>
             </div>
@@ -1055,13 +1222,32 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
             <span class="text-slate-500">
               ${l.cnpj ? `CNPJ: ${l.cnpj}` : ""} ${l.telefone ? `• Tel: ${l.telefone}` : ""}
             </span>
-            ${waHref ? `<a href="${waHref}" target="_blank" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
-              <i class="fa-brands fa-whatsapp"></i> WhatsApp
-            </a>` : ""}
+            <div class="flex items-center gap-1.5">
+              ${waHref ? `<a href="${waHref}" target="_blank" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
+                <i class="fa-brands fa-whatsapp"></i> WhatsApp
+              </a>` : ""}
+              ${!isDiscarded
+                ? `<button type="button" onclick="discardLead('${l.id}', event)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">
+                    <i class="fa-solid fa-trash-can"></i> Descartar
+                  </button>`
+                : `<button type="button" onclick="restoreLead('${l.id}', event)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold">
+                    Restaurar
+                  </button>`
+              }
+            </div>
           </div>
         </div>
       `;
       }).join("");
+
+      const remaining = filtered.length - slice.length;
+      const moreBtnHtml = remaining > 0
+        ? `<button type="button" onclick="loadMoreLeads()" class="w-full py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">
+            Carregar mais leads (${remaining} restante(s))
+           </button>`
+        : "";
+
+      container.innerHTML = cardsHtml + moreBtnHtml;
     }
 
     function populateLinkInputs() {
