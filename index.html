@@ -439,18 +439,12 @@
       {
         id: "s1",
         title: "Diagnóstico Curto & Economia",
-        body: "Oi, {empresa}! Aqui é {operador}, do Ton (Grupo Stone). Vi o perfil de vocês e montei uma condição bem enxuta no Ton Top: Pix 0,00%, débito em {debito} ({prazo}) e crédito 1x a partir de {credito1x}, sem aluguel.
-
-Link com 5% OFF: {link}
-
-Hoje vocês preferem receber no próximo dia útil ou na hora?"
+        body: "Oi, {empresa}! Aqui é {operador}, do Ton (Grupo Stone). Vi o perfil de vocês e montei uma condição bem enxuta no Ton Top: Pix 0,00%, débito em {debito} ({prazo}) e crédito 1x a partir de {credito1x}, sem aluguel.\n\nLink com 5% OFF: {link}\n\nHoje vocês preferem receber no próximo dia útil ou na hora?"
       },
       {
         id: "s2",
         title: "Revisão de Taxa Atual",
-        body: "Fala, {empresa}! Sou {operador} do Ton. Muita gente deixa dinheiro na mesa só por não ajustar a faixa e o prazo. Na simulação de vocês, o Pix é 0,00% e o débito fica em {debito} ({prazo}) com 5% OFF aqui: {link}
-
-Quanto gira mais ou menos no cartão por mês para eu conferir o líquido exato?"
+        body: "Fala, {empresa}! Sou {operador} do Ton. Muita gente deixa dinheiro na mesa só por não ajustar a faixa e o prazo. Na simulação de vocês, o Pix é 0,00% e o débito fica em {debito} ({prazo}) com 5% OFF aqui: {link}\n\nQuanto gira mais ou menos no cartão por mês para eu conferir o líquido exato?"
       }
     ];
 
@@ -924,8 +918,7 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
 
     function loadSampleLeads() {
       document.getElementById("rawLeadsInput").value =
-        "45.891.234/0001-12; Barbearia Corte Fino; (71) 99284-1122; Camaçari - BA
-" +
+        "45.891.234/0001-12; Barbearia Corte Fino; (71) 99284-1122; Camaçari - BA\n" +
         "12.345.678/0001-90; Mercadinho Sol Nascente; (71) 98811-4455; Camaçari - BA";
       extractLeads();
     }
@@ -1116,7 +1109,7 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
           <div class="border border-slate-200 rounded-xl p-3.5 space-y-2 bg-slate-50/50">
             <div class="flex items-center justify-between">
               <strong class="text-xs font-bold text-slate-900">${s.title}</strong>
-              <button onclick="navigator.clipboard?.writeText(\`${filled.replace(/`/g, "\`")}\`); showToast('Script copiado!')" class="text-xs font-semibold text-emerald-700 hover:underline">
+              <button onclick="navigator.clipboard?.writeText(`${filled.replace(/`/g, "`")}`); showToast('Script copiado!')" class="text-xs font-semibold text-emerald-700 hover:underline">
                 Copiar
               </button>
             </div>
