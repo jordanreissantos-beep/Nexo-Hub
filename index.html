@@ -36,13 +36,13 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="setOperador('Jordan')" id="btnOpJordan" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-emerald-600 text-white border-emerald-600">
+        <button type="button" onclick="setOperador('Jordan')" id="btnOpJordan" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-emerald-600 text-white border-emerald-600">
           <i class="fa-solid fa-user mr-1"></i> Jordan
         </button>
-        <button onclick="setOperador('Francine')" id="btnOpFrancine" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+        <button type="button" onclick="setOperador('Francine')" id="btnOpFrancine" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
           <i class="fa-solid fa-user mr-1"></i> Francine
         </button>
-        <button onclick="switchTab('config')" title="Configurações & Sincronização" class="p-2 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 transition">
+        <button type="button" onclick="switchTab('config')" title="Configurações & Sincronização" class="p-2 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 transition">
           <i class="fa-solid fa-gear text-sm"></i>
         </button>
       </div>
@@ -50,16 +50,16 @@
 
     <!-- Navegação por Abas -->
     <div class="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-slate-100">
-      <button onclick="switchTab('leads')" id="tab-leads" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap">
+      <button type="button" onclick="switchTab('leads')" id="tab-leads" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap">
         <i class="fa-solid fa-users mr-1.5"></i> Garimpo & Leads <span id="leadCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px]">0</span>
       </button>
-      <button onclick="switchTab('simulador')" id="tab-simulador" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+      <button type="button" onclick="switchTab('simulador')" id="tab-simulador" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
         <i class="fa-solid fa-calculator mr-1.5"></i> Simulador & Tabela
       </button>
-      <button onclick="switchTab('links')" id="tab-links" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+      <button type="button" onclick="switchTab('links')" id="tab-links" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
         <i class="fa-solid fa-link mr-1.5"></i> Biblioteca de Links
       </button>
-      <button onclick="switchTab('scripts')" id="tab-scripts" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+      <button type="button" onclick="switchTab('scripts')" id="tab-scripts" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
         <i class="fa-solid fa-comment-dots mr-1.5"></i> Scripts & Objeções
       </button>
     </div>
@@ -72,7 +72,7 @@
         <span class="w-2 h-2 rounded-full bg-rose-600 inline-block"></span>
         <span>Sem conexão com a nuvem — operando em modo local.</span>
       </div>
-      <button onclick="initFirebaseSync()" class="px-2.5 py-1 rounded bg-rose-600 text-white font-semibold hover:bg-rose-700 transition">
+      <button type="button" onclick="initFirebaseSync()" class="px-2.5 py-1 rounded bg-rose-600 text-white font-semibold hover:bg-rose-700 transition">
         Reconectar
       </button>
     </div>
@@ -92,7 +92,7 @@
             <p class="text-xs text-slate-500">Cole linhas com CNPJ, nome, telefone ou cidade. Remove duplicados automaticamente.</p>
             <textarea id="rawLeadsInput" rows="4" placeholder="Ex.: 45.891.234/0001-12; Barbearia Corte Fino; (71) 99284-1122; Camaçari - BA" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
             <div class="flex flex-wrap gap-2">
-              <button onclick="extractLeads()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 px-3 rounded-xl transition">
+              <button type="button" onclick="extractLeads()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 px-3 rounded-xl transition">
                 <i class="fa-solid fa-bolt mr-1"></i> Extrair & Jogar na Fila
               </button>
               
@@ -119,7 +119,7 @@
               </label>
             </div>
     
-              <button onclick="loadSampleLeads()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2 px-3 rounded-xl transition">
+              <button type="button" onclick="loadSampleLeads()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2 px-3 rounded-xl transition">
                 Exemplo
               </button>
             </div>
@@ -131,7 +131,7 @@
             </h2>
             <div class="flex gap-2">
               <input id="cnpjLookupInput" type="text" maxlength="18" placeholder="00.000.000/0001-91" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button onclick="lookupCNPJ()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
+              <button type="button" onclick="lookupCNPJ()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
                 Buscar
               </button>
             </div>
@@ -186,8 +186,8 @@
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">1. Tipo de Cliente</label>
             <div class="grid grid-cols-2 gap-1.5">
-              <button onclick="setTipoCliente('CNPJ')" id="btnTipoCNPJ" class="py-2 px-2.5 rounded-xl text-xs font-semibold border bg-emerald-600 text-white border-emerald-600">CNPJ</button>
-              <button onclick="setTipoCliente('CPF')" id="btnTipoCPF" class="py-2 px-2.5 rounded-xl text-xs font-semibold border bg-white text-slate-700 border-slate-300">CPF</button>
+              <button type="button" onclick="setTipoCliente('CNPJ')" id="btnTipoCNPJ" class="py-2 px-2.5 rounded-xl text-xs font-semibold border bg-emerald-600 text-white border-emerald-600">CNPJ</button>
+              <button type="button" onclick="setTipoCliente('CPF')" id="btnTipoCPF" class="py-2 px-2.5 rounded-xl text-xs font-semibold border bg-white text-slate-700 border-slate-300">CPF</button>
             </div>
           </div>
 
@@ -205,8 +205,8 @@
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">3. Prazo de Recebimento</label>
             <div class="grid grid-cols-2 gap-1.5">
-              <button onclick="setPrazo('1_DIA_UTIL')" id="btnPrazo1DU" class="py-2 px-2 rounded-xl text-xs font-semibold border bg-emerald-600 text-white border-emerald-600">1 Dia Útil</button>
-              <button onclick="setPrazo('NA_HORA')" id="btnPrazoHora" class="py-2 px-2 rounded-xl text-xs font-semibold border bg-white text-slate-700 border-slate-300">Na Hora</button>
+              <button type="button" onclick="setPrazo('1_DIA_UTIL')" id="btnPrazo1DU" class="py-2 px-2 rounded-xl text-xs font-semibold border bg-emerald-600 text-white border-emerald-600">1 Dia Útil</button>
+              <button type="button" onclick="setPrazo('NA_HORA')" id="btnPrazoHora" class="py-2 px-2 rounded-xl text-xs font-semibold border bg-white text-slate-700 border-slate-300">Na Hora</button>
             </div>
           </div>
 
@@ -262,10 +262,10 @@
               <textarea id="generatedMessage" rows="7" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="copyMessage()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+              <button type="button" onclick="copyMessage()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
                 <i class="fa-regular fa-copy mr-1"></i> Copiar Mensagem
               </button>
-              <button onclick="sendWhatsApp()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+              <button type="button" onclick="sendWhatsApp()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
                 <i class="fa-brands fa-whatsapp mr-1"></i> Abrir no WhatsApp
               </button>
             </div>
@@ -296,7 +296,7 @@
             <h2 class="text-base font-bold text-slate-900">Biblioteca de Links Renda Ton (5% OFF)</h2>
             <p class="text-xs text-slate-500">Salve os links oficiais por maquininha. Sincroniza automaticamente entre Jordan e Francine.</p>
           </div>
-          <button onclick="saveLinksLibrary()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+          <button type="button" onclick="saveLinksLibrary()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
             <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Salvar Links
           </button>
         </div>
@@ -336,7 +336,7 @@
             <h2 class="text-base font-bold text-slate-900">Playbook Consultivo & Quebra de Objeções</h2>
             <p class="text-xs text-slate-500">Variáveis disponíveis: <code class="bg-slate-100 px-1.5 py-0.5 rounded">{empresa}</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded">{operador}</code> e <code class="bg-slate-100 px-1.5 py-0.5 rounded">{link}</code>.</p>
           </div>
-          <button onclick="addCustomScript()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
+          <button type="button" onclick="addCustomScript()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
             + Novo Script
           </button>
         </div>
@@ -350,10 +350,10 @@
         <h2 class="text-base font-bold text-slate-900">Sincronização & Backup</h2>
         <p class="text-xs text-slate-500">Projeto vinculado: <strong class="text-slate-800">ton-hub-56a80</strong> (Cloud Firestore em tempo real).</p>
         <div class="flex flex-wrap gap-2">
-          <button onclick="initFirebaseSync()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+          <button type="button" onclick="initFirebaseSync()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
             Forçar Sincronização
           </button>
-          <button onclick="exportBackupJSON()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-4 py-2 rounded-xl transition">
+          <button type="button" onclick="exportBackupJSON()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-4 py-2 rounded-xl transition">
             Exportar Backup JSON
           </button>
         </div>
@@ -516,8 +516,8 @@
           clearTimeout(pingTimeout);
           const remoteLeads = [];
           snap.forEach((doc) => remoteLeads.push({ id: doc.id, ...doc.data() }));
-          if (remoteLeads.length > 0 || state.leads.length === 0) {
-            state.leads = remoteLeads.length ? remoteLeads : state.leads;
+          if (remoteLeads.length > 0) {
+            state.leads = remoteLeads;
             localStorage.setItem("tonhub_leads", JSON.stringify(state.leads));
             renderLeads();
           }
@@ -1109,7 +1109,7 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
           <div class="border border-slate-200 rounded-xl p-3.5 space-y-2 bg-slate-50/50">
             <div class="flex items-center justify-between">
               <strong class="text-xs font-bold text-slate-900">${s.title}</strong>
-              <button onclick="navigator.clipboard?.writeText(`${filled.replace(/`/g, "`")}`); showToast('Script copiado!')" class="text-xs font-semibold text-emerald-700 hover:underline">
+              <button type="button" onclick="copyScriptById('${s.id}')" class="text-xs font-semibold text-emerald-700 hover:underline">
                 Copiar
               </button>
             </div>
@@ -1117,6 +1117,29 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
           </div>
         `;
       }).join("");
+    }
+
+    function copyScriptById(id) {
+      const s = state.scripts.find((item) => item.id === id);
+      if (!s) return;
+      const faixaKey = document.getElementById("simFaixa")?.value || "ACIMA_30K";
+      const faixa = REX_RATES[faixaKey] || REX_RATES.ACIMA_30K;
+      const colIdx = state.prazo === "1_DIA_UTIL" ? 1 : 2;
+      const prazoLabel = state.prazo === "1_DIA_UTIL" ? "1 Dia Útil" : "Na Hora";
+      const debito = faixa.rows.find((r) => r[0] === "Débito")?.[colIdx] || "0,79%";
+      const credito1x = faixa.rows.find((r) => r[0] === "Crédito à vista")?.[colIdx] || "2,75%";
+      const lead = state.leads.find((l) => l.id === state.selectedLeadId);
+      const empresa = lead ? lead.empresa : "sua empresa";
+      const link = getActiveLink(document.getElementById("simMaquina")?.value || "T3 Smart");
+      const filled = s.body
+        .replace(/\{empresa\}/g, empresa)
+        .replace(/\{operador\}/g, state.operador)
+        .replace(/\{link\}/g, link)
+        .replace(/\{debito\}/g, debito)
+        .replace(/\{credito1x\}/g, credito1x)
+        .replace(/\{prazo\}/g, prazoLabel);
+      navigator.clipboard?.writeText(filled);
+      showToast("Script copiado!");
     }
 
     function addCustomScript() {
