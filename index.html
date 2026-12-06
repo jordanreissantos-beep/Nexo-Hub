@@ -620,41 +620,242 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       }
     }
 
-    function extractLeads() {
-      const raw = document.getElementById("rawLeadsInput").value.trim();
-      if (!raw) return showToast("Cole ou digite dados para garimpar.");
-      const lines = raw.split(/?
-/).filter((l) => l.trim());
+    function cleanVal(v) {
+      const s = String(v ?? "").trim();
+      return (!s || s === "-" || s.toLowerCase() === "null" || s.toLowerCase() === "undefined") ? "" : s;
+    }
+
+    function extractDecisionMaker(rowObj, razao, sociosMap) {
+      const cnpjDigits = String(rowObj.cnpj || "").replace(/\D/g, "");
+      if (cnpjDigits && sociosMap[cnpjDigits] && sociosMap[cnpjDigits].length) {
+        return sociosMap[cnpjDigits].join(", ");
+      }
+      const explicitSocio = cleanVal(rowObj.socio || rowObj.tomador || rowObj.responsavel || rowObj.proprietario);
+      if (explicitSocio) return explicitSocio;
+      // Em Empresário Individual / MEI, a Razão Social costuma vir como "XX.XXX.XXX NOME COMPLETO"
+      const matchEI = razao.match(/^\d{2}\.?\d{3}\.?\d{3}\s+(.+)$/);
+      if (matchEI && matchEI[1]) return matchEI[1].trim();
+      return razao || "Responsável não informado";
+    }
+
+    function formatWhatsApp(rawPhone) {
+      const digits = String(rawPhone || "").replace(/\D/g, "");
+      if (!digits) return { display: "", waUrl: "" };
+      const withCountry = digits.startsWith("55") ? digits : ("55" + digits);
+      return {
+        display: digits,
+        waUrl: `https://wa.me/${withCountry}`
+      };
+    }
+
+    function buildCleanLead(rawItem, sociosMap = {}) {
+      const cnpjDigits = String(rawItem.cnpj || "").replace(/\D/g, "");
+      const razao = cleanVal(rawItem.razaoSocial || rawItem.razao_social || rawItem.empresa);
+      const fantasia = cleanVal(rawItem.nomeFantasia || rawItem.nome_fantasia || rawItem.estabelecimento);
+      const nomeEstabelecimento = fantasia || razao || "Estabelecimento sem nome";
+      const tomador = extractDecisionMaker(rawItem, razao, sociosMap);
+      const telRaw = cleanVal(rawItem.telefone || rawItem.telefonePrincipal || rawItem.phone);
+      const wa = formatWhatsApp(telRaw);
+      const porte = cleanVal(rawItem.porte) || "Não informado";
+      const segmento = cleanVal(rawItem.segmento || rawItem.atividade || rawItem.cnae) || "Segmento não informado";
+      const enderecoParts = [
+        cleanVal(rawItem.logradouro),
+        cleanVal(rawItem.numero),
+        cleanVal(rawItem.complemento),
+        cleanVal(rawItem.bairro),
+        cleanVal(rawItem.cidade),
+        cleanVal(rawItem.estado || rawItem.uf),
+        cleanVal(rawItem.cep) ? "CEP " + cleanVal(rawItem.cep) : ""
+      ].filter(Boolean);
+      const endereco = cleanVal(rawItem.endereco) || enderecoParts.join(", ") || "Endereço não informado";
+      const situacao = cleanVal(rawItem.situacao) || "Ativa";
+      const abertura = cleanVal(rawItem.abertura) || "";
+      const crm = cleanVal(rawItem.crm) || document.getElementById("importCrmSource")?.value || "Planilha / CNPJá";
+      const id = cnpjDigits || ("lead_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
+
+      return {
+        id,
+        cnpj: cnpjDigits,
+        empresa: nomeEstabelecimento,
+        razaoSocial: razao,
+        nomeFantasia: fantasia,
+        tomador,
+        telefone: wa.display,
+        whatsappUrl: wa.waUrl,
+        porte,
+        segmento,
+        endereco,
+        situacao,
+        abertura,
+        crm,
+        operador: state.operador,
+        status: "Novo"
+      };
+    }
+
+    function ingestLeadsBatch(items, sociosMap = {}) {
       let added = 0;
-
-      lines.forEach((line) => {
-        const cnpjMatch = line.match(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/);
-        const phoneMatch = line.match(/\(?\d{2}\)?\s*9?\d{4}-?\d{4}/);
-        const parts = line.split(/[;|]/).map((s) => s.trim()).filter(Boolean);
-        const empresa = parts[1] || parts[0].replace(cnpjMatch?.[0] || "", "").trim() || "Estabelecimento";
-        const cidade = parts[3] || parts[2] || "Camaçari - BA";
-        const cnpjClean = (cnpjMatch?.[0] || "").replace(/\D/g, "");
-        const id = cnpjClean || ("lead_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
-
-        if (!state.leads.some((x) => x.id === id)) {
-          const novo = {
-            id,
-            cnpj: cnpjMatch?.[0] || "",
-            empresa,
-            telefone: phoneMatch?.[0] || "",
-            cidade,
-            operador: state.operador,
-            status: "Novo"
-          };
-          state.leads.unshift(novo);
-          saveLeadToCloud(novo);
+      items.forEach((item) => {
+        const lead = buildCleanLead(item, sociosMap);
+        const exists = state.leads.some((x) =>
+          (lead.cnpj && x.cnpj === lead.cnpj) ||
+          (lead.telefone && x.telefone === lead.telefone && lead.empresa.toLowerCase() === x.empresa.toLowerCase())
+        );
+        if (!exists && (lead.cnpj || lead.telefone || lead.empresa !== "Estabelecimento sem nome")) {
+          state.leads.unshift(lead);
+          saveLeadToCloud(lead);
           added++;
         }
       });
-
-      document.getElementById("rawLeadsInput").value = "";
       renderLeads();
-      showToast(`${added} lead(s) adicionado(s).`);
+      return added;
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      document.getElementById("fileUploadLabel").textContent = file.name;
+      const lower = file.name.toLowerCase();
+
+      if (lower.endsWith(".xlsx") || lower.endsWith(".xls")) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, { type: "array" });
+
+            // Mapear sócios se existir aba Sócios
+            const sociosMap = {};
+            if (wb.SheetNames.includes("Sócios")) {
+              const sRows = XLSX.utils.sheet_to_json(wb.Sheets["Sócios"], { header: 1, defval: "" });
+              const sHdrIdx = sRows.findIndex((r) => r.some((c) => String(c).trim().toUpperCase() === "CNPJ"));
+              if (sHdrIdx >= 0) {
+                const sHdr = sRows[sHdrIdx].map((h) => String(h).trim().toUpperCase());
+                const sCnpjIdx = sHdr.indexOf("CNPJ");
+                const sNomeIdx = sHdr.indexOf("NOME");
+                sRows.slice(sHdrIdx + 1).forEach((r) => {
+                  const c = String(r[sCnpjIdx] || "").replace(/\D/g, "");
+                  const n = cleanVal(r[sNomeIdx]);
+                  if (c && n) {
+                    sociosMap[c] = sociosMap[c] || [];
+                    if (!sociosMap[c].includes(n)) sociosMap[c].push(n);
+                  }
+                });
+              }
+            }
+
+            const targetSheetName = wb.SheetNames.includes("Estabelecimentos") ? "Estabelecimentos" : wb.SheetNames[0];
+            const ws = wb.Sheets[targetSheetName];
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+            const headerRowIdx = rows.findIndex((r) => r.some((cell) => String(cell).trim().toUpperCase() === "CNPJ"));
+            const headers = headerRowIdx >= 0 ? rows[headerRowIdx].map((h) => String(h).trim().toUpperCase()) : [];
+            const dataRows = headerRowIdx >= 0 ? rows.slice(headerRowIdx + 1) : rows;
+
+            const idxOf = (names) => headers.findIndex((h) => names.includes(h));
+            const cIdx = {
+              cnpj: idxOf(["CNPJ"]),
+              razao: idxOf(["RAZÃO SOCIAL", "RAZAO SOCIAL", "EMPRESA"]),
+              fantasia: idxOf(["NOME FANTASIA", "ESTABELECIMENTO"]),
+              tel1: idxOf(["TELEFONE PRINCIPAL", "TELEFONE", "WHATSAPP", "CELULAR"]),
+              tel2: idxOf(["TELEFONE SECUNDÁRIO", "TELEFONE SECUNDARIO"]),
+              porte: idxOf(["PORTE"]),
+              segmento: idxOf(["ATIVIDADE PRINCIPAL", "SEGMENTO", "CNAE"]),
+              logradouro: idxOf(["LOGRADOURO", "ENDEREÇO", "ENDERECO"]),
+              numero: idxOf(["NÚMERO", "NUMERO"]),
+              complemento: idxOf(["COMPLEMENTO"]),
+              bairro: idxOf(["BAIRRO"]),
+              cidade: idxOf(["CIDADE", "MUNICÍPIO", "MUNICIPIO"]),
+              uf: idxOf(["ESTADO", "UF"]),
+              cep: idxOf(["CEP"]),
+              situacao: idxOf(["SITUAÇÃO CADASTRAL", "SITUACAO CADASTRAL"]),
+              abertura: idxOf(["DATA DE ABERTURA", "ABERTURA"]),
+              crm: idxOf(["CRM", "ORIGEM", "FONTE"]),
+              socio: idxOf(["SÓCIO", "SOCIO", "TOMADOR", "RESPONSÁVEL", "RESPONSAVEL"])
+            };
+
+            const batch = dataRows.map((r) => ({
+              cnpj: cIdx.cnpj >= 0 ? r[cIdx.cnpj] : "",
+              razaoSocial: cIdx.razao >= 0 ? r[cIdx.razao] : "",
+              nomeFantasia: cIdx.fantasia >= 0 ? r[cIdx.fantasia] : "",
+              telefone: (cIdx.tel1 >= 0 && cleanVal(r[cIdx.tel1])) ? r[cIdx.tel1] : (cIdx.tel2 >= 0 ? r[cIdx.tel2] : ""),
+              porte: cIdx.porte >= 0 ? r[cIdx.porte] : "",
+              segmento: cIdx.segmento >= 0 ? r[cIdx.segmento] : "",
+              logradouro: cIdx.logradouro >= 0 ? r[cIdx.logradouro] : "",
+              numero: cIdx.numero >= 0 ? r[cIdx.numero] : "",
+              complemento: cIdx.complemento >= 0 ? r[cIdx.complemento] : "",
+              bairro: cIdx.bairro >= 0 ? r[cIdx.bairro] : "",
+              cidade: cIdx.cidade >= 0 ? r[cIdx.cidade] : "",
+              uf: cIdx.uf >= 0 ? r[cIdx.uf] : "",
+              cep: cIdx.cep >= 0 ? r[cIdx.cep] : "",
+              situacao: cIdx.situacao >= 0 ? r[cIdx.situacao] : "",
+              abertura: cIdx.abertura >= 0 ? r[cIdx.abertura] : "",
+              crm: cIdx.crm >= 0 ? r[cIdx.crm] : "",
+              socio: cIdx.socio >= 0 ? r[cIdx.socio] : ""
+            }));
+
+            const added = ingestLeadsBatch(batch, sociosMap);
+            showToast(`${added} lead(s) limpo(s) garimpado(s) na fila!`);
+          } catch (_) {
+            showToast("Não foi possível ler a planilha .XLSX.");
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      } else {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const text = String(e.target.result || "");
+          if (lower.endsWith(".json")) {
+            try {
+              const parsed = JSON.parse(text);
+              const arr = Array.isArray(parsed) ? parsed : (parsed.leads || []);
+              const added = ingestLeadsBatch(arr);
+              showToast(`${added} lead(s) limpo(s) garimpado(s) na fila!`);
+              return;
+            } catch (_) {}
+          }
+          document.getElementById("rawLeadsInput").value = text;
+          extractLeads();
+        };
+        reader.readAsText(file, "UTF-8");
+      }
+    }
+
+    function detectCRM(line) {
+      const tagMatch = line.match(/\[CRM:([^\]]+)\]/i);
+      if (tagMatch && tagMatch[1]) return tagMatch[1].trim();
+      const lower = line.toLowerCase();
+      const known = ["hubspot", "salesforce", "pipedrive", "rd station", "rdstation", "zoho", "kommo", "bitrix24", "agendor", "ploomes"];
+      for (const k of known) {
+        if (lower.includes(k)) {
+          if (k === "rdstation") return "RD Station";
+          if (k === "zoho") return "Zoho CRM";
+          return k.charAt(0).toUpperCase() + k.slice(1);
+        }
+      }
+      return document.getElementById("importCrmSource")?.value || "Planilha / CNPJá";
+    }
+
+    function extractLeads() {
+      const raw = document.getElementById("rawLeadsInput").value.trim();
+      if (!raw) return showToast("Cole ou anexe um arquivo para garimpar.");
+      const lines = raw.split(/\r?\n/).filter((l) => l.trim());
+      const items = lines.map((line) => {
+        const crm = detectCRM(line);
+        const cleanLine = line.replace(/\[CRM:[^\]]+\]/gi, "").trim();
+        const cnpjMatch = cleanLine.match(/\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/);
+        const phoneMatch = cleanLine.match(/\(?\d{2}\)?\s*9?\d{4}-?\d{4}/);
+        const parts = cleanLine.split(/[;|\t,]/).map((s) => s.trim()).filter(Boolean);
+        return {
+          cnpj: cnpjMatch ? cnpjMatch[0] : "",
+          empresa: (parts[1] && !parts[1].match(/^\d{10,11}$/)) ? parts[1] : (parts[0] || "").replace(cnpjMatch?.[0] || "", "").trim(),
+          telefone: phoneMatch ? phoneMatch[0] : "",
+          endereco: parts.slice(2).join(" • "),
+          crm
+        };
+      });
+      const added = ingestLeadsBatch(items);
+      document.getElementById("rawLeadsInput").value = "";
+      showToast(`${added} lead(s) limpo(s) adicionado(s).`);
     }
 
     function loadSampleLeads() {
@@ -665,6 +866,59 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       extractLeads();
     }
 
+    async function fetchCNPJWithFallback(digits) {
+      const providers = [
+        {
+          name: "BrasilAPI",
+          url: `https://brasilapi.com.br/api/cnpj/v1/${digits}`,
+          parse: (d) => ({
+            empresa: d.nome_fantasia || d.razao_social || "Empresa CNPJ",
+            telefone: d.ddd_telefone_1 || "",
+            cidade: `${d.municipio || ""} - ${d.uf || ""}`.trim()
+          })
+        },
+        {
+          name: "Minha Receita",
+          url: `https://minhareceita.org/${digits}`,
+          parse: (d) => ({
+            empresa: d.nome_fantasia || d.razao_social || "Empresa CNPJ",
+            telefone: d.ddd_telefone_1 || "",
+            cidade: `${d.municipio || ""} - ${d.uf || ""}`.trim()
+          })
+        },
+        {
+          name: "OpenCNPJ",
+          url: `https://opencnpj.org/${digits}`,
+          parse: (d) => {
+            const tel = Array.isArray(d.telefones) && d.telefones[0]
+              ? `${d.telefones[0].ddd || ""}${d.telefones[0].numero || ""}`
+              : (d.ddd_telefone_1 || "");
+            return {
+              empresa: d.nome_fantasia || d.razao_social || "Empresa CNPJ",
+              telefone: tel,
+              cidade: `${d.municipio || ""} - ${d.uf || ""}`.trim()
+            };
+          }
+        }
+      ];
+
+      for (const p of providers) {
+        try {
+          const res = await fetch(p.url);
+          if (res.ok) {
+            const raw = await res.json();
+            const parsed = p.parse(raw);
+            if (parsed.empresa) {
+              return { ...parsed, fonte: p.name };
+            }
+          }
+        } catch (_) {
+          // tenta próximo provedor gratuito sem limite de 50 créditos
+        }
+      }
+      return null;
+    }
+
     async function lookupCNPJ() {
       const digits = document.getElementById("cnpjLookupInput").value.replace(/\D/g, "");
       const statusEl = document.getElementById("cnpjLookupStatus");
@@ -672,27 +926,25 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
         statusEl.textContent = "Informe um CNPJ válido com 14 dígitos.";
         return;
       }
-      statusEl.textContent = "Consultando BrasilAPI...";
-      try {
-        const res = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${digits}`);
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        const novo = {
-          id: digits,
-          cnpj: digits,
-          empresa: data.nome_fantasia || data.razao_social || "Empresa CNPJ",
-          telefone: data.ddd_telefone_1 || "",
-          cidade: `${data.municipio || ""} - ${data.uf || ""}`.trim(),
-          operador: state.operador,
-          status: "Novo"
-        };
-        state.leads = [novo, ...state.leads.filter((x) => x.id !== digits)];
-        saveLeadToCloud(novo);
-        renderLeads();
-        statusEl.textContent = `Adicionado: ${novo.empresa}`;
-      } catch {
-        statusEl.textContent = "Não foi possível consultar este CNPJ agora.";
+      statusEl.textContent = "Consultando bases públicas gratuitas...";
+      const info = await fetchCNPJWithFallback(digits);
+      if (!info) {
+        statusEl.textContent = "Não foi possível consultar este CNPJ nas bases públicas agora.";
+        return;
       }
+      const novo = {
+        id: digits,
+        cnpj: digits,
+        empresa: info.empresa,
+        telefone: info.telefone,
+        cidade: info.cidade,
+        operador: state.operador,
+        status: "Novo"
+      };
+      state.leads = [novo, ...state.leads.filter((x) => x.id !== digits)];
+      saveLeadToCloud(novo);
+      renderLeads();
+      statusEl.textContent = `Adicionado (${info.fonte}): ${novo.empresa}`;
     }
 
     function selectLead(id) {
@@ -705,10 +957,13 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
     function renderLeads() {
       const q = (document.getElementById("leadSearch")?.value || "").toLowerCase();
       const owner = document.getElementById("leadOwnerFilter")?.value || "ALL";
+      const crmFilter = document.getElementById("leadCrmFilter")?.value || "ALL";
       const filtered = state.leads.filter((l) => {
         const matchOwner = owner === "ALL" || l.operador === owner;
-        const matchText = !q || `${l.empresa} ${l.cidade} ${l.cnpj}`.toLowerCase().includes(q);
-        return matchOwner && matchText;
+        const matchCrm = crmFilter === "ALL" || (l.crm || "Planilha / CNPJá") === crmFilter;
+        const blob = `${l.empresa} ${l.tomador || ""} ${l.segmento || ""} ${l.porte || ""} ${l.endereco || l.cidade || ""} ${l.cnpj || ""} ${l.crm || ""}`.toLowerCase();
+        const matchText = !q || blob.includes(q);
+        return matchOwner && matchCrm && matchText;
       });
 
       document.getElementById("leadCountBadge").textContent = state.leads.length;
@@ -717,15 +972,39 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
         container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">Nenhum lead na fila.</div>`;
         return;
       }
-      container.innerHTML = filtered.map((l) => `
-        <div onclick="selectLead('${l.id}')" class="cursor-pointer p-3 rounded-xl border ${state.selectedLeadId === l.id ? "border-emerald-500 bg-emerald-50/40" : "border-slate-200 hover:bg-slate-50"} flex items-center justify-between gap-3 transition">
-          <div>
-            <div class="text-xs font-bold text-slate-900">${l.empresa}</div>
-            <div class="text-[11px] text-slate-500">${l.cidade || ""} ${l.telefone ? "• " + l.telefone : ""}</div>
+      container.innerHTML = filtered.map((l) => {
+        const waHref = l.whatsappUrl || (l.telefone ? `https://wa.me/55${String(l.telefone).replace(/\D/g, "")}` : "");
+        return `
+        <div onclick="selectLead('${l.id}')" class="cursor-pointer p-3.5 rounded-xl border ${state.selectedLeadId === l.id ? "border-emerald-500 bg-emerald-50/40" : "border-slate-200 hover:bg-slate-50"} space-y-2 transition">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-slate-900">${l.empresa}</div>
+              <div class="text-[11px] font-semibold text-emerald-800">
+                <i class="fa-solid fa-user-tie mr-1"></i>Tomador: ${l.tomador || "Não informado"}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${l.crm || "Planilha / CNPJá"}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${l.porte || "Porte N/I"}</span>
+            </div>
           </div>
-          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${l.operador || state.operador}</span>
+
+          <div class="text-[11px] text-slate-600 space-y-0.5">
+            <div><strong class="text-slate-700">Segmento:</strong> ${l.segmento || "Não informado"}</div>
+            <div><strong class="text-slate-700">Endereço:</strong> ${l.endereco || l.cidade || "Não informado"}</div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-[11px]">
+            <span class="text-slate-500">
+              ${l.cnpj ? `CNPJ: ${l.cnpj}` : ""} ${l.telefone ? `• Tel: ${l.telefone}` : ""}
+            </span>
+            ${waHref ? `<a href="${waHref}" target="_blank" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
+              <i class="fa-brands fa-whatsapp"></i> WhatsApp
+            </a>` : ""}
+          </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     function populateLinkInputs() {
