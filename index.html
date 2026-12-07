@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TonHub • Central Comercial Renda Ton</title>
+  <!-- Tailwind CSS & SheetJS para planilhas -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -35,7 +36,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-lg font-extrabold tracking-tight text-slate-900">TonHub</h1>
-            <span id="statusDot" title="Status Local / Nuvem" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 dot-pulse"></span>
+            <span id="statusDot" title="Status Local" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 dot-pulse"></span>
             <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-[#00A868] border border-emerald-200">CRM + IA</span>
           </div>
           <p class="text-[11px] text-slate-500 font-medium">Central Comercial Renda Ton • Tabela Oficial Vigente</p>
@@ -43,6 +44,7 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <!-- Seletor de Operador -->
         <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center gap-1">
           <button type="button" onclick="setOperador('Jordan')" id="btnOpJordan" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#00A868] text-white shadow-xs">
             <i class="fa-solid fa-user mr-1"></i> Jordan
@@ -52,12 +54,14 @@
           </button>
         </div>
 
+        <!-- Botão de Configuração da Gemini API Key -->
         <button type="button" onclick="openAiConfigModal()" id="btnTopAiConfig" title="Configurar Gemini IA" class="px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition flex items-center gap-1.5 text-xs font-bold">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
           <span class="hidden sm:inline">Gemini IA</span>
           <span id="aiKeyStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
         </button>
 
+        <!-- Botão Configurações Gerais -->
         <button type="button" onclick="switchTab('config')" title="Configurações & Relatórios" class="p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
           <i class="fa-solid fa-gear text-sm"></i>
         </button>
@@ -92,7 +96,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- Coluna Esquerda: Garimpo & Consulta CNPJ -->
         <div class="lg:col-span-5 space-y-4">
-          <!-- Card Garimpo -->
+          <!-- Card Garimpo de Lista ou Planilha -->
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -250,7 +254,7 @@
                   <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
                   <div>
                     <h3 class="text-xs font-extrabold text-indigo-950">Top 5 Oportunidades Prioritárias do Dia</h3>
-                    <span id="aiQueueModelTag" class="text-[10px] font-semibold text-indigo-600">Processado via Gemini Flash-Lite</span>
+                    <span id="aiQueueModelTag" class="text-[10px] font-semibold text-indigo-600">Processado via gemini-3.5-flash-lite</span>
                   </div>
                 </div>
                 <button type="button" onclick="document.getElementById('aiQueuePriorityPanel').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 p-1">
@@ -562,8 +566,8 @@
         <div class="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="font-extrabold text-indigo-950 text-sm"><i class="fa-solid fa-wand-magic-sparkles mr-1.5 text-indigo-600"></i>Assistente Comercial Gemini IA (Roteamento Inteligente)</span>
-              <p class="text-[11px] text-slate-600 mt-0.5">Usa <strong>gemini-2.5-flash-lite</strong> para tarefas rápidas em lote e <strong>gemini-2.5-flash</strong> para propostas e leitura multimodal.</p>
+              <span class="font-extrabold text-indigo-950 text-sm"><i class="fa-solid fa-wand-magic-sparkles mr-1.5 text-indigo-600"></i>Assistente Comercial Gemini IA (Modelos Atualizados)</span>
+              <p class="text-[11px] text-slate-600 mt-0.5">Roteamento automático entre <strong>gemini-3.5-flash-lite</strong> (triagem e fila) e <strong>gemini-3.8-flash</strong> (propostas e leitura multimodal).</p>
             </div>
             <span id="configAiBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white text-slate-700 border border-slate-200">Verificando chave...</span>
           </div>
@@ -571,7 +575,7 @@
           <div id="configMaskedKeyBox" class="hidden flex items-center justify-between gap-2 bg-white border border-indigo-200 rounded-xl px-3 py-2">
             <div class="flex items-center gap-2">
               <span class="text-[10px] uppercase font-bold text-slate-400">Chave Ativa:</span>
-              <code id="configMaskedKeyText" class="text-xs font-mono font-bold text-indigo-700">AIza••••••••XXXX</code>
+              <code id="configMaskedKeyText" class="text-xs font-mono font-bold text-indigo-700">AQ.••••••••XXXX</code>
             </div>
             <button type="button" id="btnToggleConfigKeyVis" onclick="toggleKeyVisibility('config')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">
               <i class="fa-regular fa-eye mr-1"></i> Mostrar
@@ -579,7 +583,7 @@
           </div>
 
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="configGeminiKeyInput" type="password" autocomplete="off" placeholder="Cole sua chave AIzaSy..." class="flex-1 rounded-xl border border-slate-200 bg-white text-slate-900 px-3 py-2 text-xs font-mono" />
+            <input id="configGeminiKeyInput" type="password" autocomplete="off" placeholder="Cole sua chave AQ.... ou AIzaSy..." class="flex-1 rounded-xl border border-slate-200 bg-white text-slate-900 px-3 py-2 text-xs font-mono" />
             <div class="flex gap-2 shrink-0">
               <button type="button" onclick="saveGeminiApiKeyFromConfig()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition">
                 Salvar Chave
@@ -738,7 +742,7 @@
         <!-- SUB-ABA 2: ASSISTENTE COMERCIAL IA COMPLETO -->
         <div id="inspBody_ia" class="hidden space-y-4">
           <div id="aiMissingKeyNotice" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 flex items-center justify-between gap-2 text-xs text-amber-900">
-            <span><i class="fa-solid fa-key mr-1 text-amber-600"></i> Configure sua Gemini API Key gratuita/paga para ativar o copiloto.</span>
+            <span><i class="fa-solid fa-key mr-1 text-amber-600"></i> Configure sua Gemini API Key para ativar o copiloto comercial.</span>
             <button type="button" onclick="openAiConfigModal()" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold text-[11px] shrink-0">Configurar</button>
           </div>
 
@@ -859,12 +863,12 @@
         </button>
       </div>
       <p class="text-xs text-slate-500 leading-relaxed">
-        Cole sua chave da API do Google Gemini (AI Studio). Ela fica salva apenas no <code class="text-indigo-700 bg-indigo-50 px-1 rounded">localStorage</code> deste navegador e mascarada contra prints.
+        Cole sua chave da API do Google Gemini (iniciada em <code class="text-indigo-700 bg-indigo-50 px-1 rounded">AQ.</code> ou <code class="text-indigo-700 bg-indigo-50 px-1 rounded">AIza</code>). Ela fica salva apenas no <code class="text-indigo-700 bg-indigo-50 px-1 rounded">localStorage</code> deste navegador e mascarada contra prints.
       </p>
       <div id="modalMaskedKeyBox" class="hidden flex items-center justify-between gap-2 bg-slate-50 border border-indigo-200 rounded-xl px-3 py-2">
         <div class="flex items-center gap-2">
           <span class="text-[10px] uppercase font-bold text-slate-400">Chave Salva:</span>
-          <code id="modalMaskedKeyText" class="text-xs font-mono font-bold text-indigo-700">AIza••••••••XXXX</code>
+          <code id="modalMaskedKeyText" class="text-xs font-mono font-bold text-indigo-700">AQ.••••••••XXXX</code>
         </div>
         <button type="button" id="btnToggleModalKeyVis" onclick="toggleKeyVisibility('modal')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold transition">
           <i class="fa-regular fa-eye mr-1"></i> Mostrar
@@ -872,7 +876,7 @@
       </div>
       <div>
         <label class="block text-[11px] font-bold text-slate-700 mb-1">Nova Gemini API Key</label>
-        <input id="modalGeminiKeyInput" type="password" autocomplete="off" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-200 bg-slate-50 text-slate-900 px-3 py-2.5 text-xs font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        <input id="modalGeminiKeyInput" type="password" autocomplete="off" placeholder="AQ.... ou AIzaSy..." class="w-full rounded-xl border border-slate-200 bg-slate-50 text-slate-900 px-3 py-2.5 text-xs font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
       </div>
       <div class="flex items-center justify-between gap-2 pt-1">
         <button type="button" onclick="clearGeminiApiKey()" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
@@ -924,7 +928,7 @@
   </div>
 
   <!-- Toast Discreto -->
-  <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg"></div>
+  <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg max-w-[90vw] text-center"></div>
 
   <script>
     // =========================================================================
@@ -1117,7 +1121,6 @@
         }
       },
       TAPTON: {
-        // [B1_1D, B1_NH, B2_1D, B2_NH]
         "Débito": [0.57, 0.87, 1.98, 2.06],
         "Crédito à vista": [3.05, 3.08, 4.24, 4.27],
         "Parcelado em 2x": [5.75, 5.79, 6.94, 6.98],
@@ -1269,7 +1272,7 @@
       box.textContent = msg;
       box.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 2800);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3400);
     }
 
     function copyTextToClipboard(text) {
@@ -1343,7 +1346,7 @@
     }
 
     // =========================================================================
-    // 4. ROTEAMENTO INTELIGENTE DE IA (GEMINI) & PRIVACIDADE LGPD
+    // 4. ROTEAMENTO INTELIGENTE DE IA (GEMINI 3.5 FLASH-LITE / 3.8 FLASH) & LGPD
     // =========================================================================
     function getEffectiveGeminiKey() {
       return String(state.geminiApiKey || localStorage.getItem("tonhub_gemini_api_key") || "").trim();
@@ -1417,7 +1420,7 @@
 
     function saveGeminiApiKeyFromModal() {
       const key = document.getElementById("modalGeminiKeyInput").value.trim();
-      if (!key) return showToast("Cole uma Gemini API Key válida antes de salvar.");
+      if (!key || key.length < 10) return showToast("Cole uma Gemini API Key válida (AQ... ou AIza...) antes de salvar.");
       state.geminiApiKey = key;
       localStorage.setItem("tonhub_gemini_api_key", key);
       refreshAiStatusIndicators();
@@ -1427,7 +1430,7 @@
 
     function saveGeminiApiKeyFromConfig() {
       const key = document.getElementById("configGeminiKeyInput").value.trim();
-      if (!key) return showToast("Cole uma Gemini API Key válida antes de salvar.");
+      if (!key || key.length < 10) return showToast("Cole uma Gemini API Key válida (AQ... ou AIza...) antes de salvar.");
       state.geminiApiKey = key;
       localStorage.setItem("tonhub_gemini_api_key", key);
       document.getElementById("configGeminiKeyInput").value = "";
@@ -1460,9 +1463,9 @@
     }
 
     /**
-     * Roteador Inteligente de Modelos Gemini:
-     * - tier: 'lite' -> tenta `gemini-2.5-flash-lite` primeiro (maior cota diária para lote/triagem), fallback para `gemini-2.5-flash`
-     * - tier: 'pro'  -> tenta `gemini-2.5-flash` primeiro (propostas persuasivas, visão multimodal, objeções), fallback para `gemini-2.5-flash-lite`
+     * Roteador Inteligente de Modelos Gemini (Atualizado):
+     * - tier: 'lite' -> tenta `gemini-3.5-flash-lite` primeiro (maior cota diária para triagem/fila), fallback para `gemini-3.8-flash`
+     * - tier: 'pro'  -> tenta `gemini-3.8-flash` primeiro (propostas persuasivas, visão multimodal, objeções), fallback para `gemini-3.5-flash-lite`
      */
     async function callGeminiSmartRouter({ tier = "pro", systemPrompt, userPrompt, imagePart = null, jsonMode = false }) {
       const apiKey = getEffectiveGeminiKey();
@@ -1472,8 +1475,8 @@
       }
 
       const modelSequence = tier === "lite"
-        ? ["gemini-2.5-flash-lite", "gemini-2.5-flash"]
-        : ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+        ? ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
+        : ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
       const sanitizedSystem = sanitizeForAI(systemPrompt);
       const sanitizedUser = sanitizeForAI(userPrompt);
@@ -2014,7 +2017,7 @@
       renderLeads();
     }
 
-    // Abre a ficha detalhada (sem redirecionar automaticamente ao simulador)
+    // Abre a ficha detalhada primeiro (sem redirecionar automaticamente ao simulador)
     function inspectLead(id) {
       const lead = state.leads.find((l) => String(l.id) === String(id));
       if (!lead) return;
@@ -2390,7 +2393,7 @@
     }
 
     // =========================================================================
-    // 8. NOVAS FUNCIONALIDADES DE IA NO TONHUB
+    // 8. MÓDULOS DE INTELIGÊNCIA ARTIFICIAL (GEMINI 3.5 FLASH-LITE / 3.8 FLASH)
     // =========================================================================
     function buildLeadContextSummary(lead) {
       if (!lead) return "Cliente genérico sem ficha vinculada.";
