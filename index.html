@@ -120,17 +120,17 @@
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
-      <button onclick="openLinksModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">
+      <button type="button" id="btnOpenLinks" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">
         <span>Links</span>
         <span id="headerLinksCount" class="px-1.5 py-0.2 rounded-full bg-emerald-100 text-[#008245] text-[10px] font-bold">0</span>
       </button>
 
-      <button onclick="openAiModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-200 bg-[#E8F8F0] hover:bg-emerald-100 text-[#008245] transition" title="Assistente Comercial IA">
+      <button type="button" id="btnOpenAi" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-200 bg-[#E8F8F0] hover:bg-emerald-100 text-[#008245] transition" title="Assistente Comercial IA">
         <span>✨</span>
         <span>IA</span>
       </button>
 
-      <button onclick="openSettingsModal()" class="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition" title="Ajustes &amp; Tabela de Taxas">
+      <button type="button" id="btnOpenSettings" class="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition" title="Ajustes &amp; Tabela de Taxas">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -154,10 +154,10 @@
       </div>
 
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="openLeadModal()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#00A859] hover:bg-[#008245] text-white text-xs font-bold transition">
+        <button type="button" id="btnNewLead" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#00A859] hover:bg-[#008245] text-white text-xs font-bold transition">
           <span>+ Novo Lead</span>
         </button>
-        <button onclick="openImportModal()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white text-xs font-bold transition">
+        <button type="button" id="btnImportFile" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white text-xs font-bold transition">
           <span>Importar Arquivo</span>
         </button>
       </div>
@@ -168,16 +168,16 @@
           <option value="20">20</option>
           <option value="50">50</option>
         </select>
-        <button onclick="loadNextBatch()" class="col-span-5 py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
+        <button type="button" id="btnLoadBatch" class="col-span-5 py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
           Carregar Lote
         </button>
-        <button onclick="clearAllLeads()" class="col-span-4 py-2 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 transition">
+        <button type="button" id="btnClearFunnel" class="col-span-4 py-2 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 transition">
           Limpar Funil
         </button>
       </div>
 
       <div class="relative">
-        <input id="leadSearchInput" oninput="resetAndRenderLeads()" type="text" placeholder="Buscar empresa, tomador de decisão, CNPJ, telefone, segmento..." class="w-full pl-3.5 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#00A859] outline-none text-xs font-medium text-slate-800" />
+        <input id="leadSearchInput" type="text" placeholder="Buscar empresa, tomador de decisão, CNPJ, telefone, segmento..." class="w-full pl-3.5 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#00A859] outline-none text-xs font-medium text-slate-800" />
       </div>
 
       <div id="stageFilterChips" class="chip-scroll"></div>
@@ -186,7 +186,7 @@
     <div id="leadsListContainer" class="space-y-2.5"></div>
 
     <div id="loadMoreBar" class="hidden pt-1 pb-2 text-center">
-      <button onclick="loadNextBatch()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">
+      <button type="button" id="btnLoadMore" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">
         Mostrar mais leads na tela
       </button>
     </div>
@@ -200,7 +200,7 @@
           <h2 class="text-base font-extrabold text-slate-900">Simulador Comercial Ton</h2>
           <p class="text-xs text-slate-500">Fidedigno à tabela carregada • Sem taxas presumidas</p>
         </div>
-        <button onclick="openSettingsModal('rates')" class="px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-[#E8F8F0] text-[#008245] text-xs font-bold">
+        <button type="button" id="btnOpenRatesShortcut" class="px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-[#E8F8F0] text-[#008245] text-xs font-bold">
           Tabela de Taxas
         </button>
       </div>
@@ -210,13 +210,13 @@
           <p class="text-[10px] font-bold uppercase tracking-wider text-[#008245]">Lead Vinculado</p>
           <p id="simLeadBannerText" class="text-xs font-bold text-slate-800 truncate"></p>
         </div>
-        <button onclick="clearSimLead()" class="text-[11px] font-bold text-slate-600 underline shrink-0">Desvincular</button>
+        <button type="button" id="btnClearSimLead" class="text-[11px] font-bold text-slate-600 underline shrink-0">Desvincular</button>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Plano / Solução</label>
-          <select id="simPlanSelect" onchange="renderSimulation()" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800">
+          <select id="simPlanSelect" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800">
             <option value="Ton Mega+">Ton Mega+</option>
             <option value="Super Mega">Super Mega</option>
             <option value="Ton Top">Ton Top</option>
@@ -227,7 +227,7 @@
 
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Prazo de Recebimento</label>
-          <select id="simPayoutSelect" onchange="renderSimulation()" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800">
+          <select id="simPayoutSelect" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800">
             <option value="Na Hora">Na Hora (em até 1 minuto)</option>
             <option value="1 dia útil">1 dia útil</option>
           </select>
@@ -235,12 +235,12 @@
 
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Valor da Venda (R$)</label>
-          <input id="simAmountInput" type="number" step="0.01" min="1" value="1000" oninput="renderSimulation()" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800" />
+          <input id="simAmountInput" type="number" step="0.01" min="1" value="1000" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800" />
         </div>
 
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Modalidade em Destaque</label>
-          <select id="simModalitySelect" onchange="renderSimulation()" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800">
+          <select id="simModalitySelect" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800">
             <option value="pix">Pix</option>
             <option value="debito">Débito</option>
             <option value="credito_1x">Crédito à vista (1x)</option>
@@ -251,7 +251,7 @@
 
         <div class="sm:col-span-2">
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Modo de Cálculo</label>
-          <select id="simCalcModeSelect" onchange="renderSimulation()" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800">
+          <select id="simCalcModeSelect" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800">
             <option value="net">Descontar taxa do valor da venda (Valor Líquido)</option>
             <option value="gross">Repassar taxa para o cliente (Cobrar valor bruto)</option>
           </select>
@@ -267,7 +267,7 @@
           <h3 class="text-sm font-extrabold text-slate-900">Grade de Modalidades &amp; Parcelas</h3>
           <p id="simTableNotice" class="text-[11px] text-slate-500"></p>
         </div>
-        <button onclick="copySimulationSummary()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0">
+        <button type="button" id="btnCopySimulation" class="px-2.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0">
           Copiar Resumo
         </button>
       </div>
@@ -298,23 +298,23 @@
 
       <div>
         <label class="block text-[11px] font-bold text-slate-600 mb-1">Lead Selecionado para Personalizar</label>
-        <select id="scriptLeadSelect" onchange="renderScripts()" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"></select>
+        <select id="scriptLeadSelect" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"></select>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Etapa do Funil</label>
-          <select id="scriptStageSelect" onchange="renderScripts()" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"></select>
+          <select id="scriptStageSelect" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"></select>
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Segmento do Negócio</label>
-          <select id="scriptSegmentSelect" onchange="renderScripts()" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"></select>
+          <select id="scriptSegmentSelect" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"></select>
         </div>
       </div>
 
       <div>
         <label class="block text-[11px] font-bold text-slate-600 mb-1">Anexar Link Comercial (Opcional)</label>
-        <select id="scriptLinkSelect" onchange="renderScripts()" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"></select>
+        <select id="scriptLinkSelect" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"></select>
       </div>
     </div>
 
@@ -326,21 +326,21 @@
 <!-- BARRA INFERIOR DE NAVEGAÇÃO -->
 <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5">
   <div class="max-w-3xl mx-auto grid grid-cols-3 gap-1">
-    <button data-tab="leads" onclick="switchTab('leads')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[#008245] bg-[#E8F8F0] font-bold text-xs transition">
+    <button type="button" data-tab="leads" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[#008245] bg-[#E8F8F0] font-bold text-xs transition">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
       </svg>
       <span>Leads</span>
     </button>
 
-    <button data-tab="simulation" onclick="switchTab('simulation')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold text-xs transition">
+    <button type="button" data-tab="simulation" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold text-xs transition">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
       </svg>
       <span>Simulação</span>
     </button>
 
-    <button data-tab="scripts" onclick="switchTab('scripts')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold text-xs transition">
+    <button type="button" data-tab="scripts" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold text-xs transition">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
       </svg>
@@ -350,11 +350,11 @@
 </nav>
 
 <!-- MODAL: NOVO / EDITAR LEAD -->
-<div id="leadModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('leadModal')">
+<div id="leadModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
       <h3 id="leadModalTitle" class="font-extrabold text-sm text-slate-900">Novo Lead</h3>
-      <button onclick="closeModal('leadModal')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
+      <button type="button" data-close-modal="leadModal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
     </div>
     <div class="p-4 overflow-y-auto space-y-2.5 text-xs">
       <input type="hidden" id="editLeadId" />
@@ -390,10 +390,10 @@
         <div>
           <label class="block font-bold text-slate-600 mb-1">Segmento</label>
           <select id="leadSegmentInput" class="w-full p-2.5 rounded-xl border border-slate-200 bg-white">
-            <option value="Comércio & Varejo">Comércio & Varejo</option>
-            <option value="Alimentação & Bebidas">Alimentação & Bebidas</option>
-            <option value="Serviços & Oficinas">Serviços & Oficinas</option>
-            <option value="Saúde & Estética">Saúde & Estética</option>
+            <option value="Comércio &amp; Varejo">Comércio &amp; Varejo</option>
+            <option value="Alimentação &amp; Bebidas">Alimentação &amp; Bebidas</option>
+            <option value="Serviços &amp; Oficinas">Serviços &amp; Oficinas</option>
+            <option value="Saúde &amp; Estética">Saúde &amp; Estética</option>
             <option value="Outros">Outros</option>
           </select>
         </div>
@@ -423,24 +423,24 @@
       </div>
     </div>
     <div class="p-3.5 border-t border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
-      <button id="deleteLeadBtn" onclick="deleteCurrentLead()" class="hidden px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold">Excluir</button>
+      <button type="button" id="deleteLeadBtn" class="hidden px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold">Excluir</button>
       <div class="flex items-center gap-2 ml-auto">
-        <button onclick="closeModal('leadModal')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold">Cancelar</button>
-        <button onclick="saveLeadFromModal()" class="px-4 py-2 rounded-xl bg-[#00A859] text-white text-xs font-bold">Salvar Lead</button>
+        <button type="button" data-close-modal="leadModal" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold">Cancelar</button>
+        <button type="button" id="saveLeadBtn" class="px-4 py-2 rounded-xl bg-[#00A859] text-white text-xs font-bold">Salvar Lead</button>
       </div>
     </div>
   </div>
 </div>
 
 <!-- MODAL: IMPORTAR ARQUIVO UNIVERSAL -->
-<div id="importModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('importModal')">
+<div id="importModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
       <div>
         <h3 class="font-extrabold text-sm text-slate-900">Importar Arquivo de Leads</h3>
         <p class="text-[11px] text-slate-500">Qualquer planilha (.xlsx, .xls, .csv, .tsv, .txt) ou JSON</p>
       </div>
-      <button onclick="closeModal('importModal')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
+      <button type="button" data-close-modal="importModal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
     </div>
     <div class="p-4 overflow-y-auto space-y-3 text-xs">
       <div class="border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center space-y-2 bg-slate-50/70">
@@ -448,9 +448,9 @@
         <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
           <label class="px-3.5 py-2 rounded-xl bg-[#1D4ED8] text-white font-bold cursor-pointer">
             <span>Escolher Arquivo</span>
-            <input id="importFileInput" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt,.json" onchange="handleImportFile(event)" class="hidden" />
+            <input id="importFileInput" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt,.json" class="hidden" />
           </label>
-          <button onclick="downloadCsvTemplate()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold">
+          <button type="button" id="btnDownloadTemplate" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold">
             Baixar Modelo CSV
           </button>
         </div>
@@ -502,14 +502,14 @@
       </div>
     </div>
     <div class="p-3.5 border-t border-slate-200 flex items-center justify-end gap-2 bg-slate-50">
-      <button onclick="closeModal('importModal')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold">Cancelar</button>
-      <button id="confirmImportBtn" onclick="confirmImportLeads()" disabled class="px-4 py-2 rounded-xl bg-[#00A859] disabled:opacity-40 text-white text-xs font-bold">Confirmar Importação</button>
+      <button type="button" data-close-modal="importModal" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold">Cancelar</button>
+      <button type="button" id="confirmImportBtn" disabled class="px-4 py-2 rounded-xl bg-[#00A859] disabled:opacity-40 text-white text-xs font-bold">Confirmar Importação</button>
     </div>
   </div>
 </div>
 
 <!-- MODAL: ASSISTENTE COMERCIAL IA (SUGESTÕES + CHAT ESPELHADO) -->
-<div id="aiModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('aiModal')">
+<div id="aiModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-[#E8F8F0]/60">
       <div class="flex items-center gap-2 min-w-0">
@@ -520,15 +520,15 @@
         </div>
       </div>
       <div class="flex items-center gap-1">
-        <button onclick="clearAiConversation()" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white">Limpar</button>
-        <button onclick="closeModal('aiModal')" class="p-1.5 rounded-lg text-slate-500 hover:bg-white font-bold">✕</button>
+        <button type="button" id="btnClearAiChat" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white">Limpar</button>
+        <button type="button" data-close-modal="aiModal" class="p-1.5 rounded-lg text-slate-500 hover:bg-white font-bold">✕</button>
       </div>
     </div>
 
     <div class="p-3.5 overflow-y-auto space-y-3 flex-1 text-xs">
       <div>
         <label class="block text-[11px] font-bold text-slate-600 mb-1">Ancorar em Lead (Opcional)</label>
-        <select id="aiLeadSelect" onchange="renderAiPanel()" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"></select>
+        <select id="aiLeadSelect" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"></select>
       </div>
 
       <div class="space-y-1.5">
@@ -541,8 +541,8 @@
 
     <div class="p-3 border-t border-slate-200 bg-white space-y-2">
       <div class="flex gap-2">
-        <input id="aiPromptInput" type="text" placeholder="Cole o que o cliente falou ou pergunte sobre produtos, taxas e oferta..." onkeydown="if(event.key==='Enter')sendAiPrompt()" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#00A859] outline-none text-xs text-slate-800" />
-        <button onclick="sendAiPrompt()" class="px-4 py-2.5 rounded-xl bg-[#00A859] hover:bg-[#008245] text-white text-xs font-bold shrink-0">
+        <input id="aiPromptInput" type="text" placeholder="Cole o que o cliente falou ou pergunte sobre produtos, taxas e oferta..." class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#00A859] outline-none text-xs text-slate-800" />
+        <button type="button" id="btnSendAiPrompt" class="px-4 py-2.5 rounded-xl bg-[#00A859] hover:bg-[#008245] text-white text-xs font-bold shrink-0">
           Enviar
         </button>
       </div>
@@ -551,18 +551,18 @@
 </div>
 
 <!-- MODAL: LINKS COMERCIAIS -->
-<div id="linksModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('linksModal')">
+<div id="linksModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
       <h3 class="font-extrabold text-sm text-slate-900">Links de Indicação / Planos Ton</h3>
-      <button onclick="closeModal('linksModal')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
+      <button type="button" data-close-modal="linksModal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
     </div>
     <div class="p-4 overflow-y-auto space-y-3 text-xs">
       <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
         <p class="font-bold text-slate-800">Adicionar Novo Link</p>
         <input id="newLinkTitle" type="text" placeholder="Ex.: Link Ton Mega+ / Renda Extra" class="w-full p-2.5 rounded-xl border border-slate-200 bg-white" />
         <input id="newLinkUrl" type="url" placeholder="https://..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-white" />
-        <button onclick="addCommercialLink()" class="w-full py-2 rounded-xl bg-[#00A859] text-white font-bold">Salvar Link</button>
+        <button type="button" id="btnAddLink" class="w-full py-2 rounded-xl bg-[#00A859] text-white font-bold">Salvar Link</button>
       </div>
       <div id="linksListContainer" class="space-y-2"></div>
     </div>
@@ -570,11 +570,11 @@
 </div>
 
 <!-- MODAL: AJUSTES & TABELA DE TAXAS -->
-<div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('settingsModal')">
+<div id="settingsModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
       <h3 class="font-extrabold text-sm text-slate-900">Ajustes &amp; Tabela de Taxas</h3>
-      <button onclick="closeModal('settingsModal')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
+      <button type="button" data-close-modal="settingsModal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
     </div>
     <div class="p-4 overflow-y-auto space-y-4 text-xs">
       <div class="space-y-2">
@@ -595,7 +595,7 @@
             <p class="font-extrabold text-slate-800">Taxas Fidedignas por Plano e Prazo (%)</p>
             <p class="text-[11px] text-slate-500">Deixe em branco as taxas não confirmadas para não exibir valores presumidos</p>
           </div>
-          <button onclick="clearRateTableValues()" class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 font-bold text-[11px]">
+          <button type="button" id="btnClearRates" class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 font-bold text-[11px]">
             Zerar Taxas
           </button>
         </div>
@@ -603,7 +603,7 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold text-slate-600 mb-1">Plano</label>
-            <select id="rateEditPlan" onchange="loadRateEditorFields()" class="w-full p-2 rounded-xl border border-slate-200 bg-white font-bold">
+            <select id="rateEditPlan" class="w-full p-2 rounded-xl border border-slate-200 bg-white font-bold">
               <option value="Ton Mega+">Ton Mega+</option>
               <option value="Super Mega">Super Mega</option>
               <option value="Ton Top">Ton Top</option>
@@ -613,7 +613,7 @@
           </div>
           <div>
             <label class="block font-bold text-slate-600 mb-1">Prazo</label>
-            <select id="rateEditPayout" onchange="loadRateEditorFields()" class="w-full p-2 rounded-xl border border-slate-200 bg-white font-bold">
+            <select id="rateEditPayout" class="w-full p-2 rounded-xl border border-slate-200 bg-white font-bold">
               <option value="Na Hora">Na Hora</option>
               <option value="1 dia útil">1 dia útil</option>
             </select>
@@ -624,1354 +624,1478 @@
       </div>
     </div>
     <div class="p-3.5 border-t border-slate-200 flex items-center justify-end gap-2 bg-slate-50">
-      <button onclick="closeModal('settingsModal')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold">Fechar</button>
-      <button onclick="saveSettingsAndRates()" class="px-4 py-2 rounded-xl bg-[#00A859] text-white font-bold">Salvar Ajustes</button>
+      <button type="button" data-close-modal="settingsModal" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold">Fechar</button>
+      <button type="button" id="btnSaveSettingsRates" class="px-4 py-2 rounded-xl bg-[#00A859] text-white font-bold">Salvar Ajustes</button>
     </div>
   </div>
 </div>
 
 <script>
-const STORAGE_KEYS = {
-  leads: 'tonhub_v5_leads',
-  links: 'tonhub_v5_links',
-  settings: 'tonhub_v5_settings',
-  rates: 'tonhub_v5_rates',
-  aiChat: 'tonhub_v5_ai_chat'
-};
-
-const STAGES = ['Prospecção', 'Qualificação', 'Proposta', 'Fechamento'];
-const SEGMENTS = ['Comércio & Varejo', 'Alimentação & Bebidas', 'Serviços & Oficinas', 'Saúde & Estética', 'Outros'];
-const MODALITIES = [
-  { key: 'pix', label: 'Pix' },
-  { key: 'debito', label: 'Débito' },
-  { key: 'credito_1x', label: 'Crédito à vista (1x)' },
-  { key: 'parc_2x', label: 'Parcelado 2x' },
-  { key: 'parc_3x', label: 'Parcelado 3x' },
-  { key: 'parc_4x', label: 'Parcelado 4x' },
-  { key: 'parc_5x', label: 'Parcelado 5x' },
-  { key: 'parc_6x', label: 'Parcelado 6x' },
-  { key: 'parc_10x', label: 'Parcelado 10x' },
-  { key: 'parc_12x', label: 'Parcelado 12x' },
-  { key: 'parc_18x', label: 'Parcelado 18x' },
-  { key: 'parc_21x', label: 'Parcelado 21x' }
-];
-
-const AI_SUGGESTIONS = [
-  { label: 'Objeção: taxa alta', prompt: 'O cliente disse que achou a taxa alta e que já usa outra maquininha. Como responder de forma consultiva sem inventar taxas?' },
-  { label: 'Prazo: Na hora vs 1 dia útil', prompt: 'Como explicar claramente a diferença entre receber Na hora (em até 1 minuto) e em 1 dia útil para o fluxo de caixa do cliente?' },
-  { label: 'Elegibilidade Ton Top (CNPJ)', prompt: 'Quais pontos comerciais e argumentos devo usar na oferta do Ton Top para clientes com CNPJ?' },
-  { label: 'Abordar Tomador de Decisão', prompt: 'Como iniciar a conversa no WhatsApp falando direto com o tomador de decisão sem parecer robô?' },
-  { label: 'Qual plano indicar?', prompt: 'Com base no perfil do lead e na simulação ativa, qual solução/plano da Ton faz mais sentido apresentar primeiro e por quê?' },
-  { label: 'Follow-up sem insistir', prompt: 'Monte uma mensagem curta e natural de follow-up para quem visualizou ou pediu para falar depois.' }
-];
-
-let state = {
-  leads: [],
-  links: [],
-  settings: { geminiKey: '', preferWaBusiness: true },
-  rates: {},
-  aiChat: [],
-  activeStageFilter: 'Todos',
-  visibleCount: 10,
-  selectedSimLeadId: '',
-  pendingImportLeads: []
-};
-
-function createEmptyRateStructure() {
-  const plans = ['Ton Mega+', 'Super Mega', 'Ton Top', 'Link de Pagamento', 'TapTon'];
-  const payouts = ['Na Hora', '1 dia útil'];
-  const obj = {};
-  plans.forEach(plan => {
-    obj[plan] = {};
-    payouts.forEach(payout => {
-      obj[plan][payout] = {};
-      MODALITIES.forEach(m => {
-        obj[plan][payout][m.key] = null;
-      });
-    });
-  });
-  return obj;
-}
-
-function loadState() {
-  try {
-    const rawLeads = localStorage.getItem(STORAGE_KEYS.leads);
-    state.leads = rawLeads ? JSON.parse(rawLeads) : [];
-  } catch { state.leads = []; }
-
-  try {
-    const rawLinks = localStorage.getItem(STORAGE_KEYS.links);
-    state.links = rawLinks ? JSON.parse(rawLinks) : [];
-  } catch { state.links = []; }
-
-  try {
-    const rawSettings = localStorage.getItem(STORAGE_KEYS.settings);
-    if (rawSettings) state.settings = { ...state.settings, ...JSON.parse(rawSettings) };
-  } catch {}
-
-  try {
-    const rawRates = localStorage.getItem(STORAGE_KEYS.rates);
-    const base = createEmptyRateStructure();
-    if (rawRates) {
-      const parsed = JSON.parse(rawRates);
-      Object.keys(base).forEach(p => {
-        Object.keys(base[p]).forEach(pay => {
-          if (parsed[p] && parsed[p][pay]) {
-            base[p][pay] = { ...base[p][pay], ...parsed[p][pay] };
-          }
-        });
-      });
-    }
-    state.rates = base;
-  } catch {
-    state.rates = createEmptyRateStructure();
-  }
-
-  try {
-    const rawChat = localStorage.getItem(STORAGE_KEYS.aiChat);
-    state.aiChat = rawChat ? JSON.parse(rawChat) : [];
-  } catch { state.aiChat = []; }
-}
-
-function saveLeads() { localStorage.setItem(STORAGE_KEYS.leads, JSON.stringify(state.leads)); }
-function saveLinks() { localStorage.setItem(STORAGE_KEYS.links, JSON.stringify(state.links)); }
-function saveSettings() { localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings)); }
-function saveRates() { localStorage.setItem(STORAGE_KEYS.rates, JSON.stringify(state.rates)); }
-function saveAiChat() { localStorage.setItem(STORAGE_KEYS.aiChat, JSON.stringify(state.aiChat.slice(-40))); }
-
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
-}
-
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function isPlaceholderValue(val) {
-  const clean = String(val ?? '').trim().toLowerCase();
-  return !clean || ['-', '--', '---', 'n/a', 'na', 'nao informado', 'não informado', 'sem nome', 'null', 'undefined'].includes(clean);
-}
-
-function cleanPersonCandidate(raw) {
-  if (isPlaceholderValue(raw)) return '';
-  let txt = String(raw).replace(/\s+/g, ' ').trim();
-  // Remove prefixo numérico inicial típico de MEI / inscrição (ex.: "70.377.011 JONATAS CARNEIRO SOARES")
-  txt = txt.replace(/^[\d.\-\/]+\s+/, '').trim();
-  // Remove sufixos comuns de MEI
-  txt = txt.replace(/\s+(MEI|ME|EPP|LTDA|EIRELI|S\/A|SA)$/i, '').trim();
-  const establishmentTokens = /(COMERCIO|COMÉRCIO|SERVICOS|SERVIÇOS|INDUSTRIA|INDÚSTRIA|DISTRIBUIDORA|ATACADO|VAREJO|MERCADO|SUPERMERCADO|MERCADINHO|PADARIA|LANCHONETE|RESTAURANTE|PIZZARIA|BAR|OFICINA|AUTO|PECAS|PEÇAS|CLINICA|CLÍNICA|HOSPITAL|FARMACIA|DROGARIA|LOJA|STUDIO|SALAO|SALÃO|CONSTRUTORA|ENGENHARIA|TRANSPORTES|LOGISTICA|LOGÍSTICA|CONTABILIDADE|ADVOCACIA|HOLDING|PARTICIPACOES|PARTICIPAÇÕES|GRUPO|ASSOCIACAO|ASSOCIAÇÃO|IGREJA|ESCOLA|COLEGIO|COLÉGIO|LTDA|S\.A\.|EIRELI)/i;
-  if (establishmentTokens.test(txt)) return '';
-  const words = txt.split(' ').filter(w => w.length >= 2);
-  if (words.length < 2 || words.length > 6) return '';
-  return words.map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
-}
-
-function resolveDecisionMaker(lead) {
-  if (!isPlaceholderValue(lead.decisionMaker)) {
-    const manualClean = String(lead.decisionMaker).trim();
-    if (manualClean.toLowerCase() === 'não identificado' || manualClean.toLowerCase() === 'nao identificado') {
-      return 'Não identificado';
-    }
-    return manualClean;
-  }
-  const fromRazao = cleanPersonCandidate(lead.razaoSocial);
-  if (fromRazao) return fromRazao;
-
-  const fromQsa = cleanPersonCandidate(lead.qsa);
-  if (fromQsa) return fromQsa;
-
-  return 'Não identificado';
-}
-
-function resolveCompanyName(lead) {
-  if (!isPlaceholderValue(lead.fantasyName)) return String(lead.fantasyName).trim();
-  if (!isPlaceholderValue(lead.razaoSocial)) return String(lead.razaoSocial).trim();
-  if (!isPlaceholderValue(lead.cnpj)) return `CNPJ ${String(lead.cnpj).trim()}`;
-  return 'Empresa sem identificação';
-}
-
-function onlyDigits(val) {
-  return String(val ?? '').replace(/\D+/g, '');
-}
-
-function formatPhoneDisplay(val) {
-  const d = onlyDigits(val);
-  if (d.length === 11) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
-  if (d.length === 10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
-  return val && !isPlaceholderValue(val) ? String(val).trim() : 'Sem telefone';
-}
-
-function formatDocDisplay(val) {
-  const d = onlyDigits(val);
-  if (d.length === 14) return `${d.slice(0,2)}.${d.slice(2,5)}.${d.slice(5,8)}/${d.slice(8,12)}-${d.slice(12)}`;
-  if (d.length === 11) return `${d.slice(0,3)}.${d.slice(3,6)}.${d.slice(6,9)}-${d.slice(9)}`;
-  return val && !isPlaceholderValue(val) ? String(val).trim() : '';
-}
-
-function formatCurrency(num) {
-  if (num === null || num === undefined || num === '' || Number.isNaN(Number(num))) return 'Não informado';
-  return Number(num).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-}
-
-function inferSegment(text) {
-  const s = String(text ?? '').toLowerCase();
-  if (/padaria|lanchonete|restaurante|pizzaria|bar|acai|açaí|cafe|café|bebida|alimento|mercado|hortifruti|acougue|açougue|doceria|sorvete/.test(s)) return 'Alimentação & Bebidas';
-  if (/oficina|mecanica|mecânica|auto|funilaria|borracharia|eletrica|elétrica|manutencao|manutenção|servico|serviço|limpeza|frete|transporte|tecnologia|ti/.test(s)) return 'Serviços & Oficinas';
-  if (/clinica|clínica|saude|saúde|odonto|dent|estetica|estética|salao|salão|barbearia|farmacia|farmácia|laboratorio|laboratório|fisio/.test(s)) return 'Saúde & Estética';
-  if (/comercio|comércio|varejo|loja|roupa|moda|calcado|calçado|celular|variedade|material|construcao|construção|moveis|móveis|papelaria/.test(s)) return 'Comércio & Varejo';
-  return 'Outros';
-}
-
-function isCnpjEligible(lead) {
-  const docDigits = onlyDigits(lead.cnpj);
-  if (docDigits.length === 14) return true;
-  const r = String(lead.razaoSocial ?? '').toUpperCase();
-  return /(LTDA|ME|EPP|MEI|S\/A|EIRELI|CNPJ)/.test(r);
-}
-
-// NAVEGAÇÃO
-function switchTab(tabName) {
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  const target = document.getElementById(`tab-${tabName}`);
-  if (target) target.classList.add('active');
-
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    const active = btn.dataset.tab === tabName;
-    btn.classList.toggle('text-[#008245]', active);
-    btn.classList.toggle('bg-[#E8F8F0]', active);
-    btn.classList.toggle('font-bold', active);
-    btn.classList.toggle('text-slate-500', !active);
-    btn.classList.toggle('font-semibold', !active);
-  });
-
-  if (tabName === 'simulation') renderSimulation();
-  if (tabName === 'scripts') renderScripts();
-}
-
-function openModal(id) {
-  document.getElementById(id).classList.add('open');
-}
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
-}
-
-// LEADS
-function getFilteredLeads() {
-  const q = (document.getElementById('leadSearchInput')?.value || '').trim().toLowerCase();
-  return state.leads.filter(lead => {
-    if (state.activeStageFilter !== 'Todos' && lead.stage !== state.activeStageFilter) return false;
-    if (!q) return true;
-    const company = resolveCompanyName(lead).toLowerCase();
-    const decision = resolveDecisionMaker(lead).toLowerCase();
-    const doc = onlyDigits(lead.cnpj);
-    const phone = onlyDigits(lead.phone);
-    const seg = String(lead.segment || '').toLowerCase();
-    const city = String(lead.city || '').toLowerCase();
-    return company.includes(q) || decision.includes(q) || doc.includes(q.replace(/\D+/g, '')) || phone.includes(q.replace(/\D+/g, '')) || seg.includes(q) || city.includes(q);
-  });
-}
-
-function renderStageChips() {
-  const container = document.getElementById('stageFilterChips');
-  const counts = { Todos: state.leads.length };
-  STAGES.forEach(st => counts[st] = 0);
-  state.leads.forEach(l => {
-    const st = STAGES.includes(l.stage) ? l.stage : 'Prospecção';
-    counts[st] = (counts[st] || 0) + 1;
-  });
-
-  const labels = ['Todos', ...STAGES];
-  container.innerHTML = labels.map(lbl => {
-    const active = state.activeStageFilter === lbl;
-    return `<button onclick="setStageFilter('${lbl}')" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border transition ${
-      active
-        ? 'bg-[#00A859] text-white border-[#00A859]'
-        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-    }">${escapeHtml(lbl)} (${counts[lbl] ?? 0})</button>`;
-  }).join('');
-}
-
-function setStageFilter(stage) {
-  state.activeStageFilter = stage;
-  state.visibleCount = Number(document.getElementById('batchSizeSelect')?.value || 10);
-  renderLeads();
-}
-
-function resetAndRenderLeads() {
-  state.visibleCount = Number(document.getElementById('batchSizeSelect')?.value || 10);
-  renderLeads();
-}
-
-function loadNextBatch() {
-  const step = Number(document.getElementById('batchSizeSelect')?.value || 10);
-  state.visibleCount += step;
-  renderLeads();
-}
-
-function renderLeads() {
-  renderStageChips();
-  const filtered = getFilteredLeads();
-  const slice = filtered.slice(0, state.visibleCount);
-  const eligibleCount = state.leads.filter(isCnpjEligible).length;
-
-  document.getElementById('totalLeadsBadge').textContent = `${state.leads.length} lead${state.leads.length === 1 ? '' : 's'}`;
-  document.getElementById('leadsSummarySub').textContent = `${slice.length} exibido(s) de ${filtered.length} • ${eligibleCount} elegíveis Ton Top (CNPJ)`;
-
-  const listEl = document.getElementById('leadsListContainer');
-  if (!slice.length) {
-    listEl.innerHTML = `
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-2">
-        <p class="text-sm font-bold text-slate-800">Nenhum lead encontrado</p>
-        <p class="text-xs text-slate-500">Adicione um novo lead manualmente ou importe uma planilha pelo botão <strong>Importar Arquivo</strong>.</p>
-      </div>`;
-    document.getElementById('loadMoreBar').classList.add('hidden');
-    return;
-  }
-
-  listEl.innerHTML = slice.map(lead => {
-    const company = resolveCompanyName(lead);
-    const decision = resolveDecisionMaker(lead);
-    const phoneDisplay = formatPhoneDisplay(lead.phone);
-    const docDisplay = formatDocDisplay(lead.cnpj);
-    const revenueDisplay = formatCurrency(lead.revenue);
-    const eligible = isCnpjEligible(lead);
-    const stage = STAGES.includes(lead.stage) ? lead.stage : 'Prospecção';
-
-    return `
-      <article class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs space-y-2.5">
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0 cursor-pointer" onclick="openLeadModal('${escapeHtml(lead.id)}')">
-            <h3 class="font-extrabold text-sm text-slate-900 leading-snug break-words">${escapeHtml(company)}</h3>
-            <div class="flex flex-wrap items-center gap-1.5 mt-1">
-              ${eligible ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-[#008245] border border-emerald-200">Ton Top CNPJ</span>` : ''}
-              ${docDisplay ? `<span class="text-[11px] font-semibold text-slate-500">${escapeHtml(docDisplay)}</span>` : ''}
-            </div>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 shrink-0">${escapeHtml(stage)}</span>
-        </div>
-
-        <div class="text-xs text-slate-700 space-y-1 bg-slate-50/80 rounded-xl p-2.5 border border-slate-100">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-slate-500 font-semibold">Tomador de decisão:</span>
-            <span class="font-bold text-slate-900 text-right truncate">${escapeHtml(decision)}</span>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-slate-500 font-semibold">Contato:</span>
-            <span class="font-bold text-slate-800">${escapeHtml(phoneDisplay)}</span>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-slate-500 font-semibold">Faturamento:</span>
-            <span class="font-bold ${lead.revenue ? 'text-slate-900' : 'text-slate-400'}">${escapeHtml(revenueDisplay)}</span>
-          </div>
-          <p class="text-[11px] text-slate-500 truncate pt-0.5">${escapeHtml(lead.segment || 'Outros')}${lead.city ? ` • ${escapeHtml(lead.city)}` : ''}</p>
-        </div>
-
-        <div class="grid grid-cols-4 gap-1.5 pt-0.5">
-          <button onclick="contactLeadWhatsApp('${escapeHtml(lead.id)}')" class="py-2 px-1.5 rounded-xl bg-[#00A859] hover:bg-[#008245] text-white text-[11px] font-bold text-center truncate">
-            WhatsApp
-          </button>
-          <button onclick="openScriptForLead('${escapeHtml(lead.id)}')" class="py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-[11px] font-bold text-center truncate">
-            Script
-          </button>
-          <button onclick="simulateForLead('${escapeHtml(lead.id)}')" class="py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-[11px] font-bold text-center truncate">
-            Simular
-          </button>
-          <button onclick="advanceLeadStage('${escapeHtml(lead.id)}')" class="py-2 px-1.5 rounded-xl border border-emerald-200 bg-[#E8F8F0] hover:bg-emerald-100 text-[#008245] text-[11px] font-bold text-center truncate">
-            → Avançar
-          </button>
-        </div>
-      </article>
-    `;
-  }).join('');
-
-  const loadMoreBar = document.getElementById('loadMoreBar');
-  if (filtered.length > slice.length) loadMoreBar.classList.remove('hidden');
-  else loadMoreBar.classList.add('hidden');
-}
-
-function openLeadModal(leadId = '') {
-  const deleteBtn = document.getElementById('deleteLeadBtn');
-  document.getElementById('editLeadId').value = leadId || '';
-
-  if (leadId) {
-    const found = state.leads.find(l => l.id === leadId);
-    if (!found) return;
-    document.getElementById('leadModalTitle').textContent = 'Editar Lead';
-    document.getElementById('leadFantasyInput').value = found.fantasyName || '';
-    document.getElementById('leadRazaoInput').value = found.razaoSocial || '';
-    document.getElementById('leadDecisionInput').value = found.decisionMaker || '';
-    document.getElementById('leadQsaInput').value = found.qsa || '';
-    document.getElementById('leadPhoneInput').value = found.phone || '';
-    document.getElementById('leadDocInput').value = found.cnpj || '';
-    document.getElementById('leadSegmentInput').value = SEGMENTS.includes(found.segment) ? found.segment : 'Outros';
-    document.getElementById('leadStageInput').value = STAGES.includes(found.stage) ? found.stage : 'Prospecção';
-    document.getElementById('leadRevenueInput').value = found.revenue ?? '';
-    document.getElementById('leadCityInput').value = found.city || '';
-    document.getElementById('leadNotesInput').value = found.notes || '';
-    deleteBtn.classList.remove('hidden');
-  } else {
-    document.getElementById('leadModalTitle').textContent = 'Novo Lead';
-    ['leadFantasyInput','leadRazaoInput','leadDecisionInput','leadQsaInput','leadPhoneInput','leadDocInput','leadRevenueInput','leadCityInput','leadNotesInput'].forEach(id => {
-      document.getElementById(id).value = '';
-    });
-    document.getElementById('leadSegmentInput').value = 'Comércio & Varejo';
-    document.getElementById('leadStageInput').value = 'Prospecção';
-    deleteBtn.classList.add('hidden');
-  }
-  openModal('leadModal');
-}
-
-function saveLeadFromModal() {
-  const id = document.getElementById('editLeadId').value || ('lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
-  const revRaw = document.getElementById('leadRevenueInput').value.trim();
-  const revenue = revRaw !== '' && !Number.isNaN(Number(revRaw)) ? Number(revRaw) : null;
-
-  const record = {
-    id,
-    fantasyName: document.getElementById('leadFantasyInput').value.trim(),
-    razaoSocial: document.getElementById('leadRazaoInput').value.trim(),
-    decisionMaker: document.getElementById('leadDecisionInput').value.trim(),
-    qsa: document.getElementById('leadQsaInput').value.trim(),
-    phone: document.getElementById('leadPhoneInput').value.trim(),
-    cnpj: document.getElementById('leadDocInput').value.trim(),
-    segment: document.getElementById('leadSegmentInput').value,
-    stage: document.getElementById('leadStageInput').value,
-    revenue,
-    city: document.getElementById('leadCityInput').value.trim(),
-    notes: document.getElementById('leadNotesInput').value.trim()
+(function () {
+  const STORAGE_KEYS = {
+    leads: 'tonhub_v6_leads',
+    links: 'tonhub_v6_links',
+    settings: 'tonhub_v6_settings',
+    rates: 'tonhub_v6_rates',
+    aiChat: 'tonhub_v6_ai_chat'
   };
 
-  if (!resolveCompanyName(record) || resolveCompanyName(record) === 'Empresa sem identificação') {
-    if (!onlyDigits(record.phone) && !onlyDigits(record.cnpj)) {
+  const STAGES = ['Prospecção', 'Qualificação', 'Proposta', 'Fechamento'];
+  const SEGMENTS = ['Comércio & Varejo', 'Alimentação & Bebidas', 'Serviços & Oficinas', 'Saúde & Estética', 'Outros'];
+  const MODALITIES = [
+    { key: 'pix', label: 'Pix' },
+    { key: 'debito', label: 'Débito' },
+    { key: 'credito_1x', label: 'Crédito à vista (1x)' },
+    { key: 'parc_2x', label: 'Parcelado 2x' },
+    { key: 'parc_3x', label: 'Parcelado 3x' },
+    { key: 'parc_4x', label: 'Parcelado 4x' },
+    { key: 'parc_5x', label: 'Parcelado 5x' },
+    { key: 'parc_6x', label: 'Parcelado 6x' },
+    { key: 'parc_10x', label: 'Parcelado 10x' },
+    { key: 'parc_12x', label: 'Parcelado 12x' },
+    { key: 'parc_18x', label: 'Parcelado 18x' },
+    { key: 'parc_21x', label: 'Parcelado 21x' }
+  ];
+
+  const AI_SUGGESTIONS = [
+    { label: 'Objeção: taxa alta', prompt: 'O cliente disse que achou a taxa alta e que já usa outra maquininha. Como responder de forma consultiva sem inventar taxas?' },
+    { label: 'Prazo: Na hora vs 1 dia útil', prompt: 'Como explicar claramente a diferença entre receber Na hora (em até 1 minuto) e em 1 dia útil para o fluxo de caixa do cliente?' },
+    { label: 'Elegibilidade Ton Top (CNPJ)', prompt: 'Quais pontos comerciais e argumentos devo usar na oferta do Ton Top para clientes com CNPJ?' },
+    { label: 'Abordar Tomador de Decisão', prompt: 'Como iniciar a conversa no WhatsApp falando direto com o tomador de decisão sem parecer robô?' },
+    { label: 'Qual plano indicar?', prompt: 'Com base no perfil do lead e na simulação ativa, qual solução/plano da Ton faz mais sentido apresentar primeiro e por quê?' },
+    { label: 'Follow-up sem insistir', prompt: 'Monte uma mensagem curta e natural de follow-up para quem visualizou ou pediu para falar depois.' }
+  ];
+
+  let state = {
+    leads: [],
+    links: [],
+    settings: { geminiKey: '', preferWaBusiness: true },
+    rates: {},
+    aiChat: [],
+    activeStageFilter: 'Todos',
+    visibleCount: 10,
+    selectedSimLeadId: '',
+    pendingImportLeads: []
+  };
+
+  let toastTimer = null;
+
+  // Estrutura inicial vazia de taxas para garantir zero valores inventados ou presumidos
+  function createEmptyRateStructure() {
+    const plans = ['Ton Mega+', 'Super Mega', 'Ton Top', 'Link de Pagamento', 'TapTon'];
+    const payouts = ['Na Hora', '1 dia útil'];
+    const obj = {};
+    plans.forEach(plan => {
+      obj[plan] = {};
+      payouts.forEach(payout => {
+        obj[plan][payout] = {};
+        MODALITIES.forEach(m => {
+          obj[plan][payout][m.key] = null;
+        });
+      });
+    });
+    return obj;
+  }
+
+  // Carregamento seguro do localStorage
+  function loadState() {
+    try {
+      const rawLeads = localStorage.getItem(STORAGE_KEYS.leads);
+      state.leads = rawLeads ? JSON.parse(rawLeads) : [];
+    } catch { state.leads = []; }
+
+    try {
+      const rawLinks = localStorage.getItem(STORAGE_KEYS.links);
+      state.links = rawLinks ? JSON.parse(rawLinks) : [];
+    } catch { state.links = []; }
+
+    try {
+      const rawSettings = localStorage.getItem(STORAGE_KEYS.settings);
+      if (rawSettings) state.settings = Object.assign({}, state.settings, JSON.parse(rawSettings));
+    } catch {}
+
+    try {
+      const rawRates = localStorage.getItem(STORAGE_KEYS.rates);
+      const base = createEmptyRateStructure();
+      if (rawRates) {
+        const parsed = JSON.parse(rawRates);
+        Object.keys(base).forEach(p => {
+          Object.keys(base[p]).forEach(pay => {
+            if (parsed[p] && parsed[p][pay]) {
+              base[p][pay] = Object.assign({}, base[p][pay], parsed[p][pay]);
+            }
+          });
+        });
+      }
+      state.rates = base;
+    } catch {
+      state.rates = createEmptyRateStructure();
+    }
+
+    try {
+      const rawChat = localStorage.getItem(STORAGE_KEYS.aiChat);
+      state.aiChat = rawChat ? JSON.parse(rawChat) : [];
+    } catch { state.aiChat = []; }
+  }
+
+  function saveLeads() { localStorage.setItem(STORAGE_KEYS.leads, JSON.stringify(state.leads)); }
+  function saveLinks() { localStorage.setItem(STORAGE_KEYS.links, JSON.stringify(state.links)); }
+  function saveSettings() { localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings)); }
+  function saveRates() { localStorage.setItem(STORAGE_KEYS.rates, JSON.stringify(state.rates)); }
+  function saveAiChat() { localStorage.setItem(STORAGE_KEYS.aiChat, JSON.stringify(state.aiChat.slice(-40))); }
+
+  // Notificação visual discreta (substitui alert)
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Cópia compatível com restrições de iframe e mobile
+  function fallbackCopy(text, msg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast(msg);
+    } catch {}
+    document.body.removeChild(ta);
+  }
+
+  function copyToClipboard(text, msg = 'Copiado') {
+    if (!text) return;
+    fallbackCopy(text, msg);
+  }
+
+  function isPlaceholderValue(val) {
+    const clean = String(val ?? '').trim().toLowerCase();
+    return !clean || ['-', '--', '---', 'n/a', 'na', 'nao informado', 'não informado', 'sem nome', 'null', 'undefined'].includes(clean);
+  }
+
+  // Extrai nome de pessoa física sem confundir razão social empresarial com pessoa
+  function cleanPersonCandidate(raw) {
+    if (isPlaceholderValue(raw)) return '';
+    let txt = String(raw).replace(/\s+/g, ' ').trim();
+    txt = txt.replace(/^[\d.\-\/]+\s+/, '').trim();
+    txt = txt.replace(/\s+(MEI|ME|EPP|LTDA|EIRELI|S\/A|SA)$/i, '').trim();
+    const establishmentTokens = /\b(COMERCIO|COMÉRCIO|SERVICOS|SERVIÇOS|INDUSTRIA|INDÚSTRIA|DISTRIBUIDORA|ATACADO|VAREJO|MERCADO|SUPERMERCADO|MERCADINHO|PADARIA|LANCHONETE|RESTAURANTE|PIZZARIA|BAR|OFICINA|AUTO|PECAS|PEÇAS|CLINICA|CLÍNICA|HOSPITAL|FARMACIA|DROGARIA|LOJA|STUDIO|SALAO|SALÃO|CONSTRUTORA|ENGENHARIA|TRANSPORTES|LOGISTICA|LOGÍSTICA|CONTABILIDADE|ADVOCACIA|HOLDING|PARTICIPACOES|PARTICIPAÇÕES|GRUPO|ASSOCIACAO|ASSOCIAÇÃO|IGREJA|ESCOLA|COLEGIO|COLÉGIO|LTDA|S\.A\.|EIRELI)\b/i;
+    if (establishmentTokens.test(txt)) return '';
+    const words = txt.split(' ').filter(w => w.length >= 2);
+    if (words.length < 2 || words.length > 6) return '';
+    return words.map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+  }
+
+  function resolveDecisionMaker(lead) {
+    if (!isPlaceholderValue(lead.decisionMaker)) {
+      const manualClean = String(lead.decisionMaker).trim();
+      if (manualClean.toLowerCase() === 'não identificado' || manualClean.toLowerCase() === 'nao identificado') {
+        return 'Não identificado';
+      }
+      return manualClean;
+    }
+    const fromRazao = cleanPersonCandidate(lead.razaoSocial);
+    if (fromRazao) return fromRazao;
+
+    const fromQsa = cleanPersonCandidate(lead.qsa);
+    if (fromQsa) return fromQsa;
+
+    return 'Não identificado';
+  }
+
+  function resolveCompanyName(lead) {
+    if (!isPlaceholderValue(lead.fantasyName)) return String(lead.fantasyName).trim();
+    if (!isPlaceholderValue(lead.razaoSocial)) return String(lead.razaoSocial).trim();
+    if (!isPlaceholderValue(lead.cnpj)) return `CNPJ ${String(lead.cnpj).trim()}`;
+    return 'Empresa sem identificação';
+  }
+
+  function onlyDigits(val) {
+    return String(val ?? '').replace(/\D+/g, '');
+  }
+
+  function formatPhoneDisplay(val) {
+    const d = onlyDigits(val);
+    if (d.length === 11) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+    if (d.length === 10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+    return val && !isPlaceholderValue(val) ? String(val).trim() : 'Sem telefone';
+  }
+
+  function formatDocDisplay(val) {
+    const d = onlyDigits(val);
+    if (d.length === 14) return `${d.slice(0,2)}.${d.slice(2,5)}.${d.slice(5,8)}/${d.slice(8,12)}-${d.slice(12)}`;
+    if (d.length === 11) return `${d.slice(0,3)}.${d.slice(3,6)}.${d.slice(6,9)}-${d.slice(9)}`;
+    return val && !isPlaceholderValue(val) ? String(val).trim() : '';
+  }
+
+  function formatCurrency(num) {
+    if (num === null || num === undefined || num === '' || Number.isNaN(Number(num))) return 'Não informado';
+    return Number(num).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function inferSegment(text) {
+    const s = String(text ?? '').toLowerCase();
+    if (/padaria|lanchonete|restaurante|pizzaria|bar|acai|açaí|cafe|café|bebida|alimento|mercado|hortifruti|acougue|açougue|doceria|sorvete/.test(s)) return 'Alimentação & Bebidas';
+    if (/oficina|mecanica|mecânica|auto|funilaria|borracharia|eletrica|elétrica|manutencao|manutenção|servico|serviço|limpeza|frete|transporte|tecnologia|ti/.test(s)) return 'Serviços & Oficinas';
+    if (/clinica|clínica|saude|saúde|odonto|dent|estetica|estética|salao|salão|barbearia|farmacia|farmácia|laboratorio|laboratório|fisio/.test(s)) return 'Saúde & Estética';
+    if (/comercio|comércio|varejo|loja|roupa|moda|calcado|calçado|celular|variedade|material|construcao|construção|moveis|móveis|papelaria/.test(s)) return 'Comércio & Varejo';
+    return 'Outros';
+  }
+
+  function isCnpjEligible(lead) {
+    const docDigits = onlyDigits(lead.cnpj);
+    if (docDigits.length === 14) return true;
+    const r = String(lead.razaoSocial ?? '').toUpperCase();
+    return /\b(LTDA|ME|EPP|MEI|S\/A|EIRELI|CNPJ)\b/.test(r);
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById(`tab-${tabName}`);
+    if (target) target.classList.add('active');
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      const active = btn.dataset.tab === tabName;
+      btn.classList.toggle('text-[#008245]', active);
+      btn.classList.toggle('bg-[#E8F8F0]', active);
+      btn.classList.toggle('font-bold', active);
+      btn.classList.toggle('text-slate-500', !active);
+      btn.classList.toggle('font-semibold', !active);
+    });
+
+    if (tabName === 'simulation') renderSimulation();
+    if (tabName === 'scripts') renderScripts();
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('open');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  }
+
+  // ==================== ABA LEADS ====================
+  function getFilteredLeads() {
+    const q = (document.getElementById('leadSearchInput')?.value || '').trim().toLowerCase();
+    return state.leads.filter(lead => {
+      if (state.activeStageFilter !== 'Todos' && lead.stage !== state.activeStageFilter) return false;
+      if (!q) return true;
+      const company = resolveCompanyName(lead).toLowerCase();
+      const decision = resolveDecisionMaker(lead).toLowerCase();
+      const doc = onlyDigits(lead.cnpj);
+      const phone = onlyDigits(lead.phone);
+      const seg = String(lead.segment || '').toLowerCase();
+      const city = String(lead.city || '').toLowerCase();
+      return company.includes(q) || decision.includes(q) || doc.includes(q.replace(/\D+/g, '')) || phone.includes(q.replace(/\D+/g, '')) || seg.includes(q) || city.includes(q);
+    });
+  }
+
+  function renderStageChips() {
+    const container = document.getElementById('stageFilterChips');
+    if (!container) return;
+    const counts = { Todos: state.leads.length };
+    STAGES.forEach(st => counts[st] = 0);
+    state.leads.forEach(l => {
+      const st = STAGES.includes(l.stage) ? l.stage : 'Prospecção';
+      counts[st] = (counts[st] || 0) + 1;
+    });
+
+    const labels = ['Todos', ...STAGES];
+    container.innerHTML = labels.map(lbl => {
+      const active = state.activeStageFilter === lbl;
+      return `<button type="button" data-stage-chip="${escapeHtml(lbl)}" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border transition ${
+        active
+          ? 'bg-[#00A859] text-white border-[#00A859]'
+          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+      }">${escapeHtml(lbl)} (${counts[lbl] ?? 0})</button>`;
+    }).join('');
+  }
+
+  function renderLeads() {
+    renderStageChips();
+    const filtered = getFilteredLeads();
+    const slice = filtered.slice(0, state.visibleCount);
+    const eligibleCount = state.leads.filter(isCnpjEligible).length;
+
+    document.getElementById('totalLeadsBadge').textContent = `${state.leads.length} lead${state.leads.length === 1 ? '' : 's'}`;
+    document.getElementById('leadsSummarySub').textContent = `${slice.length} exibido(s) de ${filtered.length} • ${eligibleCount} elegíveis Ton Top (CNPJ)`;
+
+    const listEl = document.getElementById('leadsListContainer');
+    if (!slice.length) {
+      listEl.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-2">
+          <p class="text-sm font-bold text-slate-800">Nenhum lead encontrado</p>
+          <p class="text-xs text-slate-500">Adicione um novo lead manualmente ou importe uma planilha pelo botão <strong>Importar Arquivo</strong>.</p>
+        </div>`;
+      document.getElementById('loadMoreBar').classList.add('hidden');
+      return;
+    }
+
+    listEl.innerHTML = slice.map(lead => {
+      const company = resolveCompanyName(lead);
+      const decision = resolveDecisionMaker(lead);
+      const phoneDisplay = formatPhoneDisplay(lead.phone);
+      const docDisplay = formatDocDisplay(lead.cnpj);
+      const revenueDisplay = formatCurrency(lead.revenue);
+      const eligible = isCnpjEligible(lead);
+      const stage = STAGES.includes(lead.stage) ? lead.stage : 'Prospecção';
+
+      return `
+        <article class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs space-y-2.5" data-lead-id="${escapeHtml(lead.id)}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 cursor-pointer" data-action="edit-lead">
+              <h3 class="font-extrabold text-sm text-slate-900 leading-snug break-words">${escapeHtml(company)}</h3>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                ${eligible ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-[#008245] border border-emerald-200">Ton Top CNPJ</span>` : ''}
+                ${docDisplay ? `<span class="text-[11px] font-semibold text-slate-500">${escapeHtml(docDisplay)}</span>` : ''}
+              </div>
+            </div>
+            <select data-action="change-stage" aria-label="Etapa do funil" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 outline-none shrink-0 cursor-pointer">
+              ${STAGES.map(s => `<option value="${escapeHtml(s)}" ${s === stage ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="text-xs text-slate-700 space-y-1 bg-slate-50/80 rounded-xl p-2.5 border border-slate-100">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500 font-semibold">Tomador de decisão:</span>
+              <span class="font-bold text-slate-900 text-right truncate">${escapeHtml(decision)}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500 font-semibold">Contato:</span>
+              <span class="font-bold text-slate-800">${escapeHtml(phoneDisplay)}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500 font-semibold">Faturamento:</span>
+              <span class="font-bold ${lead.revenue ? 'text-slate-900' : 'text-slate-400'}">${escapeHtml(revenueDisplay)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate pt-0.5">${escapeHtml(lead.segment || 'Outros')}${lead.city ? ` • ${escapeHtml(lead.city)}` : ''}</p>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+            <button type="button" data-action="whatsapp" class="py-2 px-1.5 rounded-xl bg-[#00A859] hover:bg-[#008245] text-white text-[11px] font-bold text-center truncate">
+              WhatsApp
+            </button>
+            <button type="button" data-action="script" class="py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-[11px] font-bold text-center truncate">
+              Script
+            </button>
+            <button type="button" data-action="simulate" class="py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-[11px] font-bold text-center truncate">
+              Simular
+            </button>
+            <button type="button" data-action="advance" class="py-2 px-1.5 rounded-xl border border-emerald-200 bg-[#E8F8F0] hover:bg-emerald-100 text-[#008245] text-[11px] font-bold text-center truncate">
+              → Avançar
+            </button>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    const loadMoreBar = document.getElementById('loadMoreBar');
+    if (filtered.length > slice.length) loadMoreBar.classList.remove('hidden');
+    else loadMoreBar.classList.add('hidden');
+  }
+
+  function openLeadModal(leadId = '') {
+    const deleteBtn = document.getElementById('deleteLeadBtn');
+    document.getElementById('editLeadId').value = leadId || '';
+
+    if (leadId) {
+      const found = state.leads.find(l => l.id === leadId);
+      if (!found) return;
+      document.getElementById('leadModalTitle').textContent = 'Editar Lead';
+      document.getElementById('leadFantasyInput').value = found.fantasyName || '';
+      document.getElementById('leadRazaoInput').value = found.razaoSocial || '';
+      document.getElementById('leadDecisionInput').value = found.decisionMaker || '';
+      document.getElementById('leadQsaInput').value = found.qsa || '';
+      document.getElementById('leadPhoneInput').value = found.phone || '';
+      document.getElementById('leadDocInput').value = found.cnpj || '';
+      document.getElementById('leadSegmentInput').value = SEGMENTS.includes(found.segment) ? found.segment : 'Outros';
+      document.getElementById('leadStageInput').value = STAGES.includes(found.stage) ? found.stage : 'Prospecção';
+      document.getElementById('leadRevenueInput').value = found.revenue ?? '';
+      document.getElementById('leadCityInput').value = found.city || '';
+      document.getElementById('leadNotesInput').value = found.notes || '';
+      deleteBtn.classList.remove('hidden');
+    } else {
+      document.getElementById('leadModalTitle').textContent = 'Novo Lead';
+      ['leadFantasyInput','leadRazaoInput','leadDecisionInput','leadQsaInput','leadPhoneInput','leadDocInput','leadRevenueInput','leadCityInput','leadNotesInput'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('leadSegmentInput').value = 'Comércio & Varejo';
+      document.getElementById('leadStageInput').value = 'Prospecção';
+      deleteBtn.classList.add('hidden');
+    }
+    openModal('leadModal');
+  }
+
+  function saveLeadFromModal() {
+    const id = document.getElementById('editLeadId').value || ('lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+    const revRaw = document.getElementById('leadRevenueInput').value.trim();
+    const revenue = revRaw !== '' && !Number.isNaN(Number(revRaw)) ? Number(revRaw) : null;
+
+    const record = {
+      id,
+      fantasyName: document.getElementById('leadFantasyInput').value.trim(),
+      razaoSocial: document.getElementById('leadRazaoInput').value.trim(),
+      decisionMaker: document.getElementById('leadDecisionInput').value.trim(),
+      qsa: document.getElementById('leadQsaInput').value.trim(),
+      phone: document.getElementById('leadPhoneInput').value.trim(),
+      cnpj: document.getElementById('leadDocInput').value.trim(),
+      segment: document.getElementById('leadSegmentInput').value,
+      stage: document.getElementById('leadStageInput').value,
+      revenue,
+      city: document.getElementById('leadCityInput').value.trim(),
+      notes: document.getElementById('leadNotesInput').value.trim()
+    };
+
+    if (resolveCompanyName(record) === 'Empresa sem identificação' && !onlyDigits(record.phone) && !onlyDigits(record.cnpj)) {
       showToast('Informe empresa, CNPJ ou telefone');
       return;
     }
+
+    const idx = state.leads.findIndex(l => l.id === id);
+    if (idx >= 0) state.leads[idx] = record;
+    else state.leads.unshift(record);
+
+    saveLeads();
+    renderLeads();
+    syncLeadSelectors();
+    closeModal('leadModal');
+    showToast('Lead salvo com sucesso');
   }
 
-  const idx = state.leads.findIndex(l => l.id === id);
-  if (idx >= 0) state.leads[idx] = record;
-  else state.leads.unshift(record);
-
-  saveLeads();
-  renderLeads();
-  syncLeadSelectors();
-  closeModal('leadModal');
-  showToast('Lead salvo com sucesso');
-}
-
-function deleteCurrentLead() {
-  const id = document.getElementById('editLeadId').value;
-  if (!id) return;
-  state.leads = state.leads.filter(l => l.id !== id);
-  saveLeads();
-  renderLeads();
-  syncLeadSelectors();
-  closeModal('leadModal');
-  showToast('Lead removido');
-}
-
-function advanceLeadStage(leadId) {
-  const lead = state.leads.find(l => l.id === leadId);
-  if (!lead) return;
-  const idx = STAGES.indexOf(lead.stage);
-  const next = STAGES[(idx + 1) % STAGES.length];
-  lead.stage = next;
-  saveLeads();
-  renderLeads();
-  showToast(`Etapa: ${next}`);
-}
-
-function clearAllLeads() {
-  if (!state.leads.length) return;
-  state.leads = [];
-  state.selectedSimLeadId = '';
-  saveLeads();
-  renderLeads();
-  syncLeadSelectors();
-  showToast('Funil limpo');
-}
-
-// WHATSAPP COM PREFERÊNCIA BUSINESS E FALLBACK SEGURO
-function openWhatsAppUrl(phoneRaw, message = '') {
-  const digits = onlyDigits(phoneRaw);
-  const fullPhone = digits.length >= 10 && !digits.startsWith('55') ? '55' + digits : digits;
-  const encoded = encodeURIComponent(message || '');
-  const webUrl = fullPhone
-    ? `https://wa.me/${fullPhone}${message ? `?text=${encoded}` : ''}`
-    : `https://wa.me/${message ? `?text=${encoded}` : ''}`;
-
-  if (state.settings.preferWaBusiness && fullPhone) {
-    const bizUrl = `whatsapp://send?phone=${fullPhone}${message ? `&text=${encoded}` : ''}`;
-    const start = Date.now();
-    window.location.href = bizUrl;
-    setTimeout(() => {
-      if (Date.now() - start < 1600) {
-        window.open(webUrl, '_blank', 'noopener,noreferrer');
-      }
-    }, 650);
-  } else {
-    window.open(webUrl, '_blank', 'noopener,noreferrer');
-  }
-}
-
-function contactLeadWhatsApp(leadId) {
-  const lead = state.leads.find(l => l.id === leadId);
-  if (!lead) return;
-  const decision = resolveDecisionMaker(lead);
-  const company = resolveCompanyName(lead);
-  const greetingName = decision !== 'Não identificado' ? decision.split(' ')[0] : company;
-  const msg = `Olá ${greetingName}, tudo bem? Passando sobre a operação da ${company} e condições da Ton para o seu negócio.`;
-  openWhatsAppUrl(lead.phone, msg);
-}
-
-// IMPORTAÇÃO UNIVERSAL DE ARQUIVOS
-function openImportModal() {
-  state.pendingImportLeads = [];
-  document.getElementById('importFileInput').value = '';
-  document.getElementById('importProgressBox').classList.add('hidden');
-  document.getElementById('importPreviewBox').classList.add('hidden');
-  document.getElementById('confirmImportBtn').disabled = true;
-  openModal('importModal');
-}
-
-function downloadCsvTemplate() {
-  const csv = 'Empresa,Razao Social,Socio / Quadro Societario,CNPJ,Telefone,Segmento,Faturamento Mensal,Cidade
-Padaria Central,PANIFICADORA CENTRAL LTDA,Joao Carlos Silva,12345678000199,71999990000,Alimentação & Bebidas,,Simões Filho - BA';
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'modelo_leads_tonhub.csv';
-  a.click();
-}
-
-function normalizeHeader(h) {
-  return String(h ?? '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
-
-function detectHeaderRowIndex(rows) {
-  const keywords = ['cnpj', 'cpf', 'razao', 'fantasia', 'empresa', 'nome', 'telefone', 'celular', 'fone', 'whatsapp', 'socio', 'qsa', 'municipio', 'cidade', 'cnae', 'faturamento'];
-  let bestIdx = 0;
-  let bestScore = -1;
-  const limit = Math.min(rows.length, 25);
-  for (let i = 0; i < limit; i++) {
-    const row = rows[i] || [];
-    let score = 0;
-    row.forEach(cell => {
-      const nh = normalizeHeader(cell);
-      if (keywords.some(k => nh.includes(k))) score++;
-    });
-    if (score > bestScore) {
-      bestScore = score;
-      bestIdx = i;
-    }
-  }
-  return bestScore > 0 ? bestIdx : 0;
-}
-
-function parseNumberLoose(val) {
-  if (val === null || val === undefined || val === '') return null;
-  if (typeof val === 'number' && !Number.isNaN(val) && val > 0) return val;
-  const s = String(val).replace(/[^\d,.-]/g, '').trim();
-  if (!s) return null;
-  const normalized = s.includes(',') && s.includes('.')
-    ? s.replace(/\./g, '').replace(',', '.')
-    : s.replace(',', '.');
-  const num = Number(normalized);
-  return !Number.isNaN(num) && num > 0 ? num : null;
-}
-
-function mapRowToLead(headers, rawCells) {
-  const byCol = {};
-  headers.forEach((h, i) => {
-    if (h) byCol[h] = rawCells[i];
-  });
-
-  const pickByKeys = (patterns) => {
-    for (const [key, val] of Object.entries(byCol)) {
-      if (isPlaceholderValue(val)) continue;
-      if (patterns.some(p => key.includes(p))) return String(val).trim();
-    }
-    return '';
-  };
-
-  let fantasyName = pickByKeys(['fantasia', 'nome fantasia', 'estabelecimento', 'loja']);
-  let razaoSocial = pickByKeys(['razao', 'empresa', 'nome empresarial', 'nome', 'cliente']);
-  let qsa = pickByKeys(['socio', 'qsa', 'quadro societario', 'administrador', 'responsavel', 'tomador']);
-  let cnpj = pickByKeys(['cnpj', 'cpf', 'documento']);
-  let phone = pickByKeys(['whatsapp', 'celular', 'telefone', 'fone', 'contato']);
-  const ddd = pickByKeys(['ddd']);
-  let city = pickByKeys(['municipio', 'cidade', 'localidade']);
-  const bairro = pickByKeys(['bairro']);
-  const segmentRaw = pickByKeys(['segmento', 'cnae', 'atividade', 'ramo', 'setor']);
-  const revRaw = pickByKeys(['faturamento', 'receita', 'renda', 'ticket']);
-
-  // Fallback posicional / por formato de dado caso colunas venham fora do padrão
-  rawCells.forEach(cell => {
-    if (isPlaceholderValue(cell)) return;
-    const str = String(cell).trim();
-    const digits = onlyDigits(str);
-    if (!cnpj && (digits.length === 14 || digits.length === 11)) {
-      cnpj = str;
-    } else if (!phone && digits.length >= 10 && digits.length <= 13) {
-      phone = str;
-    } else if (!razaoSocial && str.length >= 4 && !/^\d+$/.test(str)) {
-      razaoSocial = str;
-    }
-  });
-
-  if (phone && ddd && onlyDigits(phone).length <= 9) {
-    phone = onlyDigits(ddd) + onlyDigits(phone);
+  function deleteCurrentLead() {
+    const id = document.getElementById('editLeadId').value;
+    if (!id) return;
+    state.leads = state.leads.filter(l => l.id !== id);
+    saveLeads();
+    renderLeads();
+    syncLeadSelectors();
+    closeModal('leadModal');
+    showToast('Lead removido');
   }
 
-  const cityFull = city && bairro && !city.toLowerCase().includes(bairro.toLowerCase())
-    ? `${city} - ${bairro}`
-    : (city || bairro || '');
+  function advanceLeadStage(leadId) {
+    const lead = state.leads.find(l => l.id === leadId);
+    if (!lead) return;
+    const idx = STAGES.indexOf(lead.stage);
+    const next = STAGES[(idx + 1) % STAGES.length];
+    lead.stage = next;
+    saveLeads();
+    renderLeads();
+    showToast(`Etapa: ${next}`);
+  }
 
-  const revenue = parseNumberLoose(revRaw);
-  const segment = inferSegment(`${segmentRaw} ${fantasyName} ${razaoSocial}`);
+  function setLeadStage(leadId, newStage) {
+    if (!STAGES.includes(newStage)) return;
+    const lead = state.leads.find(l => l.id === leadId);
+    if (!lead || lead.stage === newStage) return;
+    lead.stage = newStage;
+    saveLeads();
+    renderLeads();
+    showToast(`Etapa: ${newStage}`);
+  }
 
-  const candidate = {
-    id: 'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-    fantasyName: isPlaceholderValue(fantasyName) ? '' : fantasyName,
-    razaoSocial: isPlaceholderValue(razaoSocial) ? '' : razaoSocial,
-    decisionMaker: '',
-    qsa: isPlaceholderValue(qsa) ? '' : qsa,
-    phone: isPlaceholderValue(phone) ? '' : phone,
-    cnpj: isPlaceholderValue(cnpj) ? '' : cnpj,
-    segment,
-    stage: 'Prospecção',
-    revenue,
-    city: cityFull,
-    notes: ''
-  };
+  function clearAllLeads() {
+    if (!state.leads.length) return;
+    state.leads = [];
+    state.selectedSimLeadId = '';
+    saveLeads();
+    renderLeads();
+    syncLeadSelectors();
+    showToast('Funil limpo');
+  }
 
-  candidate.decisionMaker = resolveDecisionMaker(candidate);
+  function openWhatsAppUrl(phoneRaw, message = '') {
+    const digits = onlyDigits(phoneRaw);
+    const fullPhone = digits.length >= 10 && !digits.startsWith('55') ? '55' + digits : digits;
+    const encoded = encodeURIComponent(message || '');
+    const webUrl = fullPhone
+      ? `https://wa.me/${fullPhone}${message ? `?text=${encoded}` : ''}`
+      : `https://wa.me/${message ? `?text=${encoded}` : ''}`;
 
-  const hasCompany = resolveCompanyName(candidate) !== 'Empresa sem identificação';
-  const hasDocOrPhone = Boolean(onlyDigits(candidate.cnpj) || onlyDigits(candidate.phone));
-  if (!hasCompany && !hasDocOrPhone) return null;
-
-  return candidate;
-}
-
-async function handleImportFile(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-
-  const ext = (file.name.split('.').pop() || 'ARQUIVO').toUpperCase();
-  document.getElementById('importFileNameBadge').textContent = file.name;
-  document.getElementById('importFileExtBadge').textContent = ext;
-  document.getElementById('importProgressBox').classList.remove('hidden');
-  document.getElementById('importPreviewBox').classList.add('hidden');
-  document.getElementById('confirmImportBtn').disabled = true;
-
-  const setProg = (pct, label) => {
-    document.getElementById('importProgressBar').style.width = `${pct}%`;
-    document.getElementById('importPercentLabel').textContent = `${pct}%`;
-    if (label) document.getElementById('importStatusLabel').textContent = label;
-  };
-
-  setProg(15, 'Lendo conteúdo...');
-
-  let matrix = [];
-  try {
-    if (ext === 'JSON') {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.leads) ? parsed.leads : []);
-      if (arr.length) {
-        const keys = Array.from(new Set(arr.flatMap(item => Object.keys(item || {}))));
-        matrix = [keys, ...arr.map(item => keys.map(k => item[k]))];
-      }
+    if (state.settings.preferWaBusiness && fullPhone) {
+      const bizUrl = `whatsapp://send?phone=${fullPhone}${message ? `&text=${encoded}` : ''}`;
+      const start = Date.now();
+      window.location.href = bizUrl;
+      setTimeout(() => {
+        if (Date.now() - start < 1600) {
+          window.open(webUrl, '_blank', 'noopener,noreferrer');
+        }
+      }, 650);
     } else {
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: 'array', raw: false });
-      const firstSheetName = wb.SheetNames[0];
-      const ws = wb.Sheets[firstSheetName];
-      matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      window.open(webUrl, '_blank', 'noopener,noreferrer');
     }
-  } catch (err) {
-    setProg(100, 'Falha na leitura do arquivo');
-    showToast('Não foi possível ler o arquivo selecionado');
-    return;
   }
 
-  setProg(45, 'Detectando colunas e registros...');
+  function contactLeadWhatsApp(leadId) {
+    const lead = state.leads.find(l => l.id === leadId);
+    if (!lead) return;
+    const decision = resolveDecisionMaker(lead);
+    const company = resolveCompanyName(lead);
+    const greetingName = decision !== 'Não identificado' ? decision.split(' ')[0] : company;
+    const msg = `Olá ${greetingName}, tudo bem? Passando sobre a operação da ${company} e condições da Ton para o seu negócio.`;
+    openWhatsAppUrl(lead.phone, msg);
+  }
 
-  const headerIdx = detectHeaderRowIndex(matrix);
-  const headers = (matrix[headerIdx] || []).map(normalizeHeader);
-  const dataRows = matrix.slice(headerIdx + 1).filter(r => Array.isArray(r) && r.some(c => !isPlaceholderValue(c)));
+  // ==================== IMPORTAÇÃO UNIVERSAL ====================
+  function openImportModal() {
+    state.pendingImportLeads = [];
+    document.getElementById('importFileInput').value = '';
+    document.getElementById('importProgressBox').classList.add('hidden');
+    document.getElementById('importPreviewBox').classList.add('hidden');
+    document.getElementById('confirmImportBtn').disabled = true;
+    openModal('importModal');
+  }
 
-  const existingKeys = new Set(
-    state.leads.map(l => `${onlyDigits(l.cnpj)}|${onlyDigits(l.phone)}|${resolveCompanyName(l).toLowerCase()}`)
-  );
+  function downloadCsvTemplate() {
+    const csv = ['Empresa,Razao Social,Socio / Quadro Societario,CNPJ,Telefone,Segmento,Faturamento Mensal,Cidade', 'Padaria Central,PANIFICADORA CENTRAL LTDA,Joao Carlos Silva,12345678000199,71999990000,Alimentação & Bebidas,,Simões Filho - BA'].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'modelo_leads_tonhub.csv';
+    a.click();
+  }
 
-  const validNew = [];
-  let dupCount = 0;
-  const batchSize = 25;
+  function normalizeHeader(h) {
+    return String(h ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
 
-  for (let i = 0; i < dataRows.length; i += batchSize) {
-    const chunk = dataRows.slice(i, i + batchSize);
-    chunk.forEach(row => {
-      const lead = mapRowToLead(headers, row);
-      if (!lead) return;
-      const dedupKey = `${onlyDigits(lead.cnpj)}|${onlyDigits(lead.phone)}|${resolveCompanyName(lead).toLowerCase()}`;
-      if (existingKeys.has(dedupKey)) {
-        dupCount++;
-      } else {
-        existingKeys.add(dedupKey);
-        validNew.push(lead);
+  function detectHeaderRowIndex(rows) {
+    const keywords = ['cnpj', 'cpf', 'razao', 'fantasia', 'empresa', 'nome', 'telefone', 'celular', 'fone', 'whatsapp', 'socio', 'qsa', 'municipio', 'cidade', 'cnae', 'faturamento'];
+    let bestIdx = 0;
+    let bestScore = -1;
+    const limit = Math.min(rows.length, 25);
+    for (let i = 0; i < limit; i++) {
+      const row = rows[i] || [];
+      let score = 0;
+      row.forEach(cell => {
+        const nh = normalizeHeader(cell);
+        if (keywords.some(k => nh.includes(k))) score++;
+      });
+      if (score > bestScore) {
+        bestScore = score;
+        bestIdx = i;
+      }
+    }
+    return bestScore > 0 ? bestIdx : 0;
+  }
+
+  function parseNumberLoose(val) {
+    if (val === null || val === undefined || val === '') return null;
+    if (typeof val === 'number' && !Number.isNaN(val) && val > 0) return val;
+    const s = String(val).replace(/[^\d,.-]/g, '').trim();
+    if (!s) return null;
+    const normalized = s.includes(',') && s.includes('.')
+      ? s.replace(/\./g, '').replace(',', '.')
+      : s.replace(',', '.');
+    const num = Number(normalized);
+    return !Number.isNaN(num) && num > 0 ? num : null;
+  }
+
+  function mapRowToLead(headers, rawCells) {
+    const byCol = {};
+    headers.forEach((h, i) => {
+      if (h) byCol[h] = rawCells[i];
+    });
+
+    const pickByKeys = (patterns) => {
+      for (const [key, val] of Object.entries(byCol)) {
+        if (isPlaceholderValue(val)) continue;
+        if (patterns.some(p => key.includes(p))) return String(val).trim();
+      }
+      return '';
+    };
+
+    let fantasyName = pickByKeys(['fantasia', 'nome fantasia', 'estabelecimento', 'loja']);
+    let razaoSocial = pickByKeys(['razao', 'empresa', 'nome empresarial', 'nome', 'cliente']);
+    let qsa = pickByKeys(['socio', 'qsa', 'quadro societario', 'administrador', 'responsavel', 'tomador']);
+    let cnpj = pickByKeys(['cnpj', 'cpf', 'documento']);
+    let phone = pickByKeys(['whatsapp', 'celular', 'telefone', 'fone', 'contato']);
+    const ddd = pickByKeys(['ddd']);
+    let city = pickByKeys(['municipio', 'cidade', 'localidade']);
+    const bairro = pickByKeys(['bairro']);
+    const segmentRaw = pickByKeys(['segmento', 'cnae', 'atividade', 'ramo', 'setor']);
+    const revRaw = pickByKeys(['faturamento', 'receita', 'renda', 'ticket']);
+
+    rawCells.forEach(cell => {
+      if (isPlaceholderValue(cell)) return;
+      const str = String(cell).trim();
+      const digits = onlyDigits(str);
+      if (!cnpj && (digits.length === 14 || digits.length === 11)) {
+        cnpj = str;
+      } else if (!phone && digits.length >= 10 && digits.length <= 13) {
+        phone = str;
+      } else if (!razaoSocial && str.length >= 4 && !/^\d+$/.test(str)) {
+        razaoSocial = str;
       }
     });
-    const pct = 45 + Math.round(((i + chunk.length) / Math.max(dataRows.length, 1)) * 55);
-    setProg(Math.min(pct, 100), 'Processando linhas...');
-    await new Promise(r => setTimeout(r, 0));
+
+    if (phone && ddd && onlyDigits(phone).length <= 9) {
+      phone = onlyDigits(ddd) + onlyDigits(phone);
+    }
+
+    const cityFull = city && bairro && !city.toLowerCase().includes(bairro.toLowerCase())
+      ? `${city} - ${bairro}`
+      : (city || bairro || '');
+
+    const revenue = parseNumberLoose(revRaw);
+    const segment = inferSegment(`${segmentRaw} ${fantasyName} ${razaoSocial}`);
+
+    const candidate = {
+      id: 'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      fantasyName: isPlaceholderValue(fantasyName) ? '' : fantasyName,
+      razaoSocial: isPlaceholderValue(razaoSocial) ? '' : razaoSocial,
+      decisionMaker: '',
+      qsa: isPlaceholderValue(qsa) ? '' : qsa,
+      phone: isPlaceholderValue(phone) ? '' : phone,
+      cnpj: isPlaceholderValue(cnpj) ? '' : cnpj,
+      segment,
+      stage: 'Prospecção',
+      revenue,
+      city: cityFull,
+      notes: ''
+    };
+
+    candidate.decisionMaker = resolveDecisionMaker(candidate);
+
+    const hasCompany = resolveCompanyName(candidate) !== 'Empresa sem identificação';
+    const hasDocOrPhone = Boolean(onlyDigits(candidate.cnpj) || onlyDigits(candidate.phone));
+    if (!hasCompany && !hasDocOrPhone) return null;
+
+    return candidate;
   }
 
-  setProg(100, 'Leitura concluída!');
-  state.pendingImportLeads = validNew;
+  async function handleImportFile(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-  document.getElementById('statReadCount').textContent = String(dataRows.length);
-  document.getElementById('statValidCount').textContent = String(validNew.length);
-  document.getElementById('statDupCount').textContent = String(dupCount);
+    const ext = (file.name.split('.').pop() || 'ARQUIVO').toUpperCase();
+    document.getElementById('importFileNameBadge').textContent = file.name;
+    document.getElementById('importFileExtBadge').textContent = ext;
+    document.getElementById('importProgressBox').classList.remove('hidden');
+    document.getElementById('importPreviewBox').classList.add('hidden');
+    document.getElementById('confirmImportBtn').disabled = true;
 
-  const previewBody = document.getElementById('importPreviewBody');
-  const previewSlice = validNew.slice(0, 6);
-  if (!previewSlice.length) {
-    previewBody.innerHTML = `<tr><td colspan="3" class="py-3 px-2 text-center text-slate-500">Nenhum registro novo válido encontrado.</td></tr>`;
-  } else {
-    previewBody.innerHTML = previewSlice.map(item => `
-      <tr>
-        <td class="py-1.5 px-2">
-          <div class="font-bold text-slate-800 truncate max-w-[150px]">${escapeHtml(resolveCompanyName(item))}</div>
-          <div class="text-[10px] text-slate-500 truncate max-w-[150px]">Tomador: ${escapeHtml(resolveDecisionMaker(item))}</div>
-        </td>
-        <td class="py-1.5 px-2 text-slate-700">${escapeHtml(formatPhoneDisplay(item.phone))}</td>
-        <td class="py-1.5 px-2 text-slate-700">${escapeHtml(formatCurrency(item.revenue))}</td>
-      </tr>
-    `).join('');
+    const setProg = (pct, label) => {
+      document.getElementById('importProgressBar').style.width = `${pct}%`;
+      document.getElementById('importPercentLabel').textContent = `${pct}%`;
+      if (label) document.getElementById('importStatusLabel').textContent = label;
+    };
+
+    setProg(15, 'Lendo conteúdo...');
+
+    let matrix = [];
+    try {
+      if (ext === 'JSON') {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.leads) ? parsed.leads : []);
+        if (arr.length) {
+          const keys = Array.from(new Set(arr.flatMap(item => Object.keys(item || {}))));
+          matrix = [keys, ...arr.map(item => keys.map(k => item[k]))];
+        }
+      } else {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array', raw: false });
+        const firstSheetName = wb.SheetNames[0];
+        const ws = wb.Sheets[firstSheetName];
+        matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      }
+    } catch {
+      setProg(100, 'Falha na leitura do arquivo');
+      showToast('Não foi possível ler o arquivo selecionado');
+      return;
+    }
+
+    setProg(45, 'Detectando colunas e registros...');
+
+    const headerIdx = detectHeaderRowIndex(matrix);
+    const headers = (matrix[headerIdx] || []).map(normalizeHeader);
+    const dataRows = matrix.slice(headerIdx + 1).filter(r => Array.isArray(r) && r.some(c => !isPlaceholderValue(c)));
+
+    const existingKeys = new Set(
+      state.leads.map(l => `${onlyDigits(l.cnpj)}|${onlyDigits(l.phone)}|${resolveCompanyName(l).toLowerCase()}`)
+    );
+
+    const validNew = [];
+    let dupCount = 0;
+    const batchSize = 25;
+
+    for (let i = 0; i < dataRows.length; i += batchSize) {
+      const chunk = dataRows.slice(i, i + batchSize);
+      chunk.forEach(row => {
+        const lead = mapRowToLead(headers, row);
+        if (!lead) return;
+        const dedupKey = `${onlyDigits(lead.cnpj)}|${onlyDigits(lead.phone)}|${resolveCompanyName(lead).toLowerCase()}`;
+        if (existingKeys.has(dedupKey)) {
+          dupCount++;
+        } else {
+          existingKeys.add(dedupKey);
+          validNew.push(lead);
+        }
+      });
+      const pct = 45 + Math.round(((i + chunk.length) / Math.max(dataRows.length, 1)) * 55);
+      setProg(Math.min(pct, 100), 'Processando linhas...');
+      await new Promise(r => setTimeout(r, 0));
+    }
+
+    setProg(100, 'Leitura concluída!');
+    state.pendingImportLeads = validNew;
+
+    document.getElementById('statReadCount').textContent = String(dataRows.length);
+    document.getElementById('statValidCount').textContent = String(validNew.length);
+    document.getElementById('statDupCount').textContent = String(dupCount);
+
+    const previewBody = document.getElementById('importPreviewBody');
+    const previewSlice = validNew.slice(0, 6);
+    if (!previewSlice.length) {
+      previewBody.innerHTML = `<tr><td colspan="3" class="py-3 px-2 text-center text-slate-500">Nenhum registro novo válido encontrado.</td></tr>`;
+    } else {
+      previewBody.innerHTML = previewSlice.map(item => `
+        <tr>
+          <td class="py-1.5 px-2">
+            <div class="font-bold text-slate-800 truncate max-w-[150px]">${escapeHtml(resolveCompanyName(item))}</div>
+            <div class="text-[10px] text-slate-500 truncate max-w-[150px]">Tomador: ${escapeHtml(resolveDecisionMaker(item))}</div>
+          </td>
+          <td class="py-1.5 px-2 text-slate-700">${escapeHtml(formatPhoneDisplay(item.phone))}</td>
+          <td class="py-1.5 px-2 text-slate-700">${escapeHtml(formatCurrency(item.revenue))}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('importPreviewBox').classList.remove('hidden');
+    document.getElementById('confirmImportBtn').disabled = validNew.length === 0;
   }
 
-  document.getElementById('importPreviewBox').classList.remove('hidden');
-  document.getElementById('confirmImportBtn').disabled = validNew.length === 0;
-}
-
-function confirmImportLeads() {
-  if (!state.pendingImportLeads.length) return;
-  state.leads = [...state.pendingImportLeads, ...state.leads];
-  state.pendingImportLeads = [];
-  saveLeads();
-  renderLeads();
-  syncLeadSelectors();
-  closeModal('importModal');
-  showToast('Leads importados com sucesso');
-}
-
-// SIMULAÇÃO COMERCIAL (APENAS TAXAS DEFINIDAS, SEM CHUTE)
-function simulateForLead(leadId) {
-  const lead = state.leads.find(l => l.id === leadId);
-  if (!lead) return;
-  state.selectedSimLeadId = leadId;
-  if (lead.revenue && Number(lead.revenue) > 0) {
-    document.getElementById('simAmountInput').value = Number(lead.revenue);
+  function confirmImportLeads() {
+    if (!state.pendingImportLeads.length) return;
+    state.leads = [...state.pendingImportLeads, ...state.leads];
+    state.pendingImportLeads = [];
+    saveLeads();
+    renderLeads();
+    syncLeadSelectors();
+    closeModal('importModal');
+    showToast('Leads importados com sucesso');
   }
-  if (isCnpjEligible(lead)) {
-    document.getElementById('simPlanSelect').value = 'Ton Top';
+
+  // ==================== ABA SIMULAÇÃO ====================
+  function simulateForLead(leadId) {
+    const lead = state.leads.find(l => l.id === leadId);
+    if (!lead) return;
+    state.selectedSimLeadId = leadId;
+    if (lead.revenue && Number(lead.revenue) > 0) {
+      document.getElementById('simAmountInput').value = Number(lead.revenue);
+    }
+    if (isCnpjEligible(lead)) {
+      document.getElementById('simPlanSelect').value = 'Ton Top';
+    }
+    switchTab('simulation');
   }
-  switchTab('simulation');
-}
 
-function clearSimLead() {
-  state.selectedSimLeadId = '';
-  renderSimulation();
-}
+  function clearSimLead() {
+    state.selectedSimLeadId = '';
+    renderSimulation();
+  }
 
-function renderSimulation() {
-  const plan = document.getElementById('simPlanSelect').value;
-  const payout = document.getElementById('simPayoutSelect').value;
-  const amount = Math.max(0, Number(document.getElementById('simAmountInput').value) || 0);
-  const calcMode = document.getElementById('simCalcModeSelect').value;
-  const highlightKey = document.getElementById('simModalitySelect').value;
+  function renderSimulation() {
+    const plan = document.getElementById('simPlanSelect').value;
+    const payout = document.getElementById('simPayoutSelect').value;
+    const amount = Math.max(0, Number(document.getElementById('simAmountInput').value) || 0);
+    const calcMode = document.getElementById('simCalcModeSelect').value;
+    const highlightKey = document.getElementById('simModalitySelect').value;
 
-  const banner = document.getElementById('simLeadBanner');
-  if (state.selectedSimLeadId) {
-    const lead = state.leads.find(l => l.id === state.selectedSimLeadId);
-    if (lead) {
-      banner.classList.remove('hidden');
-      document.getElementById('simLeadBannerText').textContent = `${resolveCompanyName(lead)} • ${resolveDecisionMaker(lead)}`;
+    const banner = document.getElementById('simLeadBanner');
+    if (state.selectedSimLeadId) {
+      const lead = state.leads.find(l => l.id === state.selectedSimLeadId);
+      if (lead) {
+        banner.classList.remove('hidden');
+        document.getElementById('simLeadBannerText').textContent = `${resolveCompanyName(lead)} • ${resolveDecisionMaker(lead)}`;
+      } else {
+        banner.classList.add('hidden');
+      }
     } else {
       banner.classList.add('hidden');
     }
-  } else {
-    banner.classList.add('hidden');
-  }
 
-  const rateMap = (state.rates[plan] && state.rates[plan][payout]) || {};
-  const hlRate = rateMap[highlightKey];
-  const hasHlRate = typeof hlRate === 'number' && !Number.isNaN(hlRate);
+    const rateMap = (state.rates[plan] && state.rates[plan][payout]) || {};
+    const hlRate = rateMap[highlightKey];
+    const hasHlRate = typeof hlRate === 'number' && !Number.isNaN(hlRate);
 
-  let hlTaxVal = null;
-  let hlNetVal = null;
-  let hlGrossVal = null;
-  if (hasHlRate) {
-    const p = hlRate / 100;
-    if (calcMode === 'net') {
-      hlTaxVal = amount * p;
-      hlNetVal = amount - hlTaxVal;
-      hlGrossVal = p < 1 ? amount / (1 - p) : null;
-    } else {
-      hlGrossVal = p < 1 ? amount / (1 - p) : null;
-      hlTaxVal = hlGrossVal !== null ? hlGrossVal - amount : null;
-      hlNetVal = amount;
-    }
-  }
-
-  document.getElementById('simHighlightCards').innerHTML = `
-    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-      <p class="text-[10px] font-bold text-slate-500">Taxa Aplicada</p>
-      <p class="text-sm font-extrabold text-slate-900 mt-0.5">${hasHlRate ? hlRate.toFixed(2).replace('.', ',') + '%' : 'Não definida'}</p>
-    </div>
-    <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-      <p class="text-[10px] font-bold text-[#008245]">Valor Líquido</p>
-      <p class="text-sm font-extrabold text-[#008245] mt-0.5">${hlNetVal !== null ? formatCurrency(hlNetVal) : '—'}</p>
-    </div>
-    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-      <p class="text-[10px] font-bold text-slate-500">Valor c/ Repasse</p>
-      <p class="text-sm font-extrabold text-slate-900 mt-0.5">${hlGrossVal !== null ? formatCurrency(hlGrossVal) : '—'}</p>
-    </div>
-  `;
-
-  const definedCount = MODALITIES.filter(m => typeof rateMap[m.key] === 'number' && !Number.isNaN(rateMap[m.key])).length;
-  document.getElementById('simTableNotice').textContent = definedCount
-    ? `${plan} (${payout}) • ${definedCount} taxa(s) cadastrada(s)`
-    : `${plan} (${payout}) • Nenhuma taxa cadastrada ainda (configure em Tabela de Taxas)`;
-
-  const tbody = document.getElementById('simGradeBody');
-  tbody.innerHTML = MODALITIES.map(m => {
-    const r = rateMap[m.key];
-    const ok = typeof r === 'number' && !Number.isNaN(r);
-    if (!ok) {
-      return `
-        <tr>
-          <td class="py-2 px-2.5 font-semibold text-slate-700">${escapeHtml(m.label)}</td>
-          <td class="py-2 px-2.5 text-slate-400">Não definida</td>
-          <td class="py-2 px-2.5 text-slate-400">—</td>
-          <td class="py-2 px-2.5 text-slate-400">—</td>
-        </tr>`;
-    }
-    const p = r / 100;
-    const net = amount * (1 - p);
-    const gross = p < 1 ? amount / (1 - p) : null;
-    return `
-      <tr class="${m.key === highlightKey ? 'bg-emerald-50/60' : ''}">
-        <td class="py-2 px-2.5 font-bold text-slate-800">${escapeHtml(m.label)}</td>
-        <td class="py-2 px-2.5 font-bold text-[#008245]">${r.toFixed(2).replace('.', ',')}%</td>
-        <td class="py-2 px-2.5 font-semibold text-slate-900">${formatCurrency(net)}</td>
-        <td class="py-2 px-2.5 font-semibold text-slate-700">${gross !== null ? formatCurrency(gross) : '—'}</td>
-      </tr>`;
-  }).join('');
-}
-
-function copySimulationSummary() {
-  const plan = document.getElementById('simPlanSelect').value;
-  const payout = document.getElementById('simPayoutSelect').value;
-  const amount = Number(document.getElementById('simAmountInput').value) || 0;
-  const rateMap = (state.rates[plan] && state.rates[plan][payout]) || {};
-
-  const lines = [`Simulação Ton (${plan} • ${payout}) — Base ${formatCurrency(amount)}`];
-  MODALITIES.forEach(m => {
-    const r = rateMap[m.key];
-    if (typeof r === 'number' && !Number.isNaN(r)) {
-      const net = amount * (1 - r / 100);
-      lines.push(`• ${m.label}: ${r.toFixed(2).replace('.', ',')}% (Líquido: ${formatCurrency(net)})`);
-    }
-  });
-  if (lines.length === 1) {
-    lines.push('Taxas não cadastradas para este plano/prazo.');
-  }
-  navigator.clipboard?.writeText(lines.join('
-')).then(() => showToast('Resumo copiado'));
-}
-
-// SCRIPTS
-function syncLeadSelectors() {
-  const scriptSel = document.getElementById('scriptLeadSelect');
-  const aiSel = document.getElementById('aiLeadSelect');
-  const prevScript = scriptSel.value;
-  const prevAi = aiSel.value;
-
-  const options = ['<option value="">Atendimento avulso (sem lead específico)</option>'].concat(
-    state.leads.map(l => {
-      const company = resolveCompanyName(l);
-      const decision = resolveDecisionMaker(l);
-      return `<option value="${escapeHtml(l.id)}">${escapeHtml(company)} • ${escapeHtml(decision)} (${escapeHtml(l.stage || 'Prospecção')})</option>`;
-    })
-  );
-
-  scriptSel.innerHTML = options.join('');
-  aiSel.innerHTML = options.join('');
-
-  if (prevScript && state.leads.some(l => l.id === prevScript)) scriptSel.value = prevScript;
-  if (prevAi && state.leads.some(l => l.id === prevAi)) aiSel.value = prevAi;
-}
-
-function populateScriptFilters() {
-  const stageSel = document.getElementById('scriptStageSelect');
-  const segSel = document.getElementById('scriptSegmentSelect');
-  const linkSel = document.getElementById('scriptLinkSelect');
-
-  stageSel.innerHTML = STAGES.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-  segSel.innerHTML = SEGMENTS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-
-  linkSel.innerHTML = ['<option value="">Sem link anexado</option>'].concat(
-    state.links.map(lk => `<option value="${escapeHtml(lk.url)}">${escapeHtml(lk.title)} — ${escapeHtml(lk.url)}</option>`)
-  ).join('');
-}
-
-function openScriptForLead(leadId) {
-  const lead = state.leads.find(l => l.id === leadId);
-  if (!lead) return;
-  syncLeadSelectors();
-  document.getElementById('scriptLeadSelect').value = leadId;
-  if (STAGES.includes(lead.stage)) document.getElementById('scriptStageSelect').value = lead.stage;
-  if (SEGMENTS.includes(lead.segment)) document.getElementById('scriptSegmentSelect').value = lead.segment;
-  switchTab('scripts');
-}
-
-function buildScriptVariants(stage, segment, firstName, company) {
-  const segLower = segment.toLowerCase();
-  const angle = segLower.includes('aliment')
-    ? 'giro rápido no balcão e delivery'
-    : segLower.includes('servi')
-    ? 'parcelamento e facilidade de acerto no serviço'
-    : segLower.includes('saud') || segLower.includes('estet')
-    ? 'parcelamento para o cliente e previsibilidade de caixa'
-    : 'redução de custo e agilidade no recebimento';
-
-  if (stage === 'Prospecção') {
-    return [
-      {
-        title: '1. Abordagem Consultiva Inicial',
-        text: `Oi ${firstName}, tudo bem? Aqui é da operação comercial Ton. Vi a ${company} e quis falar rapidamente sobre ${angle}. Posso te mandar uma simulação rápida sem compromisso?`
-      },
-      {
-        title: '2. Curta & Direta (WhatsApp)',
-        text: `Olá ${firstName}, bom dia! Passando rápido para saber como está a maquininha da ${company} hoje e se faz sentido comparar condições da Ton para ${angle}.`
-      },
-      {
-        title: '3. Foco em Comparação de Custo',
-        text: `Oi ${firstName}, tudo certo? Ajudo negócios como a ${company} a avaliarem taxas, prazos de recebimento e planos da Ton. Se você me disser sua média de vendas no cartão, te mostro o cenário exato.`
+    let hlTaxVal = null;
+    let hlNetVal = null;
+    let hlGrossVal = null;
+    if (hasHlRate) {
+      const p = hlRate / 100;
+      if (calcMode === 'net') {
+        hlTaxVal = amount * p;
+        hlNetVal = amount - hlTaxVal;
+        hlGrossVal = p < 1 ? amount / (1 - p) : null;
+      } else {
+        hlGrossVal = p < 1 ? amount / (1 - p) : null;
+        hlTaxVal = hlGrossVal !== null ? hlGrossVal - amount : null;
+        hlNetVal = amount;
       }
-    ];
-  }
-  if (stage === 'Qualificação') {
-    return [
-      {
-        title: '1. Levantamento de Cenário',
-        text: `${firstName}, para eu montar a proposta exata para a ${company}, você prefere receber mais rápido ou pagar menos no parcelado? E qual maquininha você usa hoje?`
-      },
-      {
-        title: '2. Validação de Uso Real',
-        text: `Entendi, ${firstName}. Na ${company}, a maior parte das vendas sai no débito, crédito à vista ou parcelado? Isso define qual plano da Ton encaixa melhor.`
-      },
-      {
-        title: '3. Alinhamento de Decisão',
-        text: `${firstName}, além de você na ${company}, mais alguém participa da decisão sobre maquininha/condições de pagamento? Assim já deixo tudo claro para vocês.`
-      }
-    ];
-  }
-  if (stage === 'Proposta') {
-    return [
-      {
-        title: '1. Apresentação de Condição',
-        text: `${firstName}, montei a simulação da Ton para a ${company} considerando ${angle}. Quer que eu te explique ponto a ponto como fica o líquido na sua conta?`
-      },
-      {
-        title: '2. Contorno de Objeção de Taxa',
-        text: `${firstName}, faz total sentido comparar. Na ${company}, vale olhar não só o percentual isolado, mas o prazo de recebimento e o quanto sobra líquido no fim do mês. Posso te mostrar?`
-      },
-      {
-        title: '3. Convite para Fechamento',
-        text: `${firstName}, se fizer sentido para a ${company}, já consigo te passar o link de adesão ou tirar qualquer dúvida antes de você bater o martelo.`
-      }
-    ];
-  }
-  return [
-    {
-      title: '1. Fechamento Simples',
-      text: `${firstName}, ficou alguma dúvida sobre a proposta da Ton para a ${company}? Se estiver tudo certo, te envio o link agora para você concluir.`
-    },
-    {
-      title: '2. Follow-up Leve',
-      text: `Oi ${firstName}, passando só para saber se você conseguiu olhar as condições da ${company}. Sem pressa — me diz o que você achou.`
-    },
-    {
-      title: '3. Próximo Passo Objetivo',
-      text: `${firstName}, para deixarmos a ${company} pronta para rodar, prefere que eu te mande o link direto aqui ou prefere falar rapidinho por ligação?`
     }
-  ];
-}
 
-function renderScripts() {
-  const leadId = document.getElementById('scriptLeadSelect').value;
-  const stage = document.getElementById('scriptStageSelect').value || 'Prospecção';
-  const segment = document.getElementById('scriptSegmentSelect').value || 'Comércio & Varejo';
-  const attachedLink = document.getElementById('scriptLinkSelect').value || '';
-
-  const lead = state.leads.find(l => l.id === leadId);
-  const company = lead ? resolveCompanyName(lead) : 'seu negócio';
-  const decision = lead ? resolveDecisionMaker(lead) : 'Não identificado';
-  const firstName = decision !== 'Não identificado' ? decision.split(' ')[0] : 'tudo bem';
-
-  const variants = buildScriptVariants(stage, segment, firstName, company);
-  const container = document.getElementById('scriptsCardsContainer');
-
-  container.innerHTML = variants.map((v, idx) => {
-    const finalText = attachedLink ? `${v.text}
-
-Link: ${attachedLink}` : v.text;
-    return `
-      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-xs font-extrabold text-slate-900">${escapeHtml(v.title)}</h3>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(stage)}</span>
-        </div>
-        <p id="scriptText_${idx}" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 p-2.5 rounded-xl border border-slate-100">${escapeHtml(finalText)}</p>
-        <div class="flex items-center gap-2">
-          <button onclick="copyScriptById('scriptText_${idx}')" class="flex-1 py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800">
-            Copiar
-          </button>
-          <button onclick="sendScriptWhatsAppById('scriptText_${idx}', '${escapeHtml(lead ? lead.phone : '')}')" class="flex-1 py-2 px-3 rounded-xl bg-[#00A859] hover:bg-[#008245] text-white text-xs font-bold">
-            Enviar WhatsApp
-          </button>
-        </div>
+    document.getElementById('simHighlightCards').innerHTML = `
+      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <p class="text-[10px] font-bold text-slate-500">Taxa Aplicada</p>
+        <p class="text-sm font-extrabold text-slate-900 mt-0.5">${hasHlRate ? hlRate.toFixed(2).replace('.', ',') + '%' : 'Não definida'}</p>
+      </div>
+      <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+        <p class="text-[10px] font-bold text-[#008245]">Valor Líquido</p>
+        <p class="text-sm font-extrabold text-[#008245] mt-0.5">${hlNetVal !== null ? formatCurrency(hlNetVal) : '—'}</p>
+      </div>
+      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <p class="text-[10px] font-bold text-slate-500">Valor c/ Repasse</p>
+        <p class="text-sm font-extrabold text-slate-900 mt-0.5">${hlGrossVal !== null ? formatCurrency(hlGrossVal) : '—'}</p>
       </div>
     `;
-  }).join('');
-}
 
-function copyScriptById(elId) {
-  const txt = document.getElementById(elId)?.textContent || '';
-  navigator.clipboard?.writeText(txt).then(() => showToast('Script copiado'));
-}
+    const definedCount = MODALITIES.filter(m => typeof rateMap[m.key] === 'number' && !Number.isNaN(rateMap[m.key])).length;
+    document.getElementById('simTableNotice').textContent = definedCount
+      ? `${plan} (${payout}) • ${definedCount} taxa(s) cadastrada(s)`
+      : `${plan} (${payout}) • Nenhuma taxa cadastrada ainda (configure em Tabela de Taxas)`;
 
-function sendScriptWhatsAppById(elId, phone) {
-  const txt = document.getElementById(elId)?.textContent || '';
-  openWhatsAppUrl(phone, txt);
-}
-
-// ASSISTENTE COMERCIAL IA
-function openAiModal() {
-  syncLeadSelectors();
-  if (state.selectedSimLeadId) {
-    document.getElementById('aiLeadSelect').value = state.selectedSimLeadId;
-  }
-  renderAiPanel();
-  openModal('aiModal');
-}
-
-function renderAiPanel() {
-  const leadId = document.getElementById('aiLeadSelect').value;
-  const lead = state.leads.find(l => l.id === leadId);
-  const plan = document.getElementById('simPlanSelect')?.value || 'Ton Mega+';
-  const payout = document.getElementById('simPayoutSelect')?.value || 'Na Hora';
-
-  document.getElementById('aiContextSubtitle').textContent = lead
-    ? `${resolveCompanyName(lead)} • ${plan} (${payout})`
-    : `Simulação: ${plan} (${payout}) • Sem taxas presumidas`;
-
-  const chipsEl = document.getElementById('aiSuggestionChips');
-  chipsEl.innerHTML = AI_SUGGESTIONS.map((s, i) => `
-    <button onclick="useAiSuggestion(${i})" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-[#008245] border border-slate-200 transition text-left">
-      ${escapeHtml(s.label)}
-    </button>
-  `).join('');
-
-  const feed = document.getElementById('aiMessagesFeed');
-  if (!state.aiChat.length) {
-    feed.innerHTML = `
-      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs leading-relaxed">
-        Toque em uma sugestão acima ou cole aqui o que o cliente disse / sua dúvida sobre oferta, planos, prazos ou abordagem.
-      </div>`;
-    return;
-  }
-
-  feed.innerHTML = state.aiChat.map((m, idx) => {
-    if (m.role === 'user') {
+    const tbody = document.getElementById('simGradeBody');
+    tbody.innerHTML = MODALITIES.map(m => {
+      const r = rateMap[m.key];
+      const ok = typeof r === 'number' && !Number.isNaN(r);
+      if (!ok) {
+        return `
+          <tr>
+            <td class="py-2 px-2.5 font-semibold text-slate-700">${escapeHtml(m.label)}</td>
+            <td class="py-2 px-2.5 text-slate-400">Não definida</td>
+            <td class="py-2 px-2.5 text-slate-400">—</td>
+            <td class="py-2 px-2.5 text-slate-400">—</td>
+          </tr>`;
+      }
+      const p = r / 100;
+      const net = amount * (1 - p);
+      const gross = p < 1 ? amount / (1 - p) : null;
       return `
-        <div class="flex justify-end">
-          <div class="max-w-[88%] rounded-2xl rounded-br-sm bg-slate-900 text-white px-3 py-2 text-xs leading-relaxed">
-            ${escapeHtml(m.text)}
+        <tr class="${m.key === highlightKey ? 'bg-emerald-50/60' : ''}">
+          <td class="py-2 px-2.5 font-bold text-slate-800">${escapeHtml(m.label)}</td>
+          <td class="py-2 px-2.5 font-bold text-[#008245]">${r.toFixed(2).replace('.', ',')}%</td>
+          <td class="py-2 px-2.5 font-semibold text-slate-900">${formatCurrency(net)}</td>
+          <td class="py-2 px-2.5 font-semibold text-slate-700">${gross !== null ? formatCurrency(gross) : '—'}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  function copySimulationSummary() {
+    const plan = document.getElementById('simPlanSelect').value;
+    const payout = document.getElementById('simPayoutSelect').value;
+    const amount = Number(document.getElementById('simAmountInput').value) || 0;
+    const rateMap = (state.rates[plan] && state.rates[plan][payout]) || {};
+
+    const lines = [`Simulação Ton (${plan} • ${payout}) — Base ${formatCurrency(amount)}`];
+    MODALITIES.forEach(m => {
+      const r = rateMap[m.key];
+      if (typeof r === 'number' && !Number.isNaN(r)) {
+        const net = amount * (1 - r / 100);
+        lines.push(`• ${m.label}: ${r.toFixed(2).replace('.', ',')}% (Líquido: ${formatCurrency(net)})`);
+      }
+    });
+    if (lines.length === 1) {
+      lines.push('Taxas não cadastradas para este plano/prazo.');
+    }
+    copyToClipboard(lines.join('\n'), 'Resumo copiado');
+  }
+
+  // ==================== ABA SCRIPTS ====================
+  function syncLeadSelectors() {
+    const scriptSel = document.getElementById('scriptLeadSelect');
+    const aiSel = document.getElementById('aiLeadSelect');
+    const prevScript = scriptSel.value;
+    const prevAi = aiSel.value;
+
+    const options = ['<option value="">Atendimento avulso (sem lead específico)</option>'].concat(
+      state.leads.map(l => {
+        const company = resolveCompanyName(l);
+        const decision = resolveDecisionMaker(l);
+        return `<option value="${escapeHtml(l.id)}">${escapeHtml(company)} • ${escapeHtml(decision)} (${escapeHtml(l.stage || 'Prospecção')})</option>`;
+      })
+    );
+
+    scriptSel.innerHTML = options.join('');
+    aiSel.innerHTML = options.join('');
+
+    if (prevScript && state.leads.some(l => l.id === prevScript)) scriptSel.value = prevScript;
+    if (prevAi && state.leads.some(l => l.id === prevAi)) aiSel.value = prevAi;
+  }
+
+  function populateScriptFilters() {
+    const stageSel = document.getElementById('scriptStageSelect');
+    const segSel = document.getElementById('scriptSegmentSelect');
+    const linkSel = document.getElementById('scriptLinkSelect');
+
+    stageSel.innerHTML = STAGES.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+    segSel.innerHTML = SEGMENTS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+
+    linkSel.innerHTML = ['<option value="">Sem link anexado</option>'].concat(
+      state.links.map(lk => `<option value="${escapeHtml(lk.url)}">${escapeHtml(lk.title)} — ${escapeHtml(lk.url)}</option>`)
+    ).join('');
+  }
+
+  function openScriptForLead(leadId) {
+    const lead = state.leads.find(l => l.id === leadId);
+    if (!lead) return;
+    syncLeadSelectors();
+    document.getElementById('scriptLeadSelect').value = leadId;
+    if (STAGES.includes(lead.stage)) document.getElementById('scriptStageSelect').value = lead.stage;
+    if (SEGMENTS.includes(lead.segment)) document.getElementById('scriptSegmentSelect').value = lead.segment;
+    switchTab('scripts');
+  }
+
+  function buildScriptVariants(stage, segment, firstName, company) {
+    const segLower = segment.toLowerCase();
+    const angle = segLower.includes('aliment')
+      ? 'giro rápido no balcão e delivery'
+      : segLower.includes('servi')
+      ? 'parcelamento e facilidade de acerto no serviço'
+      : segLower.includes('saud') || segLower.includes('estet')
+      ? 'parcelamento para o cliente e previsibilidade de caixa'
+      : 'redução de custo e agilidade no recebimento';
+
+    if (stage === 'Prospecção') {
+      return [
+        {
+          title: '1. Abordagem Consultiva Inicial',
+          text: `Oi ${firstName}, tudo bem? Aqui é da operação comercial Ton. Vi a ${company} e quis falar rapidamente sobre ${angle}. Posso te mandar uma simulação rápida sem compromisso?`
+        },
+        {
+          title: '2. Curta & Direta (WhatsApp)',
+          text: `Olá ${firstName}, bom dia! Passando rápido para saber como está a maquininha da ${company} hoje e se faz sentido comparar condições da Ton para ${angle}.`
+        },
+        {
+          title: '3. Foco em Comparação de Custo',
+          text: `Oi ${firstName}, tudo certo? Ajudo negócios como a ${company} a avaliarem taxas, prazos de recebimento e planos da Ton. Se você me disser sua média de vendas no cartão, te mostro o cenário exato.`
+        }
+      ];
+    }
+    if (stage === 'Qualificação') {
+      return [
+        {
+          title: '1. Levantamento de Cenário',
+          text: `${firstName}, para eu montar a proposta exata para a ${company}, você prefere receber mais rápido ou pagar menos no parcelado? E qual maquininha você usa hoje?`
+        },
+        {
+          title: '2. Validação de Uso Real',
+          text: `Entendi, ${firstName}. Na ${company}, a maior parte das vendas sai no débito, crédito à vista ou parcelado? Isso define qual plano da Ton encaixa melhor.`
+        },
+        {
+          title: '3. Alinhamento de Decisão',
+          text: `${firstName}, além de você na ${company}, mais alguém participa da decisão sobre maquininha/condições de pagamento? Assim já deixo tudo claro para vocês.`
+        }
+      ];
+    }
+    if (stage === 'Proposta') {
+      return [
+        {
+          title: '1. Apresentação de Condição',
+          text: `${firstName}, montei a simulação da Ton para a ${company} considerando ${angle}. Quer que eu te explique ponto a ponto como fica o líquido na sua conta?`
+        },
+        {
+          title: '2. Contorno de Objeção de Taxa',
+          text: `${firstName}, faz total sentido comparar. Na ${company}, vale olhar não só o percentual isolado, mas o prazo de recebimento e o quanto sobra líquido no fim do mês. Posso te mostrar?`
+        },
+        {
+          title: '3. Convite para Fechamento',
+          text: `${firstName}, se fizer sentido para a ${company}, já consigo te passar o link de adesão ou tirar qualquer dúvida antes de você bater o martelo.`
+        }
+      ];
+    }
+    return [
+      {
+        title: '1. Fechamento Simples',
+        text: `${firstName}, ficou alguma dúvida sobre a proposta da Ton para a ${company}? Se estiver tudo certo, te envio o link agora para você concluir.`
+      },
+      {
+        title: '2. Follow-up Leve',
+        text: `Oi ${firstName}, passando só para saber se você conseguiu olhar as condições da ${company}. Sem pressa — me diz o que você achou.`
+      },
+      {
+        title: '3. Próximo Passo Objetivo',
+        text: `${firstName}, para deixarmos a ${company} pronta para rodar, prefere que eu te mande o link direto aqui ou prefere falar rapidinho por ligação?`
+      }
+    ];
+  }
+
+  function renderScripts() {
+    const leadId = document.getElementById('scriptLeadSelect').value;
+    const stage = document.getElementById('scriptStageSelect').value || 'Prospecção';
+    const segment = document.getElementById('scriptSegmentSelect').value || 'Comércio & Varejo';
+    const attachedLink = document.getElementById('scriptLinkSelect').value || '';
+
+    const lead = state.leads.find(l => l.id === leadId);
+    const company = lead ? resolveCompanyName(lead) : 'seu negócio';
+    const decision = lead ? resolveDecisionMaker(lead) : 'Não identificado';
+    const firstName = decision !== 'Não identificado' ? decision.split(' ')[0] : 'tudo bem';
+    const phone = lead ? lead.phone : '';
+
+    const variants = buildScriptVariants(stage, segment, firstName, company);
+    const container = document.getElementById('scriptsCardsContainer');
+
+    container.innerHTML = variants.map((v, idx) => {
+      const finalText = attachedLink ? `${v.text}\n\nLink: ${attachedLink}` : v.text;
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs space-y-2.5" data-script-index="${idx}">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-slate-900">${escapeHtml(v.title)}</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(stage)}</span>
+          </div>
+          <p class="script-body text-xs text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 p-2.5 rounded-xl border border-slate-100">${escapeHtml(finalText)}</p>
+          <div class="flex items-center gap-2">
+            <button type="button" data-script-action="copy" class="flex-1 py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800">
+              Copiar
+            </button>
+            <button type="button" data-script-action="whatsapp" data-phone="${escapeHtml(phone)}" class="flex-1 py-2 px-3 rounded-xl bg-[#00A859] hover:bg-[#008245] text-white text-xs font-bold">
+              Enviar WhatsApp
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ==================== ASSISTENTE IA ====================
+  function openAiModal() {
+    syncLeadSelectors();
+    if (state.selectedSimLeadId) {
+      document.getElementById('aiLeadSelect').value = state.selectedSimLeadId;
+    }
+    renderAiPanel();
+    openModal('aiModal');
+  }
+
+  function renderAiPanel() {
+    const leadId = document.getElementById('aiLeadSelect').value;
+    const lead = state.leads.find(l => l.id === leadId);
+    const plan = document.getElementById('simPlanSelect')?.value || 'Ton Mega+';
+    const payout = document.getElementById('simPayoutSelect')?.value || 'Na Hora';
+
+    document.getElementById('aiContextSubtitle').textContent = lead
+      ? `${resolveCompanyName(lead)} • ${plan} (${payout})`
+      : `Simulação: ${plan} (${payout}) • Sem taxas presumidas`;
+
+    const chipsEl = document.getElementById('aiSuggestionChips');
+    chipsEl.innerHTML = AI_SUGGESTIONS.map((s, i) => `
+      <button type="button" data-ai-chip="${i}" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-[#008245] border border-slate-200 transition text-left">
+        ${escapeHtml(s.label)}
+      </button>
+    `).join('');
+
+    const feed = document.getElementById('aiMessagesFeed');
+    if (!state.aiChat.length) {
+      feed.innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs leading-relaxed">
+          Toque em uma sugestão acima ou cole aqui o que o cliente disse / sua dúvida sobre oferta, planos, prazos ou abordagem.
+        </div>`;
+      return;
+    }
+
+    feed.innerHTML = state.aiChat.map((m, idx) => {
+      if (m.role === 'user') {
+        return `
+          <div class="flex justify-end">
+            <div class="max-w-[88%] rounded-2xl rounded-br-sm bg-slate-900 text-white px-3 py-2 text-xs leading-relaxed">
+              ${escapeHtml(m.text)}
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="flex justify-start" data-ai-msg-idx="${idx}">
+          <div class="max-w-[92%] rounded-2xl rounded-bl-sm bg-[#E8F8F0] border border-emerald-200 text-slate-800 px-3 py-2.5 text-xs leading-relaxed space-y-2">
+            <div class="ai-msg-text whitespace-pre-line">${escapeHtml(m.text)}</div>
+            <button type="button" data-ai-copy="1" class="px-2 py-1 rounded-lg bg-white border border-emerald-200 text-[#008245] text-[10px] font-bold">
+              Copiar resposta
+            </button>
           </div>
         </div>`;
+    }).join('');
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  function buildLocalGroundedResponse(promptText, lead) {
+    const plan = document.getElementById('simPlanSelect')?.value || 'Ton Mega+';
+    const payout = document.getElementById('simPayoutSelect')?.value || 'Na Hora';
+    const rateMap = (state.rates[plan] && state.rates[plan][payout]) || {};
+    const definedRates = MODALITIES
+      .filter(m => typeof rateMap[m.key] === 'number' && !Number.isNaN(rateMap[m.key]))
+      .map(m => `${m.label}: ${rateMap[m.key].toFixed(2).replace('.', ',')}%`);
+
+    const company = lead ? resolveCompanyName(lead) : 'o estabelecimento';
+    const decision = lead ? resolveDecisionMaker(lead) : 'Não identificado';
+    const nameRef = decision !== 'Não identificado' ? decision.split(' ')[0] : company;
+
+    const ratesNote = definedRates.length
+      ? `Taxas cadastradas para ${plan} (${payout}): ${definedRates.join(' | ')}.`
+      : `Ainda não há taxas preenchidas para ${plan} (${payout}) na tabela — não assuma percentuais não confirmados.`;
+
+    const q = promptText.toLowerCase();
+    if (q.includes('taxa') || q.includes('caro') || q.includes('obje')) {
+      return `Sugestão de resposta para ${nameRef} (${company}):\n"Entendo perfeitamente, ${nameRef}. Mais do que olhar só um número isolado, vale comparar o prazo de recebimento (${payout}) e o quanto fica líquido na operação da ${company}. Se você me disser qual taxa paga hoje e como divide suas vendas, te mostro o comparativo real."\n\nOrientação: ${ratesNote}`;
     }
-    return `
-      <div class="flex justify-start">
-        <div class="max-w-[92%] rounded-2xl rounded-bl-sm bg-[#E8F8F0] border border-emerald-200 text-slate-800 px-3 py-2.5 text-xs leading-relaxed space-y-2">
-          <div id="aiMsg_${idx}" class="whitespace-pre-line">${escapeHtml(m.text)}</div>
-          <button onclick="copyScriptById('aiMsg_${idx}')" class="px-2 py-1 rounded-lg bg-white border border-emerald-200 text-[#008245] text-[10px] font-bold">
-            Copiar resposta
-          </button>
+    if (q.includes('prazo') || q.includes('hora') || q.includes('dia')) {
+      return `Orientação sobre prazo (${plan}):\n• Na Hora (em até 1 minuto): ajuda quem precisa de liquidez imediata no caixa ou reposição rápida.\n• 1 dia útil: costuma ser útil quando o foco é organização diária sem precisar do recurso no mesmo minuto.\n\nSugestão: "Para a ${company}, faz mais sentido ter o dinheiro disponível na hora ou organizar por 1 dia útil?"\n\n${ratesNote}`;
+    }
+    if (q.includes('ton top') || q.includes('cnpj')) {
+      return `Orientação Ton Top (CNPJ):\nPara leads com CNPJ ativo, destaque a elegibilidade empresarial e o encaixe conforme o volume de vendas e modalidade (débito, crédito à vista ou parcelado). ${ratesNote}`;
+    }
+    return `Contexto considerado (${company} • Tomador: ${decision}):\n${ratesNote}\n\nSugestão de abordagem: "Oi ${nameRef}, falando sobre a ${company}: qual é hoje o seu maior gargalo com maquininha — custo no parcelado, prazo de recebimento ou atendimento/suporte?"`;
+  }
+
+  async function sendAiPrompt() {
+    const input = document.getElementById('aiPromptInput');
+    const promptText = input.value.trim();
+    if (!promptText) return;
+    input.value = '';
+
+    const leadId = document.getElementById('aiLeadSelect').value;
+    const lead = state.leads.find(l => l.id === leadId) || null;
+
+    state.aiChat.push({ role: 'user', text: promptText });
+    saveAiChat();
+    renderAiPanel();
+
+    const plan = document.getElementById('simPlanSelect')?.value || 'Ton Mega+';
+    const payout = document.getElementById('simPayoutSelect')?.value || 'Na Hora';
+    const rateMap = (state.rates[plan] && state.rates[plan][payout]) || {};
+    const definedRates = MODALITIES
+      .filter(m => typeof rateMap[m.key] === 'number' && !Number.isNaN(rateMap[m.key]))
+      .map(m => `${m.label}: ${rateMap[m.key].toFixed(2).replace('.', ',')}%`);
+
+    if (state.settings.geminiKey) {
+      try {
+        const contextSummary = [
+          `Plano selecionado: ${plan} | Prazo: ${payout}`,
+          definedRates.length ? `Taxas cadastradas: ${definedRates.join(', ')}` : 'Nenhuma taxa cadastrada ainda (nunca invente taxas).',
+          lead ? `Lead: ${resolveCompanyName(lead)} | Tomador: ${resolveDecisionMaker(lead)} | Segmento: ${lead.segment || 'Outros'} | Etapa: ${lead.stage || 'Prospecção'} | Faturamento: ${formatCurrency(lead.revenue)}` : 'Sem lead específico selecionado.'
+        ].join('\n');
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(state.settings.geminiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: `Você é um copiloto comercial prático para venda de soluções Ton. Seja objetivo, claro e consultivo em português do Brasil. Nunca invente percentuais ou taxas que não estejam no contexto informado.\n\n${contextSummary}` }]
+            },
+            contents: [{ role: 'user', parts: [{ text: promptText }] }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (reply) {
+          state.aiChat.push({ role: 'assistant', text: reply });
+          saveAiChat();
+          renderAiPanel();
+          return;
+        }
+      } catch {}
+    }
+
+    const fallbackReply = buildLocalGroundedResponse(promptText, lead);
+    state.aiChat.push({ role: 'assistant', text: fallbackReply });
+    saveAiChat();
+    renderAiPanel();
+  }
+
+  function clearAiConversation() {
+    state.aiChat = [];
+    saveAiChat();
+    renderAiPanel();
+  }
+
+  // ==================== LINKS COMERCIAIS ====================
+  function openLinksModal() {
+    renderLinksList();
+    openModal('linksModal');
+  }
+
+  function renderLinksList() {
+    document.getElementById('headerLinksCount').textContent = String(state.links.length);
+    const el = document.getElementById('linksListContainer');
+    if (!state.links.length) {
+      el.innerHTML = `<p class="text-center text-slate-400 py-3">Nenhum link salvo ainda.</p>`;
+      return;
+    }
+    el.innerHTML = state.links.map((lk, idx) => `
+      <div class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2" data-link-idx="${idx}">
+        <div class="min-w-0">
+          <p class="font-bold text-slate-800 truncate">${escapeHtml(lk.title)}</p>
+          <p class="text-[11px] text-slate-500 truncate">${escapeHtml(lk.url)}</p>
         </div>
-      </div>`;
-  }).join('');
-  feed.scrollTop = feed.scrollHeight;
-}
-
-function useAiSuggestion(index) {
-  const item = AI_SUGGESTIONS[index];
-  if (!item) return;
-  document.getElementById('aiPromptInput').value = item.prompt;
-  sendAiPrompt();
-}
-
-function buildLocalGroundedResponse(promptText, lead) {
-  const plan = document.getElementById('simPlanSelect')?.value || 'Ton Mega+';
-  const payout = document.getElementById('simPayoutSelect')?.value || 'Na Hora';
-  const rateMap = (state.rates[plan] && state.rates[plan][payout]) || {};
-  const definedRates = MODALITIES
-    .filter(m => typeof rateMap[m.key] === 'number' && !Number.isNaN(rateMap[m.key]))
-    .map(m => `${m.label}: ${rateMap[m.key].toFixed(2).replace('.', ',')}%`);
-
-  const company = lead ? resolveCompanyName(lead) : 'o estabelecimento';
-  const decision = lead ? resolveDecisionMaker(lead) : 'Não identificado';
-  const nameRef = decision !== 'Não identificado' ? decision.split(' ')[0] : company;
-
-  const ratesNote = definedRates.length
-    ? `Taxas cadastradas para ${plan} (${payout}): ${definedRates.join(' | ')}.`
-    : `Ainda não há taxas preenchidas para ${plan} (${payout}) na tabela — não assuma percentuais não confirmados.`;
-
-  const q = promptText.toLowerCase();
-  if (q.includes('taxa') || q.includes('caro') || q.includes('obje')) {
-    return `Sugestão de resposta para ${nameRef} (${company}):
-"Entendo perfeitamente, ${nameRef}. Mais do que olhar só um número isolado, vale comparar o prazo de recebimento (${payout}) e o quanto fica líquido na operação da ${company}. Se você me disser qual taxa paga hoje e como divide suas vendas, te mostro o comparativo real."
-
-Orientação: ${ratesNote}`;
-  }
-  if (q.includes('prazo') || q.includes('hora') || q.includes('dia')) {
-    return `Orientação sobre prazo (${plan}):
-• Na Hora (em até 1 minuto): ajuda quem precisa de liquidez imediata no caixa ou reposição rápida.
-• 1 dia útil: costuma ser útil quando o foco é organização diária sem precisar do recurso no mesmo minuto.
-
-Sugestão: "Para a ${company}, faz mais sentido ter o dinheiro disponível na hora ou organizar por 1 dia útil?"
-
-${ratesNote}`;
-  }
-  if (q.includes('ton top') || q.includes('cnpj')) {
-    return `Orientação Ton Top (CNPJ):
-Para leads com CNPJ ativo, destaque a elegibilidade empresarial e o encaixe conforme o volume de vendas e modalidade (débito, crédito à vista ou parcelado). ${ratesNote}`;
-  }
-  return `Contexto considerado (${company} • Tomador: ${decision}):
-${ratesNote}
-
-Sugestão de abordagem: "Oi ${nameRef}, falando sobre a ${company}: qual é hoje o seu maior gargalo com maquininha — custo no parcelado, prazo de recebimento ou atendimento/suporte?"`;
-}
-
-async function sendAiPrompt() {
-  const input = document.getElementById('aiPromptInput');
-  const promptText = input.value.trim();
-  if (!promptText) return;
-  input.value = '';
-
-  const leadId = document.getElementById('aiLeadSelect').value;
-  const lead = state.leads.find(l => l.id === leadId) || null;
-
-  state.aiChat.push({ role: 'user', text: promptText });
-  saveAiChat();
-  renderAiPanel();
-
-  const plan = document.getElementById('simPlanSelect')?.value || 'Ton Mega+';
-  const payout = document.getElementById('simPayoutSelect')?.value || 'Na Hora';
-  const rateMap = (state.rates[plan] && state.rates[plan][payout]) || {};
-  const definedRates = MODALITIES
-    .filter(m => typeof rateMap[m.key] === 'number' && !Number.isNaN(rateMap[m.key]))
-    .map(m => `${m.label}: ${rateMap[m.key].toFixed(2).replace('.', ',')}%`);
-
-  if (state.settings.geminiKey) {
-    try {
-      const contextSummary = [
-        `Plano selecionado: ${plan} | Prazo: ${payout}`,
-        definedRates.length ? `Taxas cadastradas: ${definedRates.join(', ')}` : 'Nenhuma taxa cadastrada ainda (nunca invente taxas).',
-        lead ? `Lead: ${resolveCompanyName(lead)} | Tomador: ${resolveDecisionMaker(lead)} | Segmento: ${lead.segment || 'Outros'} | Etapa: ${lead.stage || 'Prospecção'} | Faturamento: ${formatCurrency(lead.revenue)}` : 'Sem lead específico selecionado.'
-      ].join('
-');
-
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.settings.geminiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: `Você é um copiloto comercial prático para venda de soluções Ton. Seja objetivo, claro e consultivo em português do Brasil. Nunca invente percentuais ou taxas que não estejam no contexto informado.
-
-${contextSummary}` }]
-          },
-          contents: [{ role: 'user', parts: [{ text: promptText }] }]
-        })
-      });
-      const data = await res.json();
-      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-      if (reply) {
-        state.aiChat.push({ role: 'assistant', text: reply });
-        saveAiChat();
-        renderAiPanel();
-        return;
-      }
-    } catch {}
-  }
-
-  const fallbackReply = buildLocalGroundedResponse(promptText, lead);
-  state.aiChat.push({ role: 'assistant', text: fallbackReply });
-  saveAiChat();
-  renderAiPanel();
-}
-
-function clearAiConversation() {
-  state.aiChat = [];
-  saveAiChat();
-  renderAiPanel();
-}
-
-// LINKS
-function openLinksModal() {
-  renderLinksList();
-  openModal('linksModal');
-}
-
-function renderLinksList() {
-  document.getElementById('headerLinksCount').textContent = String(state.links.length);
-  const el = document.getElementById('linksListContainer');
-  if (!state.links.length) {
-    el.innerHTML = `<p class="text-center text-slate-400 py-3">Nenhum link salvo ainda.</p>`;
-    return;
-  }
-  el.innerHTML = state.links.map((lk, idx) => `
-    <div class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
-      <div class="min-w-0">
-        <p class="font-bold text-slate-800 truncate">${escapeHtml(lk.title)}</p>
-        <p class="text-[11px] text-slate-500 truncate">${escapeHtml(lk.url)}</p>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-link-action="copy" class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-slate-700">Copiar</button>
+          <button type="button" data-link-action="remove" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">✕</button>
+        </div>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="copyTextDirect('${escapeHtml(lk.url)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-slate-700">Copiar</button>
-        <button onclick="removeLink(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">✕</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function addCommercialLink() {
-  const title = document.getElementById('newLinkTitle').value.trim();
-  const url = document.getElementById('newLinkUrl').value.trim();
-  if (!url) {
-    showToast('Informe a URL do link');
-    return;
+    `).join('');
   }
-  state.links.unshift({ title: title || 'Link Comercial Ton', url });
-  saveLinks();
-  document.getElementById('newLinkTitle').value = '';
-  document.getElementById('newLinkUrl').value = '';
-  renderLinksList();
-  populateScriptFilters();
-  renderScripts();
-  showToast('Link salvo');
-}
 
-function removeLink(idx) {
-  state.links.splice(idx, 1);
-  saveLinks();
-  renderLinksList();
-  populateScriptFilters();
-  renderScripts();
-}
-
-function copyTextDirect(txt) {
-  navigator.clipboard?.writeText(txt).then(() => showToast('Copiado'));
-}
-
-// AJUSTES E TABELA DE TAXAS
-function openSettingsModal(focusSection = '') {
-  document.getElementById('geminiKeyInput').value = state.settings.geminiKey || '';
-  document.getElementById('preferWaBusinessInput').checked = Boolean(state.settings.preferWaBusiness);
-  loadRateEditorFields();
-  openModal('settingsModal');
-  if (focusSection === 'rates') {
-    document.getElementById('rateEditPlan').focus();
-  }
-}
-
-function loadRateEditorFields() {
-  const plan = document.getElementById('rateEditPlan').value;
-  const payout = document.getElementById('rateEditPayout').value;
-  const current = (state.rates[plan] && state.rates[plan][payout]) || {};
-  const container = document.getElementById('rateEditorInputs');
-
-  container.innerHTML = MODALITIES.map(m => {
-    const val = typeof current[m.key] === 'number' && !Number.isNaN(current[m.key]) ? current[m.key] : '';
-    return `
-      <div>
-        <label class="block text-[10px] font-bold text-slate-600 mb-0.5 truncate">${escapeHtml(m.label)}</label>
-        <input data-rate-key="${m.key}" type="number" step="0.01" min="0" max="100" value="${val}" placeholder="—" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-800" />
-      </div>
-    `;
-  }).join('');
-}
-
-function saveSettingsAndRates() {
-  state.settings.geminiKey = document.getElementById('geminiKeyInput').value.trim();
-  state.settings.preferWaBusiness = document.getElementById('preferWaBusinessInput').checked;
-  saveSettings();
-
-  const plan = document.getElementById('rateEditPlan').value;
-  const payout = document.getElementById('rateEditPayout').value;
-  document.querySelectorAll('#rateEditorInputs input[data-rate-key]').forEach(inp => {
-    const k = inp.dataset.rateKey;
-    const raw = inp.value.trim();
-    if (raw === '') {
-      state.rates[plan][payout][k] = null;
-    } else {
-      const num = Number(raw.replace(',', '.'));
-      state.rates[plan][payout][k] = !Number.isNaN(num) && num >= 0 ? num : null;
+  function addCommercialLink() {
+    const title = document.getElementById('newLinkTitle').value.trim();
+    const url = document.getElementById('newLinkUrl').value.trim();
+    if (!url) {
+      showToast('Informe a URL do link');
+      return;
     }
-  });
-  saveRates();
+    state.links.unshift({ title: title || 'Link Comercial Ton', url });
+    saveLinks();
+    document.getElementById('newLinkTitle').value = '';
+    document.getElementById('newLinkUrl').value = '';
+    renderLinksList();
+    populateScriptFilters();
+    renderScripts();
+    showToast('Link salvo');
+  }
 
-  closeModal('settingsModal');
+  // ==================== AJUSTES E TABELA DE TAXAS ====================
+  function openSettingsModal(focusSection = '') {
+    document.getElementById('geminiKeyInput').value = state.settings.geminiKey || '';
+    document.getElementById('preferWaBusinessInput').checked = Boolean(state.settings.preferWaBusiness);
+    loadRateEditorFields();
+    openModal('settingsModal');
+    if (focusSection === 'rates') {
+      document.getElementById('rateEditPlan').focus();
+    }
+  }
+
+  function loadRateEditorFields() {
+    const plan = document.getElementById('rateEditPlan').value;
+    const payout = document.getElementById('rateEditPayout').value;
+    const current = (state.rates[plan] && state.rates[plan][payout]) || {};
+    const container = document.getElementById('rateEditorInputs');
+
+    container.innerHTML = MODALITIES.map(m => {
+      const val = typeof current[m.key] === 'number' && !Number.isNaN(current[m.key]) ? current[m.key] : '';
+      return `
+        <div>
+          <label class="block text-[10px] font-bold text-slate-600 mb-0.5 truncate">${escapeHtml(m.label)}</label>
+          <input data-rate-key="${m.key}" type="number" step="0.01" min="0" max="100" value="${val}" placeholder="—" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-800" />
+        </div>
+      `;
+    }).join('');
+  }
+
+  function saveSettingsAndRates() {
+    state.settings.geminiKey = document.getElementById('geminiKeyInput').value.trim();
+    state.settings.preferWaBusiness = document.getElementById('preferWaBusinessInput').checked;
+    saveSettings();
+
+    const plan = document.getElementById('rateEditPlan').value;
+    const payout = document.getElementById('rateEditPayout').value;
+    document.querySelectorAll('#rateEditorInputs input[data-rate-key]').forEach(inp => {
+      const k = inp.dataset.rateKey;
+      const raw = inp.value.trim();
+      if (raw === '') {
+        state.rates[plan][payout][k] = null;
+      } else {
+        const num = Number(raw.replace(',', '.'));
+        state.rates[plan][payout][k] = !Number.isNaN(num) && num >= 0 ? num : null;
+      }
+    });
+    saveRates();
+
+    closeModal('settingsModal');
+    renderSimulation();
+    showToast('Ajustes e taxas salvos');
+  }
+
+  function clearRateTableValues() {
+    const plan = document.getElementById('rateEditPlan').value;
+    const payout = document.getElementById('rateEditPayout').value;
+    MODALITIES.forEach(m => {
+      state.rates[plan][payout][m.key] = null;
+    });
+    saveRates();
+    loadRateEditorFields();
+    renderSimulation();
+    showToast('Taxas zeradas para o plano/prazo');
+  }
+
+  // ==================== EVENT LISTENERS ====================
+  function bindEvents() {
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btnOpenLinks').addEventListener('click', openLinksModal);
+    document.getElementById('btnOpenAi').addEventListener('click', openAiModal);
+    document.getElementById('btnOpenSettings').addEventListener('click', () => openSettingsModal());
+
+    document.getElementById('btnNewLead').addEventListener('click', () => openLeadModal());
+    document.getElementById('btnImportFile').addEventListener('click', openImportModal);
+    document.getElementById('btnLoadBatch').addEventListener('click', () => {
+      const step = Number(document.getElementById('batchSizeSelect')?.value || 10);
+      state.visibleCount += step;
+      renderLeads();
+    });
+    document.getElementById('btnLoadMore').addEventListener('click', () => {
+      const step = Number(document.getElementById('batchSizeSelect')?.value || 10);
+      state.visibleCount += step;
+      renderLeads();
+    });
+    document.getElementById('btnClearFunnel').addEventListener('click', clearAllLeads);
+    document.getElementById('leadSearchInput').addEventListener('input', () => {
+      state.visibleCount = Number(document.getElementById('batchSizeSelect')?.value || 10);
+      renderLeads();
+    });
+
+    document.getElementById('stageFilterChips').addEventListener('click', e => {
+      const chip = e.target.closest('[data-stage-chip]');
+      if (!chip) return;
+      state.activeStageFilter = chip.dataset.stageChip;
+      state.visibleCount = Number(document.getElementById('batchSizeSelect')?.value || 10);
+      renderLeads();
+    });
+
+    document.getElementById('leadsListContainer').addEventListener('click', e => {
+      if (e.target.closest('[data-action="change-stage"]')) return;
+      const card = e.target.closest('[data-lead-id]');
+      if (!card) return;
+      const leadId = card.dataset.leadId;
+      const actionEl = e.target.closest('[data-action]');
+      const action = actionEl ? actionEl.dataset.action : '';
+      if (action === 'whatsapp') contactLeadWhatsApp(leadId);
+      else if (action === 'script') openScriptForLead(leadId);
+      else if (action === 'simulate') simulateForLead(leadId);
+      else if (action === 'advance') advanceLeadStage(leadId);
+      else if (action === 'edit-lead') openLeadModal(leadId);
+    });
+
+    document.getElementById('leadsListContainer').addEventListener('change', e => {
+      const sel = e.target.closest('[data-action="change-stage"]');
+      if (!sel) return;
+      const card = sel.closest('[data-lead-id]');
+      if (!card) return;
+      setLeadStage(card.dataset.leadId, sel.value);
+    });
+
+    document.getElementById('saveLeadBtn').addEventListener('click', saveLeadFromModal);
+    document.getElementById('deleteLeadBtn').addEventListener('click', deleteCurrentLead);
+
+    document.getElementById('importFileInput').addEventListener('change', handleImportFile);
+    document.getElementById('btnDownloadTemplate').addEventListener('click', downloadCsvTemplate);
+    document.getElementById('confirmImportBtn').addEventListener('click', confirmImportLeads);
+
+    ['simPlanSelect', 'simPayoutSelect', 'simAmountInput', 'simModalitySelect', 'simCalcModeSelect'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderSimulation);
+      document.getElementById(id).addEventListener('change', renderSimulation);
+    });
+    document.getElementById('btnOpenRatesShortcut').addEventListener('click', () => openSettingsModal('rates'));
+    document.getElementById('btnClearSimLead').addEventListener('click', clearSimLead);
+    document.getElementById('btnCopySimulation').addEventListener('click', copySimulationSummary);
+
+    ['scriptLeadSelect', 'scriptStageSelect', 'scriptSegmentSelect', 'scriptLinkSelect'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderScripts);
+    });
+
+    document.getElementById('scriptsCardsContainer').addEventListener('click', e => {
+      const btn = e.target.closest('[data-script-action]');
+      if (!btn) return;
+      const card = btn.closest('[data-script-index]');
+      const text = card?.querySelector('.script-body')?.textContent || '';
+      if (btn.dataset.scriptAction === 'copy') {
+        copyToClipboard(text, 'Script copiado');
+      } else if (btn.dataset.scriptAction === 'whatsapp') {
+        openWhatsAppUrl(btn.dataset.phone || '', text);
+      }
+    });
+
+    document.getElementById('aiLeadSelect').addEventListener('change', renderAiPanel);
+    document.getElementById('btnClearAiChat').addEventListener('click', clearAiConversation);
+    document.getElementById('btnSendAiPrompt').addEventListener('click', sendAiPrompt);
+    document.getElementById('aiPromptInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendAiPrompt();
+      }
+    });
+
+    document.getElementById('aiSuggestionChips').addEventListener('click', e => {
+      const chip = e.target.closest('[data-ai-chip]');
+      if (!chip) return;
+      const item = AI_SUGGESTIONS[Number(chip.dataset.aiChip)];
+      if (!item) return;
+      document.getElementById('aiPromptInput').value = item.prompt;
+      sendAiPrompt();
+    });
+
+    document.getElementById('aiMessagesFeed').addEventListener('click', e => {
+      const copyBtn = e.target.closest('[data-ai-copy]');
+      if (!copyBtn) return;
+      const msgBox = copyBtn.closest('[data-ai-msg-idx]');
+      const text = msgBox?.querySelector('.ai-msg-text')?.textContent || '';
+      copyToClipboard(text, 'Resposta copiada');
+    });
+
+    document.getElementById('btnAddLink').addEventListener('click', addCommercialLink);
+    document.getElementById('linksListContainer').addEventListener('click', e => {
+      const btn = e.target.closest('[data-link-action]');
+      if (!btn) return;
+      const row = btn.closest('[data-link-idx]');
+      const idx = Number(row?.dataset.linkIdx);
+      const item = state.links[idx];
+      if (!item) return;
+      if (btn.dataset.linkAction === 'copy') {
+        copyToClipboard(item.url, 'Link copiado');
+      } else if (btn.dataset.linkAction === 'remove') {
+        state.links.splice(idx, 1);
+        saveLinks();
+        renderLinksList();
+        populateScriptFilters();
+        renderScripts();
+      }
+    });
+
+    document.getElementById('rateEditPlan').addEventListener('change', loadRateEditorFields);
+    document.getElementById('rateEditPayout').addEventListener('change', loadRateEditorFields);
+    document.getElementById('btnClearRates').addEventListener('click', clearRateTableValues);
+    document.getElementById('btnSaveSettingsRates').addEventListener('click', saveSettingsAndRates);
+
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', e => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+  }
+
+  loadState();
+  bindEvents();
+  renderLeads();
+  syncLeadSelectors();
+  populateScriptFilters();
+  renderScripts();
   renderSimulation();
-  showToast('Ajustes e taxas salvos');
-}
-
-function clearRateTableValues() {
-  const plan = document.getElementById('rateEditPlan').value;
-  const payout = document.getElementById('rateEditPayout').value;
-  MODALITIES.forEach(m => {
-    state.rates[plan][payout][m.key] = null;
-  });
-  saveRates();
-  loadRateEditorFields();
-  renderSimulation();
-  showToast('Taxas zeradas para o plano/prazo');
-}
-
-// INICIALIZAÇÃO
-loadState();
-renderLeads();
-syncLeadSelectors();
-populateScriptFilters();
-renderScripts();
-renderSimulation();
-document.getElementById('headerLinksCount').textContent = String(state.links.length);
+  document.getElementById('headerLinksCount').textContent = String(state.links.length);
+})();
 </script>
 </body>
 </html>
