@@ -8,68 +8,70 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
     @keyframes pulseSoft {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.55; transform: scale(0.92); }
     }
-    .dot-pulse {
-      animation: pulseSoft 2.2s infinite ease-in-out;
-    }
+    .dot-pulse { animation: pulseSoft 2.2s infinite ease-in-out; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
 
   <!-- Cabeçalho -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+        <div class="w-9 h-9 rounded-xl bg-[#00A868] text-white flex items-center justify-center shadow-md shadow-emerald-950">
           <i class="fa-solid fa-bolt text-sm"></i>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-lg font-bold tracking-tight text-slate-900">TonHub</h1>
+            <h1 class="text-lg font-extrabold tracking-tight text-white">TonHub</h1>
             <span id="statusDot" title="Verificando conexão..." class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 dot-pulse"></span>
           </div>
-          <p class="text-xs text-slate-500">Central Comercial Renda Ton</p>
+          <p class="text-[11px] text-slate-400">Central Comercial Renda Ton • Tabela Vigente</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button type="button" onclick="setOperador('Jordan')" id="btnOpJordan" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-emerald-600 text-white border-emerald-600">
+        <button type="button" onclick="setOperador('Jordan')" id="btnOpJordan" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-[#00A868] text-white border-[#00A868]">
           <i class="fa-solid fa-user mr-1"></i> Jordan
         </button>
-        <button type="button" onclick="setOperador('Francine')" id="btnOpFrancine" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+        <button type="button" onclick="setOperador('Francine')" id="btnOpFrancine" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">
           <i class="fa-solid fa-user mr-1"></i> Francine
         </button>
-        <button type="button" onclick="switchTab('config')" title="Configurações & Sincronização" class="p-2 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 transition">
+        <button type="button" onclick="switchTab('config')" title="Configurações & Sincronização" class="p-2 rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
           <i class="fa-solid fa-gear text-sm"></i>
         </button>
       </div>
     </div>
 
     <!-- Navegação por Abas -->
-    <div class="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-slate-100">
-      <button type="button" onclick="switchTab('leads')" id="tab-leads" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap">
-        <i class="fa-solid fa-users mr-1.5"></i> Garimpo & Leads <span id="leadCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px]">0</span>
+    <div class="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto no-scrollbar border-t border-slate-800/80">
+      <button type="button" onclick="switchTab('leads')" id="tab-leads" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-[#00A868] text-[#00A868] whitespace-nowrap">
+        <i class="fa-solid fa-users mr-1.5"></i> Garimpo & Leads <span id="leadCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 text-[11px]">0</span>
       </button>
-      <button type="button" onclick="switchTab('simulador')" id="tab-simulador" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
-        <i class="fa-solid fa-calculator mr-1.5"></i> Simulador & Tabela
+      <button type="button" onclick="switchTab('simulador')" id="tab-simulador" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">
+        <i class="fa-solid fa-calculator mr-1.5"></i> Simulador & Planos
       </button>
-      <button type="button" onclick="switchTab('links')" id="tab-links" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+      <button type="button" onclick="switchTab('scripts')" id="tab-scripts" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">
+        <i class="fa-solid fa-comment-dots mr-1.5"></i> Scripts por Etapa
+      </button>
+      <button type="button" onclick="switchTab('links')" id="tab-links" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">
         <i class="fa-solid fa-link mr-1.5"></i> Biblioteca de Links
-      </button>
-      <button type="button" onclick="switchTab('scripts')" id="tab-scripts" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
-        <i class="fa-solid fa-comment-dots mr-1.5"></i> Scripts & Objeções
       </button>
     </div>
   </header>
 
-  <!-- Alerta Discreto de Desconexão (visível apenas quando fora da nuvem) -->
-  <div id="offlineBanner" class="hidden bg-rose-50 border-b border-rose-200 text-rose-800 text-xs">
+  <!-- Alerta Discreto de Desconexão -->
+  <div id="offlineBanner" class="hidden bg-rose-950/90 border-b border-rose-800 text-rose-200 text-xs">
     <div class="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-rose-600 inline-block"></span>
+        <span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span>
         <span>Sem conexão com a nuvem — operando em modo local.</span>
       </div>
       <button type="button" onclick="initFirebaseSync()" class="px-2.5 py-1 rounded bg-rose-600 text-white font-semibold hover:bg-rose-700 transition">
@@ -85,21 +87,25 @@
     <section id="view-leads" class="space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-filter text-emerald-600"></i> Garimpar Lista, Planilha ou Texto
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow-sm space-y-3">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-filter text-[#00A868]"></i> Garimpar Lista, Planilha ou Texto
             </h2>
-            <p class="text-xs text-slate-500">Cole linhas com CNPJ, nome, telefone ou cidade. Remove duplicados automaticamente.</p>
-            <textarea id="rawLeadsInput" rows="4" placeholder="Ex.: 45.891.234/0001-12; Barbearia Corte Fino; (71) 99284-1122; Camaçari - BA" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            <p class="text-xs text-slate-400">Cole linhas com CNPJ, nome, telefone ou cidade. Remove duplicados automaticamente.</p>
+            <textarea id="rawLeadsInput" rows="3" placeholder="Ex.: 45.891.234/0001-12; Barbearia Corte Fino; (71) 99284-1122; Camaçari - BA" class="w-full rounded-xl border border-slate-700 bg-slate-950 text-slate-100 placeholder-slate-500 p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#00A868]"></textarea>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="extractLeads()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 px-3 rounded-xl transition">
+              <button type="button" onclick="extractLeads()" class="flex-1 bg-[#00A868] hover:bg-emerald-600 text-white text-xs font-semibold py-2 px-3 rounded-xl transition">
                 <i class="fa-solid fa-bolt mr-1"></i> Extrair & Jogar na Fila
               </button>
-              
-            <div class="pt-1 border-t border-slate-100 space-y-2">
+              <button type="button" onclick="loadSampleLeads()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2 px-3 rounded-xl border border-slate-700 transition">
+                Exemplo
+              </button>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <label for="importCrmSource" class="text-[11px] font-semibold text-slate-600">Origem / CRM Padrão:</label>
-                <select id="importCrmSource" class="rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white font-medium">
+                <label for="importCrmSource" class="text-[11px] font-semibold text-slate-400">Origem / CRM Padrão:</label>
+                <select id="importCrmSource" class="rounded-lg border border-slate-700 px-2 py-1 text-xs bg-slate-950 text-slate-200 font-medium">
                   <option value="Planilha / CNPJá">Planilha / CNPJá</option>
                   <option value="HubSpot">HubSpot</option>
                   <option value="Salesforce">Salesforce</option>
@@ -112,64 +118,66 @@
                   <option value="Ploomes">Ploomes</option>
                 </select>
               </div>
-              <label class="flex items-center justify-between gap-2 cursor-pointer rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 px-3 py-2 text-xs transition">
-                <span class="font-semibold text-emerald-800 truncate"><i class="fa-solid fa-file-excel mr-1.5"></i><span id="fileUploadLabel">Anexar planilha (.XLSX, .XLS, .CSV, .TXT, .JSON)</span></span>
-                <span class="text-[11px] font-bold text-emerald-700 shrink-0">Escolher</span>
+              <label class="flex items-center justify-between gap-2 cursor-pointer rounded-xl border border-dashed border-emerald-700/70 bg-emerald-950/30 hover:bg-emerald-950/50 px-3 py-2 text-xs transition">
+                <span class="font-semibold text-emerald-300 truncate"><i class="fa-solid fa-file-excel mr-1.5"></i><span id="fileUploadLabel">Anexar planilha (.XLSX, .XLS, .CSV, .TXT, .JSON)</span></span>
+                <span class="text-[11px] font-bold text-[#00A868] shrink-0">Escolher</span>
                 <input id="leadFileInput" type="file" accept=".xlsx,.xls,.csv,.txt,.json" onchange="handleFileUpload(event)" class="hidden" />
               </label>
             </div>
-    
-              <button type="button" onclick="loadSampleLeads()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2 px-3 rounded-xl transition">
-                Exemplo
-              </button>
-            </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-building text-emerald-600"></i> Consulta CNPJ Avulso
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow-sm space-y-3">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-building text-[#00A868]"></i> Consulta CNPJ Avulso
             </h2>
             <div class="flex gap-2">
-              <input id="cnpjLookupInput" type="text" maxlength="18" placeholder="00.000.000/0001-91" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button type="button" onclick="lookupCNPJ()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
+              <input id="cnpjLookupInput" type="text" maxlength="18" placeholder="00.000.000/0001-91" class="flex-1 rounded-xl border border-slate-700 bg-slate-950 text-slate-100 placeholder-slate-500 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00A868]" />
+              <button type="button" onclick="lookupCNPJ()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
                 Buscar
               </button>
             </div>
-            <p id="cnpjLookupStatus" class="text-[11px] text-slate-500"></p>
+            <p id="cnpjLookupStatus" class="text-[11px] text-slate-400"></p>
           </div>
         </div>
 
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="lg:col-span-7 bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow-sm space-y-3">
           <div class="space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-sm font-bold text-slate-900">Fila de Atendimento</h2>
-                <p id="queueStatsLine" class="text-[11px] text-slate-500">0 ativos • 0 com WhatsApp móvel</p>
+                <h2 class="text-sm font-bold text-white">Fila de Atendimento <span class="text-[11px] font-normal text-slate-400">(Toque no card para ler a ficha)</span></h2>
+                <p id="queueStatsLine" class="text-[11px] text-slate-400">0 ativos • 0 com WhatsApp móvel</p>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="purgeInvalidLeads(true)" class="px-2.5 py-1 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 text-[11px] font-semibold transition">
+                <button type="button" onclick="purgeInvalidLeads(true)" class="px-2.5 py-1 rounded-lg border border-amber-700/60 bg-amber-950/50 text-amber-300 hover:bg-amber-900/50 text-[11px] font-semibold transition">
                   Limpar Inválidos
                 </button>
-                <button type="button" onclick="clearAllLeads()" class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-[11px] font-semibold transition">
+                <button type="button" onclick="openConfirmModal('Zerar Fila', 'Deseja apagar todos os leads da fila local e da nuvem?', clearAllLeads)" class="px-2.5 py-1 rounded-lg border border-rose-800/70 bg-rose-950/50 text-rose-300 hover:bg-rose-900/50 text-[11px] font-semibold transition">
                   Zerar Fila
                 </button>
               </div>
             </div>
+
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              <input id="leadSearch" oninput="debouncedRenderLeads()" type="text" placeholder="Buscar empresa, sócio, bairro, CNAE..." class="col-span-2 sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
-              <select id="leadStatusFilter" onchange="resetLeadPaginationAndRender()" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white font-medium">
-                <option value="ACTIVE">Ativos</option>
+              <input id="leadSearch" oninput="debouncedRenderLeads()" type="text" placeholder="Buscar empresa, sócio, bairro, CNAE..." class="col-span-2 sm:col-span-2 rounded-lg border border-slate-700 bg-slate-950 text-slate-100 placeholder-slate-500 px-2.5 py-1.5 text-xs" />
+              <select id="leadStatusFilter" onchange="resetLeadPaginationAndRender()" class="rounded-lg border border-slate-700 px-2 py-1.5 text-xs bg-slate-950 text-slate-200 font-medium">
+                <option value="ACTIVE">Ativos (Todos)</option>
+                <option value="Novo">Etapa: Novo</option>
+                <option value="Em Abordagem">Etapa: Em Abordagem</option>
+                <option value="Qualificação">Etapa: Qualificação</option>
+                <option value="Simulação Enviada">Etapa: Simulação Enviada</option>
+                <option value="Objeção / Follow-up">Etapa: Follow-up</option>
+                <option value="Fechado">Etapa: Fechado</option>
                 <option value="DISCARDED">Descartados</option>
                 <option value="ALL_STATUS">Todos Status</option>
               </select>
-              <select id="leadPotencialFilter" onchange="resetLeadPaginationAndRender()" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white font-medium">
+              <select id="leadPotencialFilter" onchange="resetLeadPaginationAndRender()" class="rounded-lg border border-slate-700 px-2 py-1.5 text-xs bg-slate-950 text-slate-200 font-medium">
                 <option value="ALL">Todo Potencial</option>
                 <option value="ALTO">🔥 Alto Potencial</option>
                 <option value="MEDIO">⚡ Potencial Médio</option>
                 <option value="B2B">📋 B2B / Outros</option>
                 <option value="MOBILE_ONLY">📱 Só Celular/WA</option>
               </select>
-              <select id="leadCrmFilter" onchange="resetLeadPaginationAndRender()" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white">
+              <select id="leadCrmFilter" onchange="resetLeadPaginationAndRender()" class="rounded-lg border border-slate-700 px-2 py-1.5 text-xs bg-slate-950 text-slate-200">
                 <option value="ALL">Todos CRMs</option>
                 <option value="Planilha / CNPJá">Planilha / CNPJá</option>
                 <option value="HubSpot">HubSpot</option>
@@ -183,203 +191,298 @@
                 <option value="Ploomes">Ploomes</option>
               </select>
             </div>
-            <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
               <span>Responsável na fila:</span>
-              <select id="leadOwnerFilter" onchange="resetLeadPaginationAndRender()" class="rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white">
+              <select id="leadOwnerFilter" onchange="resetLeadPaginationAndRender()" class="rounded-lg border border-slate-700 px-2 py-1 text-xs bg-slate-950 text-slate-200">
                 <option value="ALL">Todos (Jordan & Francine)</option>
                 <option value="Jordan">Jordan</option>
                 <option value="Francine">Francine</option>
               </select>
             </div>
           </div>
-          <div id="leadsList" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+          <div id="leadsList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
 
-    <!-- ABA 2: SIMULADOR & TABELA OFICIAL REX -->
+    <!-- ABA 2: SIMULADOR & PLANOS VIGENTES (PDF OFICIAL) -->
     <section id="view-simulador" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Simulador Oficial & Tabela REX Ton</h2>
-            <p class="text-xs text-slate-500">Pix 0,00% com chave cadastrada • Subcolunas oficiais: <strong>1 Dia Útil</strong> (1ª) e <strong>Na Hora</strong> (2ª)</p>
+            <h2 class="text-base font-bold text-white">Simulador Comercial Ton • Tabela Oficial</h2>
+            <p class="text-xs text-slate-400">Pix 0,00% na maquininha • Planos vigentes: Ton Mega+, Super Mega e Ton Top (CNPJ)</p>
           </div>
-          <span id="simClienteTag" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">Sem cliente vinculado</span>
+          <div class="flex items-center gap-2">
+            <span id="simClienteTag" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Sem cliente vinculado</span>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">1. Tipo de Cliente</label>
+        <!-- Linha 1: Tipo de Cliente & Planos Vigentes -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-3">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">1. Documento do Cliente</label>
             <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" onclick="setTipoCliente('CNPJ')" id="btnTipoCNPJ" class="py-2 px-2.5 rounded-xl text-xs font-semibold border bg-emerald-600 text-white border-emerald-600">CNPJ</button>
-              <button type="button" onclick="setTipoCliente('CPF')" id="btnTipoCPF" class="py-2 px-2.5 rounded-xl text-xs font-semibold border bg-white text-slate-700 border-slate-300">CPF</button>
+              <button type="button" onclick="setTipoCliente('CNPJ')" id="btnTipoCNPJ" class="py-2 px-2.5 rounded-xl text-xs font-bold border bg-[#00A868] text-white border-[#00A868] transition">CNPJ</button>
+              <button type="button" onclick="setTipoCliente('CPF')" id="btnTipoCPF" class="py-2 px-2.5 rounded-xl text-xs font-bold border bg-slate-950 text-slate-300 border-slate-700 transition">CPF</button>
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">2. Faturamento / Mês</label>
-            <select id="simFaixa" onchange="updateSimulator()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white font-medium">
-              <option value="ATE_6K">Até R$ 6 mil</option>
-              <option value="6K_10K">R$ 6 mil a R$ 10 mil</option>
-              <option value="10K_20K">R$ 10 mil a R$ 20 mil</option>
-              <option value="20K_30K">R$ 20 mil a R$ 30 mil</option>
-              <option value="ACIMA_30K" selected>Acima de R$ 30 mil</option>
+          <div class="lg:col-span-5">
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-semibold text-slate-300">2. Plano Vigente</label>
+              <span id="planExclusivityBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">Exclusivo CNPJ Liberado</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" onclick="setPlano('TON_TOP')" id="btnPlan_TON_TOP" class="py-2 px-2 rounded-xl text-xs font-bold border bg-[#00A868] text-white border-[#00A868] transition flex flex-col items-center justify-center">
+                <span>Ton Top</span>
+                <span class="text-[9px] uppercase opacity-90">Exclusivo CNPJ</span>
+              </button>
+              <button type="button" onclick="setPlano('SUPER_MEGA')" id="btnPlan_SUPER_MEGA" class="py-2 px-2 rounded-xl text-xs font-bold border bg-slate-950 text-slate-300 border-slate-700 transition flex flex-col items-center justify-center">
+                <span>Super Mega</span>
+                <span class="text-[9px] uppercase text-slate-400">CPF / CNPJ</span>
+              </button>
+              <button type="button" onclick="setPlano('TON_MEGA_PLUS')" id="btnPlan_TON_MEGA_PLUS" class="py-2 px-2 rounded-xl text-xs font-bold border bg-slate-950 text-slate-300 border-slate-700 transition flex flex-col items-center justify-center">
+                <span>Ton Mega+</span>
+                <span class="text-[9px] uppercase text-slate-400">CPF / CNPJ</span>
+              </button>
+            </div>
+            <p id="cpfTonTopWarning" class="hidden text-[11px] text-amber-300 bg-amber-950/60 border border-amber-800/70 rounded-lg px-2.5 py-1.5 mt-2">
+              <i class="fa-solid fa-triangle-exclamation mr-1"></i>O plano <strong>Ton Top</strong> é exclusivo para <strong>CNPJ</strong>. Para CPF, utilize <strong>Super Mega</strong> ou <strong>Ton Mega+</strong>.
+            </p>
+          </div>
+
+          <div class="lg:col-span-4">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">3. Canal / Modalidade de Venda</label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" onclick="setCanal('MAQUININHA')" id="btnCanal_MAQUININHA" class="py-2 px-2 rounded-xl text-xs font-bold border bg-[#00A868] text-white border-[#00A868] transition">
+                Maquininha
+              </button>
+              <button type="button" onclick="setCanal('TAPTON')" id="btnCanal_TAPTON" class="py-2 px-2 rounded-xl text-xs font-bold border bg-slate-950 text-slate-300 border-slate-700 transition">
+                TapTon
+              </button>
+              <button type="button" onclick="setCanal('LINK')" id="btnCanal_LINK" class="py-2 px-2 rounded-xl text-xs font-bold border bg-slate-950 text-slate-300 border-slate-700 transition">
+                Link Pgto
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Linha 2: Bandeira, Faixa de Faturamento, Prazo e Parcela -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800">
+          <div class="lg:col-span-3" id="wrapBandeira">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">4. Grupo de Bandeiras</label>
+            <select id="simBloco" onchange="updateSimulator()" class="w-full rounded-xl border border-slate-700 px-3 py-2 text-xs bg-slate-900 text-white font-semibold">
+              <option value="B1">Bloco 1 (Visa / Master)</option>
+              <option value="B2">Bloco 2 (Elo / Amex / Hiper)</option>
             </select>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">3. Prazo de Recebimento</label>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" onclick="setPrazo('1_DIA_UTIL')" id="btnPrazo1DU" class="py-2 px-2 rounded-xl text-xs font-semibold border bg-emerald-600 text-white border-emerald-600">1 Dia Útil</button>
-              <button type="button" onclick="setPrazo('NA_HORA')" id="btnPrazoHora" class="py-2 px-2 rounded-xl text-xs font-semibold border bg-white text-slate-700 border-slate-300">Na Hora</button>
-            </div>
+          <div class="lg:col-span-3" id="wrapFaixa">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">5. Faixa de Faturamento</label>
+            <select id="simFaixa" onchange="handleFaixaChange()" class="w-full rounded-xl border border-slate-700 px-3 py-2 text-xs bg-slate-900 text-white font-semibold"></select>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">4. Maquininha / Plano</label>
-            <select id="simMaquina" onchange="updateSimulator()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white font-medium">
-              <option value="T3 Smart">T3 Smart (Ton Top)</option>
-              <option value="T3">T3 (Ton Top)</option>
-              <option value="T2+">T2+ (Ton Top)</option>
-              <option value="T1">T1 (Ton Top)</option>
+          <div class="lg:col-span-3" id="wrapPrazo">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">6. Prazo de Recebimento</label>
+            <select id="simPrazo" onchange="updateSimulator()" class="w-full rounded-xl border border-slate-700 px-3 py-2 text-xs bg-slate-900 text-white font-semibold">
+              <option value="1D">1 Dia Útil</option>
+              <option value="NH">Na Hora (até 1 min)</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">7. Modalidade / Parcela</label>
+            <select id="simModalidade" onchange="updateSimulator()" class="w-full rounded-xl border border-slate-700 px-3 py-2 text-xs bg-slate-900 text-white font-semibold"></select>
+          </div>
+        </div>
+
+        <!-- Linha 3: Simulação Financeira (Valor da Venda, Volume Mensal, Concorrente) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800">
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Maquininha</label>
+            <select id="simMaquina" onchange="updateSimulator()" class="w-full rounded-xl border border-slate-700 px-2.5 py-2 text-xs bg-slate-900 text-white font-semibold">
+              <option value="T3 Smart">T3 Smart</option>
+              <option value="T3">T3</option>
+              <option value="T2+">T2+</option>
+              <option value="T1">T1</option>
               <option value="TapTon">TapTon</option>
             </select>
           </div>
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Venda Exemplo (R$)</label>
+            <input id="calcValorVendaUnica" oninput="updateSimulator()" type="number" value="1000" min="1" step="50" class="w-full rounded-xl border border-slate-700 bg-slate-900 text-white px-2.5 py-2 text-xs font-bold" />
+          </div>
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Faturamento Mensal (R$)</label>
+            <input id="calcVolumeMensal" oninput="updateSimulator()" type="number" value="25000" min="100" step="1000" class="w-full rounded-xl border border-slate-700 bg-slate-900 text-white px-2.5 py-2 text-xs font-bold" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Taxa Concorrente (%)</label>
+            <input id="calcTaxaConcorrente" oninput="updateSimulator()" type="number" value="3.99" min="0" max="50" step="0.05" class="w-full rounded-xl border border-slate-700 bg-slate-900 text-white px-2.5 py-2 text-xs font-bold" />
+          </div>
+          <div class="lg:col-span-3 flex flex-col justify-center bg-[#00A868] text-white rounded-xl px-3.5 py-2 shadow-md shadow-emerald-950/60">
+            <span class="text-[10px] uppercase tracking-wider font-bold opacity-90">Economia Estimada (12 meses)</span>
+            <strong id="calcEconomiaAnual" class="text-base font-extrabold">R$ 3.600,00</strong>
+            <span id="calcEconomiaMensal" class="text-[10px] font-medium opacity-95">R$ 300,00/mês • R$ 12,00/venda</span>
+          </div>
         </div>
 
-        <!-- Resumo & Proposta Consultiva Curta -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2">
-          <div class="lg:col-span-5 bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
-            <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Resumo da Faixa Selecionada</div>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <div class="bg-white rounded-xl p-2.5 border border-emerald-100">
-                <span class="text-slate-500 block">Débito</span>
-                <strong id="resDebito" class="text-sm text-slate-900">0,79%</strong>
+        <!-- Painel de Resultados + Mensagem WhatsApp -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 bg-emerald-950/30 border border-emerald-800/70 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="resPlanoTitulo" class="text-xs font-extrabold uppercase tracking-wider text-[#00A868]">Ton Top • Bloco 1</span>
+              <span id="resPrazoBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-900/80 text-emerald-200 border border-emerald-700">1 Dia Útil</span>
+            </div>
+
+            <!-- Destaque da modalidade selecionada -->
+            <div class="bg-slate-900 rounded-xl p-3 border border-emerald-800/60 flex items-center justify-between">
+              <div>
+                <span id="resModSelecionadaLabel" class="text-[11px] text-slate-400 block">Crédito à vista</span>
+                <strong id="resModSelecionadaTaxa" class="text-xl font-extrabold text-[#00A868]">2,79%</strong>
               </div>
-              <div class="bg-white rounded-xl p-2.5 border border-emerald-100">
-                <span class="text-slate-500 block">Crédito 1x</span>
-                <strong id="resCredito1x" class="text-sm text-slate-900">2,75%</strong>
-              </div>
-              <div class="bg-white rounded-xl p-2.5 border border-emerald-100">
-                <span class="text-slate-500 block">Parcelado 12x</span>
-                <strong id="resParc12x" class="text-sm text-slate-900">10,85%</strong>
-              </div>
-              <div class="bg-white rounded-xl p-2.5 border border-emerald-100">
-                <span class="text-slate-500 block">Parcelado 21x</span>
-                <strong id="resParc21x" class="text-sm text-slate-900">20,70%</strong>
+              <div class="text-right">
+                <span class="text-[11px] text-slate-400 block">Líquido na venda de <span id="resVendaBaseLabel">R$ 1.000</span></span>
+                <strong id="resLiquidoVendaUnica" class="text-base font-bold text-white">R$ 972,10</strong>
               </div>
             </div>
-            <div class="pt-1">
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Calculadora Líquida (Venda R$)</label>
-              <div class="flex items-center gap-2">
-                <input id="calcValorVenda" oninput="updateSimulator()" type="number" value="1000" min="1" class="w-32 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold" />
-                <span class="text-xs text-slate-600">Líquido no débito: <strong id="calcLiquidoDebito" class="text-emerald-700">R$ 992,10</strong></span>
+
+            <!-- Resumo Rápido das Principais -->
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
+                <span class="text-slate-400 block text-[11px]">Débito</span>
+                <strong id="resDebito" class="text-sm text-white">0,84%</strong>
+              </div>
+              <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
+                <span class="text-slate-400 block text-[11px]">Crédito 1x</span>
+                <strong id="resCredito1x" class="text-sm text-white">2,79%</strong>
+              </div>
+              <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
+                <span class="text-slate-400 block text-[11px]">Parcelado 12x</span>
+                <strong id="resParc12x" class="text-sm text-white">10,88%</strong>
+              </div>
+              <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
+                <span class="text-slate-400 block text-[11px]">Parcelado 21x</span>
+                <strong id="resParc21x" class="text-sm text-white">20,73%</strong>
               </div>
             </div>
           </div>
 
-          <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="lg:col-span-7 bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3">
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Mensagem Consultiva Pronta (WhatsApp)</span>
-                <span id="resPrazoBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">1 Dia Útil</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Comparativo Pronto para Enviar no WhatsApp</span>
               </div>
-              <textarea id="generatedMessage" rows="7" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+              <textarea id="generatedMessage" rows="7" class="w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-xs leading-relaxed text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#00A868]"></textarea>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="copyMessage()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
-                <i class="fa-regular fa-copy mr-1"></i> Copiar Mensagem
+              <button type="button" onclick="copyMessage()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+                <i class="fa-regular fa-copy mr-1"></i> Copiar Comparativo
               </button>
-              <button type="button" onclick="sendWhatsApp()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
-                <i class="fa-brands fa-whatsapp mr-1"></i> Abrir no WhatsApp
+              <button type="button" onclick="sendWhatsApp()" class="bg-[#00A868] hover:bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+                <i class="fa-brands fa-whatsapp mr-1"></i> Enviar no WhatsApp do Lead
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Tabela REX Completa da Faixa -->
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-slate-100 text-slate-700 font-semibold">
-              <tr>
-                <th class="py-2.5 px-3">Modalidade</th>
-                <th class="py-2.5 px-3">1 Dia Útil (1ª col.)</th>
-                <th class="py-2.5 px-3">Na Hora (2ª col.)</th>
-              </tr>
-            </thead>
-            <tbody id="rexTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
+        <!-- Tabela Completa da Faixa (Débito, Crédito 1x e 2x até 21x) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 id="tableFullHeading" class="text-xs font-bold uppercase tracking-wider text-slate-300">Tabela Completa (Débito, Crédito 1x e Parcelado 2x a 21x)</h3>
+            <span class="text-[11px] text-slate-400">Pix na maquininha: <strong class="text-[#00A868]">0,00%</strong></span>
+          </div>
+          <div class="overflow-x-auto border border-slate-800 rounded-xl max-h-[380px]">
+            <table class="w-full text-xs text-left">
+              <thead id="rexTableHead" class="bg-slate-950 text-slate-300 font-semibold sticky top-0"></thead>
+              <tbody id="rexTableBody" class="divide-y divide-slate-800/80 bg-slate-900"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ABA 3: BIBLIOTECA DE LINKS -->
+    <!-- ABA 3: BIBLIOTECA DE SCRIPTS POR ETAPA DO FUNIL -->
+    <section id="view-scripts" class="hidden space-y-4">
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-white">Biblioteca de Scripts por Etapa do Funil</h2>
+            <p class="text-xs text-slate-400">Abordagens Consultivas/Curiosas e Foco em Economia • Variáveis: <code class="bg-slate-800 text-emerald-300 px-1 py-0.5 rounded">{nome}</code>, <code class="bg-slate-800 text-emerald-300 px-1 py-0.5 rounded">{empresa}</code>, <code class="bg-slate-800 text-emerald-300 px-1 py-0.5 rounded">{segmento}</code>, <code class="bg-slate-800 text-emerald-300 px-1 py-0.5 rounded">{cidade}</code></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="scriptsLeadBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">Sem lead selecionado</span>
+            <button type="button" onclick="openAddScriptModal()" class="bg-[#00A868] hover:bg-emerald-600 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
+              + Novo Script
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtro de Etapas -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" onclick="setScriptStageFilter('ALL')" id="stageBtn_ALL" class="stage-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#00A868] text-white whitespace-nowrap">Todas as Etapas</button>
+          <button type="button" onclick="setScriptStageFilter('ETAPA_1')" id="stageBtn_ETAPA_1" class="stage-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap">1. Primeiro Contato</button>
+          <button type="button" onclick="setScriptStageFilter('ETAPA_2')" id="stageBtn_ETAPA_2" class="stage-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap">2. Qualificação</button>
+          <button type="button" onclick="setScriptStageFilter('ETAPA_3')" id="stageBtn_ETAPA_3" class="stage-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap">3. Proposta / Ton Top CNPJ</button>
+          <button type="button" onclick="setScriptStageFilter('ETAPA_4')" id="stageBtn_ETAPA_4" class="stage-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap">4. Quebra de Objeções</button>
+          <button type="button" onclick="setScriptStageFilter('ETAPA_5')" id="stageBtn_ETAPA_5" class="stage-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap">5. Follow-up</button>
+        </div>
+
+        <div id="scriptsContainer" class="space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: BIBLIOTECA DE LINKS -->
     <section id="view-links" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Biblioteca de Links Renda Ton (5% OFF)</h2>
-            <p class="text-xs text-slate-500">Salve os links oficiais por maquininha. Sincroniza automaticamente entre Jordan e Francine.</p>
+            <h2 class="text-base font-bold text-white">Biblioteca de Links Renda Ton (5% OFF)</h2>
+            <p class="text-xs text-slate-400">Salve os links oficiais por maquininha. Sincroniza automaticamente entre Jordan e Francine.</p>
           </div>
-          <button type="button" onclick="saveLinksLibrary()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+          <button type="button" onclick="saveLinksLibrary()" class="bg-[#00A868] hover:bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
             <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Salvar Links
           </button>
         </div>
 
         <div class="space-y-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Link Geral do Catálogo (Reserva Automática)</label>
-            <input id="linkGeral" type="url" placeholder="https://ton.com.br/checkout/..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Link Geral do Catálogo (Reserva Automática)</label>
+            <input id="linkGeral" type="url" placeholder="https://ton.com.br/checkout/..." class="w-full rounded-xl border border-slate-700 bg-slate-950 text-white px-3 py-2 text-xs" />
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">T3 Smart</label>
-              <input id="link_T3 Smart" type="url" placeholder="https://ton.com.br/checkout/..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              <label class="block text-xs font-semibold text-slate-300 mb-1">T3 Smart</label>
+              <input id="link_T3 Smart" type="url" placeholder="https://ton.com.br/checkout/..." class="w-full rounded-xl border border-slate-700 bg-slate-950 text-white px-3 py-2 text-xs" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">T3</label>
-              <input id="link_T3" type="url" placeholder="https://ton.com.br/checkout/..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              <label class="block text-xs font-semibold text-slate-300 mb-1">T3</label>
+              <input id="link_T3" type="url" placeholder="https://ton.com.br/checkout/..." class="w-full rounded-xl border border-slate-700 bg-slate-950 text-white px-3 py-2 text-xs" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">T2+</label>
-              <input id="link_T2+" type="url" placeholder="https://ton.com.br/checkout/..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              <label class="block text-xs font-semibold text-slate-300 mb-1">T2+</label>
+              <input id="link_T2+" type="url" placeholder="https://ton.com.br/checkout/..." class="w-full rounded-xl border border-slate-700 bg-slate-950 text-white px-3 py-2 text-xs" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">T1</label>
-              <input id="link_T1" type="url" placeholder="https://ton.com.br/checkout/..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              <label class="block text-xs font-semibold text-slate-300 mb-1">T1</label>
+              <input id="link_T1" type="url" placeholder="https://ton.com.br/checkout/..." class="w-full rounded-xl border border-slate-700 bg-slate-950 text-white px-3 py-2 text-xs" />
             </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- ABA 4: SCRIPTS & OBJEÇÕES -->
-    <section id="view-scripts" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Playbook Consultivo & Quebra de Objeções</h2>
-            <p class="text-xs text-slate-500">Variáveis disponíveis: <code class="bg-slate-100 px-1.5 py-0.5 rounded">{empresa}</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded">{operador}</code> e <code class="bg-slate-100 px-1.5 py-0.5 rounded">{link}</code>.</p>
-          </div>
-          <button type="button" onclick="addCustomScript()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
-            + Novo Script
-          </button>
-        </div>
-        <div id="scriptsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
     </section>
 
     <!-- ABA 5: CONFIGURAÇÕES & SINCRONIZAÇÃO -->
     <section id="view-config" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <h2 class="text-base font-bold text-slate-900">Sincronização & Backup</h2>
-        <p class="text-xs text-slate-500">Projeto vinculado: <strong class="text-slate-800">ton-hub-56a80</strong> (Cloud Firestore em tempo real).</p>
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-white">Sincronização & Backup</h2>
+        <p class="text-xs text-slate-400">Projeto vinculado: <strong class="text-white">ton-hub-56a80</strong> (Cloud Firestore em tempo real + armazenamento local).</p>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="initFirebaseSync()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+          <button type="button" onclick="initFirebaseSync()" class="bg-[#00A868] hover:bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
             Forçar Sincronização
           </button>
-          <button type="button" onclick="exportBackupJSON()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-4 py-2 rounded-xl transition">
+          <button type="button" onclick="exportBackupJSON()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold px-4 py-2 rounded-xl transition">
             Exportar Backup JSON
           </button>
         </div>
@@ -388,10 +491,164 @@
 
   </main>
 
-  <!-- Toast -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+  <!-- MODAL / FICHA COMPLETA DO LEAD (INSPEÇÃO ANTES DE AGIR) -->
+  <div id="leadDetailModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-800 max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-start justify-between gap-3 bg-slate-950/70">
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="modalLeadPotencial" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700">Potencial</span>
+            <span id="modalLeadSituacao" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">Ativa</span>
+            <span id="modalLeadPorte" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Porte</span>
+          </div>
+          <h3 id="modalLeadEmpresa" class="text-base font-bold text-white mt-1.5">Nome Fantasia</h3>
+          <p id="modalLeadRazao" class="text-xs text-slate-400">Razão Social</p>
+        </div>
+        <button type="button" onclick="closeLeadDetailModal()" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
 
-  <!-- Firebase SDK (compatível com ambiente estático) -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Sócios / Decisores</span>
+            <strong id="modalLeadTomador" class="text-white text-xs mt-0.5 block">Não informado</strong>
+          </div>
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">CNPJ / CPF & Abertura</span>
+            <strong id="modalLeadCnpj" class="text-white font-mono text-xs mt-0.5 block">00.000.000/0001-00</strong>
+            <span id="modalLeadAbertura" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Contato & Telefone</span>
+            <strong id="modalLeadTelefone" class="text-[#00A868] text-xs mt-0.5 block">Não informado</strong>
+            <span id="modalLeadEmail" class="text-[11px] text-slate-400 break-all"></span>
+          </div>
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Capital Social & Origem</span>
+            <strong id="modalLeadCapital" class="text-white text-xs mt-0.5 block">Não informado</strong>
+            <span id="modalLeadCrm" class="text-[11px] text-slate-400"></span>
+          </div>
+        </div>
+
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
+          <span class="text-[10px] uppercase font-bold text-slate-500 block">Atividade Principal (CNAE) & Secundárias</span>
+          <p id="modalLeadSegmento" class="font-semibold text-slate-200">Segmento</p>
+          <p id="modalLeadSecundarias" class="text-[11px] text-slate-400"></p>
+        </div>
+
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-500 block">Endereço Completo</span>
+            <p id="modalLeadEndereco" class="text-slate-200 mt-0.5">Endereço</p>
+          </div>
+          <a id="modalLeadMapsBtn" href="#" target="_blank" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[#00A868] font-semibold hover:bg-slate-800">
+            <i class="fa-solid fa-location-dot mr-1"></i>Google Maps
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-800">
+          <div>
+            <label for="modalLeadStageSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Status / Etapa do Funil</label>
+            <select id="modalLeadStageSelect" onchange="updateLeadStageFromModal()" class="w-full rounded-xl border border-slate-700 px-3 py-2 text-xs bg-slate-950 text-white font-semibold">
+              <option value="Novo">1. Novo (Não abordado)</option>
+              <option value="Em Abordagem">2. Em Abordagem (Primeiro contato)</option>
+              <option value="Qualificação">3. Qualificação / Sondagem</option>
+              <option value="Simulação Enviada">4. Simulação Enviada</option>
+              <option value="Objeção / Follow-up">5. Objeção / Follow-up</option>
+              <option value="Fechado">✅ Fechado / Ativado</option>
+              <option value="Descartado">🗑️ Descartado</option>
+            </select>
+          </div>
+          <div>
+            <label for="modalLeadOwnerSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Responsável</label>
+            <select id="modalLeadOwnerSelect" onchange="updateLeadOwnerFromModal()" class="w-full rounded-xl border border-slate-700 px-3 py-2 text-xs bg-slate-950 text-white font-semibold">
+              <option value="Jordan">Jordan</option>
+              <option value="Francine">Francine</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="modalLeadNotes" class="block text-[11px] font-bold text-slate-300 mb-1">Anotações Editáveis</label>
+          <div class="flex gap-2">
+            <input id="modalLeadNotes" type="text" placeholder="Ex.: Usa PagSeguro, fatura ~R$ 25k/mês, falar à tarde..." class="flex-1 rounded-xl border border-slate-700 bg-slate-950 text-white px-3 py-2 text-xs" />
+            <button type="button" onclick="saveLeadNotesFromModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold">
+              Salvar Nota
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rodapé da Ficha com os dois botões opcionais -->
+      <div class="px-5 py-3.5 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="openSimulatorForActiveLead()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+          <i class="fa-solid fa-calculator text-[#00A868]"></i> Abrir Simulador de Taxas
+        </button>
+        <button type="button" onclick="openScriptsForActiveLead()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#00A868] hover:bg-emerald-600 text-white text-xs font-bold shadow-md shadow-emerald-950 transition">
+          <i class="fa-brands fa-whatsapp"></i> Abordar no WhatsApp (Scripts)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NOVO / EDITAR SCRIPT -->
+  <div id="scriptEditorModal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-800 p-5 space-y-3">
+      <h3 id="scriptModalHeading" class="text-sm font-bold text-white">Novo Script Personalizado</h3>
+      <input type="hidden" id="editScriptId" value="" />
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Etapa do Funil</label>
+        <select id="newScriptStage" class="w-full rounded-xl border border-slate-700 px-3 py-2 text-xs bg-slate-950 text-white">
+          <option value="ETAPA_1">1. Primeiro Contato / Prospecção Leve</option>
+          <option value="ETAPA_2">2. Qualificação / Sondagem</option>
+          <option value="ETAPA_3">3. Proposta / Ton Top CNPJ</option>
+          <option value="ETAPA_4">4. Quebra de Objeções</option>
+          <option value="ETAPA_5">5. Follow-up / Retomada</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Título</label>
+          <input id="newScriptTitle" type="text" placeholder="Ex.: Quebra-gelo Local" class="w-full rounded-xl border border-slate-700 bg-slate-950 text-white px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Estilo de Abordagem</label>
+          <select id="newScriptTag" class="w-full rounded-xl border border-slate-700 px-3 py-2 text-xs bg-slate-950 text-white">
+            <option value="Consultiva / Curiosa">Consultiva / Curiosa</option>
+            <option value="Foco em Economia / Dor">Foco em Economia / Dor</option>
+            <option value="Personalizado">Personalizado</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Texto da Mensagem</label>
+        <textarea id="newScriptBody" rows="4" placeholder="Oi {nome}, tudo bem? Vi aqui a {empresa}..." class="w-full rounded-xl border border-slate-700 bg-slate-950 text-white p-2.5 text-xs"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="document.getElementById('scriptEditorModal').classList.add('hidden')" class="px-3.5 py-2 rounded-xl border border-slate-700 text-slate-300 text-xs font-semibold">Cancelar</button>
+        <button type="button" onclick="saveScriptForm()" class="px-4 py-2 rounded-xl bg-[#00A868] text-white text-xs font-semibold">Salvar Script</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMAÇÃO CUSTOMIZADO -->
+  <div id="confirmActionModal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-slate-900 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-800 p-5 space-y-3">
+      <h3 id="confirmModalTitle" class="text-sm font-bold text-white">Confirmar ação</h3>
+      <p id="confirmModalText" class="text-xs text-slate-300">Tem certeza?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-3.5 py-2 rounded-xl border border-slate-700 text-slate-300 text-xs font-semibold">Cancelar</button>
+        <button type="button" id="confirmModalBtn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-[#00A868] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
@@ -402,96 +659,403 @@
       storageBucket: "ton-hub-56a80.firebasestorage.app"
     };
 
-    // Tabela Oficial REX (Ton Top) — 1ª subcoluna: 1 Dia Útil | 2ª subcoluna: Na Hora
-    const REX_RATES = {
-      ATE_6K: {
-        label: "Até R$ 6 mil",
-        rows: [
-          ["Débito", "1,90%", "2,16%"],
-          ["Crédito à vista", "4,07%", "5,01%"],
-          ["Parcelado 2x", "10,07%", "12,61%"],
-          ["Parcelado 6x", "16,71%", "20,75%"],
-          ["Parcelado 12x", "22,74%", "26,09%"],
-          ["Parcelado 21x", "28,79%", "30,03%"]
-        ]
+    // =========================================================================
+    // TABELAS OFICIAIS VIGENTES (tabela_taxas_rex_cópia.pdf)
+    // =========================================================================
+    const MODALIDADES_LIST = [
+      { key: "debito", label: "Débito" },
+      { key: "credito1x", label: "Crédito à vista" },
+      { key: "2x", label: "Parcelado em 2x" },
+      { key: "3x", label: "Parcelado em 3x" },
+      { key: "4x", label: "Parcelado em 4x" },
+      { key: "5x", label: "Parcelado em 5x" },
+      { key: "6x", label: "Parcelado em 6x" },
+      { key: "7x", label: "Parcelado em 7x" },
+      { key: "8x", label: "Parcelado em 8x" },
+      { key: "9x", label: "Parcelado em 9x" },
+      { key: "10x", label: "Parcelado em 10x" },
+      { key: "11x", label: "Parcelado em 11x" },
+      { key: "12x", label: "Parcelado em 12x" },
+      { key: "13x", label: "Parcelado em 13x" },
+      { key: "14x", label: "Parcelado em 14x" },
+      { key: "15x", label: "Parcelado em 15x" },
+      { key: "16x", label: "Parcelado em 16x" },
+      { key: "17x", label: "Parcelado em 17x" },
+      { key: "18x", label: "Parcelado em 18x" },
+      { key: "19x", label: "Parcelado em 19x" },
+      { key: "20x", label: "Parcelado em 20x" },
+      { key: "21x", label: "Parcelado em 21x" }
+    ];
+
+    // Colunas Mega+ e Super Mega:
+    // 0: Promocional | 1: <=3k (1d) | 2: <=3k (NH) | 3: 3-6k (1d) | 4: 3-6k (NH) | 5: 6-10k (1d) | 6: 6-10k (NH) | 7: 10-30k (1d) | 8: 10-30k (NH) | 9: >30k (1d) | 10: >30k (NH)
+    const MEGA_PLUS_TIERS = [
+      { id: "PROMO", label: "Promocional (30 dias / até R$ 5k)", col1D: 0, colNH: 0, isPromo: true },
+      { id: "ATE_3K", label: "Até R$ 3 mil", col1D: 1, colNH: 2 },
+      { id: "3K_6K", label: "R$ 3 mil a R$ 6 mil", col1D: 3, colNH: 4 },
+      { id: "6K_10K", label: "R$ 6 mil a R$ 10 mil", col1D: 5, colNH: 6 },
+      { id: "10K_30K", label: "R$ 10 mil a R$ 30 mil", col1D: 7, colNH: 8 },
+      { id: "ACIMA_30K", label: "Acima de R$ 30 mil", col1D: 9, colNH: 10 }
+    ];
+
+    // Colunas Ton Top (Exclusivo CNPJ):
+    // 0: <=6k (1d) | 1: <=6k (NH) | 2: 6-10k (1d) | 3: 6-10k (NH) | 4: 10-20k (1d) | 5: 10-20k (NH) | 6: 20-30k (1d) | 7: 20-30k (NH) | 8: >30k (1d) | 9: >30k (NH)
+    const TON_TOP_TIERS = [
+      { id: "ATE_6K", label: "Até R$ 6 mil", col1D: 0, colNH: 1 },
+      { id: "6K_10K", label: "R$ 6 mil a R$ 10 mil", col1D: 2, colNH: 3 },
+      { id: "10K_20K", label: "R$ 10 mil a R$ 20 mil", col1D: 4, colNH: 5 },
+      { id: "20K_30K", label: "R$ 20 mil a R$ 30 mil", col1D: 6, colNH: 7 },
+      { id: "ACIMA_30K", label: "Acima de R$ 30 mil", col1D: 8, colNH: 9 }
+    ];
+
+    const OFFICIAL_RATES = {
+      TON_MEGA_PLUS: {
+        name: "Ton Mega+",
+        cnpjOnly: false,
+        tiers: MEGA_PLUS_TIERS,
+        B1: {
+          debito: [0.57,1.69,1.98,1.39,1.43,1.32,1.34,1.22,1.25,1.19,1.22],
+          credito1x: [0.57,3.86,4.86,3.34,3.36,3.25,3.31,3.02,3.05,2.85,2.91],
+          "2x": [3.97,9.86,10.86,7.29,7.38,6.69,7.18,5.38,6.59,5.33,6.54],
+          "3x": [3.97,11.24,12.24,8.35,8.97,7.76,8.56,6.11,8.19,6.06,8.14],
+          "4x": [4.97,12.59,13.59,9.23,9.63,8.64,9.44,7.84,8.89,7.79,8.84],
+          "5x": [5.97,13.92,14.92,10.1,10.5,9.51,10.31,8.56,9.76,8.51,9.71],
+          "6x": [6.97,15.22,16.22,10.85,11.18,10.37,11.17,9.27,11.1,9.22,10.79],
+          "7x": [7.97,16.5,17.5,10.9,12.19,10.87,12.0,9.98,11.68,9.93,10.84],
+          "8x": [7.97,17.76,18.76,10.95,13.04,10.92,12.5,10.68,11.73,10.63,10.89],
+          "9x": [7.97,18.99,19.99,11.0,13.07,10.97,12.55,10.94,11.78,10.91,10.94],
+          "10x": [7.97,20.19,21.19,11.05,13.12,11.02,12.58,10.99,11.83,10.96,10.99],
+          "11x": [7.97,20.39,21.39,11.73,13.17,11.7,12.61,11.67,11.88,11.46,11.63],
+          "12x": [7.97,21.39,21.99,12.38,13.22,12.35,12.66,11.73,11.95,11.51,11.73],
+          "13x": [12.57,22.53,23.03,13.86,14.36,13.3,13.8,12.59,13.09,12.57,13.07],
+          "14x": [13.52,23.65,24.15,14.8,15.3,14.25,14.75,13.54,14.04,13.52,14.02],
+          "15x": [14.99,23.95,24.45,15.62,16.12,15.15,15.65,14.4,14.9,14.25,14.75],
+          "16x": [14.99,25.45,25.95,17.12,17.62,16.65,17.15,15.9,16.4,15.75,16.25],
+          "17x": [14.99,26.08,26.58,17.93,18.43,17.48,17.98,16.73,17.23,16.58,17.08],
+          "18x": [14.99,27.08,27.58,18.93,19.43,18.48,18.98,17.73,18.23,17.58,18.08],
+          "19x": [15.89,27.58,28.08,19.43,19.93,18.98,19.48,18.23,18.73,18.08,18.58],
+          "20x": [15.89,28.08,28.58,19.93,20.43,19.48,19.98,18.73,19.23,18.58,19.08],
+          "21x": [15.89,28.58,29.08,20.43,20.93,19.98,20.48,19.23,19.73,19.08,19.58]
+        },
+        B2: {
+          debito: [2.57,2.98,3.27,2.68,2.72,2.61,2.63,2.51,2.54,2.48,2.51],
+          credito1x: [4.34,5.15,6.15,4.63,4.65,4.54,4.6,4.31,4.34,4.14,4.2],
+          "2x": [7.02,11.3,12.3,8.73,8.82,8.13,8.62,6.82,8.03,6.77,7.98],
+          "3x": [7.58,12.68,13.68,9.79,10.41,9.2,10.0,7.55,9.63,7.5,9.58],
+          "4x": [8.38,14.03,15.03,10.67,11.07,10.08,10.88,9.28,10.33,9.23,10.28],
+          "5x": [9.38,15.36,16.36,11.54,11.94,10.95,11.75,10.0,11.2,9.95,11.15],
+          "6x": [10.38,16.66,17.66,12.29,12.62,11.81,12.61,10.71,12.54,10.66,12.23],
+          "7x": [10.98,17.94,18.94,12.34,13.63,12.31,13.44,11.42,13.12,11.37,12.28],
+          "8x": [11.38,19.2,20.2,12.39,14.48,12.36,13.94,12.12,13.17,12.07,12.33],
+          "9x": [12.38,20.43,21.43,12.44,14.51,12.41,13.99,12.38,13.22,12.35,12.38],
+          "10x": [12.88,21.78,22.78,12.64,14.71,12.61,14.17,12.58,13.42,12.55,12.58],
+          "11x": [13.74,22.64,23.64,13.98,15.42,13.95,14.86,13.92,14.13,13.71,13.88],
+          "12x": [13.78,23.68,24.28,14.67,15.51,14.64,14.95,14.02,14.24,13.8,14.02],
+          "13x": [14.87,24.82,25.32,16.15,16.65,15.59,16.09,14.88,15.38,14.86,15.36],
+          "14x": [15.51,25.94,26.44,17.09,17.59,16.54,17.04,15.83,16.33,15.81,16.31],
+          "15x": [16.15,26.24,26.74,17.41,18.41,17.44,17.94,16.69,17.19,16.54,17.04],
+          "16x": [16.79,27.74,28.24,17.91,19.91,18.94,19.44,18.19,18.69,18.04,18.54],
+          "17x": [17.43,28.37,28.87,20.22,20.72,19.77,20.27,19.02,19.52,18.87,19.37],
+          "18x": [18.07,29.37,29.87,21.22,21.72,20.77,21.27,20.02,20.52,19.87,20.37],
+          "19x": [19.73,29.87,30.37,21.72,22.22,21.27,21.77,20.52,21.02,20.37,20.87],
+          "20x": [20.37,30.37,30.87,22.22,22.72,21.77,22.27,21.02,21.52,20.87,21.37],
+          "21x": [21.01,30.87,31.37,22.72,23.22,22.27,22.77,21.52,22.02,21.37,21.87]
+        }
       },
-      "6K_10K": {
-        label: "R$ 6 mil a R$ 10 mil",
-        rows: [
-          ["Débito", "1,28%", "1,31%"],
-          ["Crédito à vista", "3,15%", "3,24%"],
-          ["Parcelado 2x", "5,43%", "6,81%"],
-          ["Parcelado 6x", "8,98%", "11,01%"],
-          ["Parcelado 12x", "14,33%", "14,51%"],
-          ["Parcelado 21x", "21,73%", "23,48%"]
-        ]
+      SUPER_MEGA: {
+        name: "Super Mega",
+        cnpjOnly: false,
+        tiers: MEGA_PLUS_TIERS,
+        B1: {
+          debito: [0.57,1.99,2.09,1.39,1.43,1.3,1.31,1.19,1.21,1.15,1.19],
+          credito1x: [0.57,3.99,4.99,3.34,3.36,3.23,3.24,2.99,3.01,2.85,2.91],
+          "2x": [3.97,9.86,10.86,7.29,7.38,6.69,6.82,5.38,6.25,5.33,6.2],
+          "3x": [3.97,11.24,12.24,8.35,8.97,7.76,8.13,6.11,7.88,6.06,7.78],
+          "4x": [4.97,13.59,14.59,9.23,9.63,8.64,8.97,7.84,8.89,7.79,8.45],
+          "5x": [5.97,14.52,15.52,10.1,10.5,9.51,9.99,8.56,9.76,8.51,9.41],
+          "6x": [6.97,15.22,16.22,10.85,11.18,10.37,10.61,9.27,10.54,9.22,10.53],
+          "7x": [7.97,17.5,18.5,10.9,12.19,10.87,11.48,9.98,10.89,9.93,10.84],
+          "8x": [7.97,18.76,19.76,10.95,13.04,10.92,11.53,10.68,10.95,10.63,10.89],
+          "9x": [7.97,19.99,20.99,11.0,13.07,10.97,11.58,10.94,10.99,10.91,10.94],
+          "10x": [7.97,20.99,21.99,11.05,13.12,11.02,11.62,10.99,11.05,10.96,10.99],
+          "11x": [7.97,21.59,22.59,11.73,13.17,11.63,11.67,11.06,11.09,11.03,11.05],
+          "12x": [7.97,21.99,22.99,12.38,13.22,11.68,11.72,11.09,11.13,11.06,11.09],
+          "13x": [12.57,22.03,23.03,13.52,14.36,13.76,13.8,13.05,13.09,13.04,13.07],
+          "14x": [13.52,23.15,24.15,14.46,15.3,14.71,14.75,14.0,14.04,13.99,14.02],
+          "15x": [14.99,23.45,24.45,15.28,16.12,15.61,15.65,14.86,14.9,14.72,14.75],
+          "16x": [14.99,24.95,25.95,16.78,17.62,17.02,17.06,15.91,15.95,16.22,16.25],
+          "17x": [14.99,25.58,26.58,17.59,18.43,17.75,17.79,16.62,16.66,16.46,16.49],
+          "18x": [14.99,26.58,27.58,17.92,18.76,18.1,18.14,17.08,17.12,16.91,16.94],
+          "19x": [15.89,24.87,25.87,16.86,17.7,16.83,17.14,16.21,16.43,15.99,16.21],
+          "20x": [15.89,25.51,26.51,17.5,18.34,17.47,17.78,16.85,17.07,16.63,16.85],
+          "21x": [15.89,26.15,27.15,18.14,18.98,18.11,18.42,17.49,17.71,17.27,17.49]
+        },
+        B2: {
+          debito: [2.57,3.28,3.38,2.68,2.72,2.59,2.6,2.48,2.5,2.44,2.48],
+          credito1x: [4.34,5.28,6.28,4.63,4.65,4.52,4.53,4.28,4.3,4.14,4.2],
+          "2x": [7.02,11.3,12.3,8.73,8.82,8.13,8.26,6.82,7.69,6.77,7.64],
+          "3x": [7.58,12.68,13.68,9.79,10.41,9.2,9.57,7.55,9.32,7.5,9.22],
+          "4x": [8.38,15.03,16.03,10.67,11.07,10.08,10.41,9.28,10.33,9.23,9.89],
+          "5x": [9.38,15.96,16.96,11.54,11.94,10.95,11.43,10.0,11.2,9.95,10.85],
+          "6x": [10.38,16.66,17.66,12.29,12.62,11.81,12.05,10.71,11.98,10.66,11.97],
+          "7x": [10.98,18.94,19.94,12.34,13.63,12.31,12.92,11.42,12.33,11.37,12.28],
+          "8x": [11.38,20.2,21.2,12.39,14.48,12.36,12.97,12.12,12.39,12.07,12.33],
+          "9x": [12.38,21.43,22.43,12.44,14.51,12.41,13.02,12.38,12.43,12.35,12.38],
+          "10x": [12.88,22.58,23.58,12.64,14.71,12.61,13.21,12.58,12.64,12.55,12.58],
+          "11x": [13.74,23.84,24.84,13.98,15.42,13.88,13.92,13.31,13.34,13.28,13.3],
+          "12x": [13.78,24.28,25.28,14.67,15.51,13.97,14.01,13.38,13.42,13.35,13.38],
+          "13x": [14.87,24.32,25.32,15.81,16.65,16.05,16.09,15.34,15.38,15.33,15.36],
+          "14x": [15.51,25.44,26.44,16.75,17.59,17.0,17.04,16.29,16.33,16.28,16.31],
+          "15x": [16.15,25.74,26.74,17.57,18.41,17.9,17.94,17.15,17.19,17.01,17.04],
+          "16x": [16.79,27.24,28.24,19.07,19.91,19.31,19.35,18.2,18.24,18.51,18.54],
+          "17x": [17.43,27.87,28.87,19.88,20.72,20.04,20.08,18.91,18.95,18.75,18.78],
+          "18x": [18.07,28.87,29.87,20.21,21.05,20.39,20.43,19.37,19.41,19.2,19.23],
+          "19x": [19.73,27.16,28.16,19.15,19.99,19.12,19.15,18.5,18.72,18.28,18.5],
+          "20x": [20.37,27.8,28.8,19.79,20.63,19.76,19.79,19.14,19.36,18.92,19.14],
+          "21x": [21.01,28.44,29.44,20.43,21.27,20.4,20.43,19.78,20.0,19.56,19.78]
+        }
       },
-      "10K_20K": {
-        label: "R$ 10 mil a R$ 20 mil",
-        rows: [
-          ["Débito", "1,18%", "1,21%"],
-          ["Crédito à vista", "2,98%", "3,01%"],
-          ["Parcelado 2x", "5,33%", "6,13%"],
-          ["Parcelado 6x", "8,88%", "8,98%"],
-          ["Parcelado 12x", "13,54%", "13,84%"],
-          ["Parcelado 21x", "21,23%", "22,68%"]
-        ]
+      TON_TOP: {
+        name: "Ton Top (CNPJ)",
+        cnpjOnly: true,
+        tiers: TON_TOP_TIERS,
+        B1: {
+          debito: [1.9,2.16,1.28,1.31,1.18,1.21,0.84,1.14,0.79,1.09],
+          credito1x: [4.07,5.01,3.15,3.24,2.98,3.01,2.79,2.85,2.75,2.82],
+          "2x": [10.07,12.61,5.43,6.81,5.33,6.13,4.21,5.71,4.18,5.68],
+          "3x": [11.45,14.2,6.16,8.1,6.06,7.46,4.82,6.82,4.79,6.79],
+          "4x": [12.8,15.75,6.89,8.96,6.79,8.54,5.43,7.43,5.4,7.4],
+          "5x": [14.13,17.7,7.61,9.11,7.51,8.8,6.04,8.04,5.99,8.01],
+          "6x": [15.43,18.77,8.28,9.28,8.2,8.85,6.63,8.63,6.58,8.59],
+          "7x": [16.71,20.75,8.98,11.01,8.88,8.98,8.08,8.95,7.95,8.92],
+          "8x": [17.97,22.23,9.68,11.43,9.65,9.75,9.35,9.72,9.32,9.69],
+          "9x": [19.2,23.32,10.37,11.56,10.19,10.29,9.89,10.26,9.86,10.23],
+          "10x": [20.4,23.45,11.05,11.63,10.67,10.77,10.37,10.63,10.34,10.6],
+          "11x": [20.6,23.5,11.63,11.67,10.89,10.91,10.59,10.83,10.56,10.8],
+          "12x": [21.6,23.57,11.68,11.7,10.95,10.99,10.88,10.92,10.85,10.88],
+          "13x": [22.74,26.09,14.33,14.51,13.54,13.84,13.34,13.39,13.31,13.36],
+          "14x": [23.86,26.85,15.25,15.53,14.95,15.25,14.75,14.8,14.72,14.77],
+          "15x": [24.16,27.59,16.15,16.91,16.1,16.7,15.9,16.25,15.87,16.22],
+          "16x": [25.66,28.35,17.15,17.89,17.01,17.33,16.81,16.88,16.78,16.85],
+          "17x": [26.29,29.1,17.25,18.09,17.2,17.46,17.0,17.01,16.21,16.91],
+          "18x": [27.29,29.13,18.1,18.13,17.33,17.36,17.09,17.12,16.91,16.94],
+          "19x": [27.79,29.43,20.73,21.89,20.23,21.68,19.73,21.23,19.7,21.2],
+          "20x": [28.29,29.73,21.23,22.98,20.73,22.18,20.23,21.73,20.2,21.7],
+          "21x": [28.79,30.03,21.73,23.48,21.23,22.68,20.73,22.23,20.7,22.2]
+        },
+        B2: {
+          debito: [3.19,3.45,2.57,2.6,2.47,2.5,2.13,2.43,2.08,2.38],
+          credito1x: [5.36,6.3,4.44,4.53,4.27,4.3,4.08,4.14,4.04,4.11],
+          "2x": [11.51,14.05,6.87,8.25,6.77,7.57,5.65,7.15,5.62,7.12],
+          "3x": [12.89,15.64,7.6,9.54,7.5,8.9,6.26,8.26,6.23,8.23],
+          "4x": [14.24,17.19,8.33,10.4,8.23,9.98,6.87,8.87,6.84,8.84],
+          "5x": [15.57,19.14,9.05,10.55,8.95,10.24,7.48,9.48,7.43,9.45],
+          "6x": [16.87,20.21,9.72,10.72,9.64,10.29,8.07,10.07,8.02,10.03],
+          "7x": [18.15,22.19,10.42,12.45,10.32,10.42,9.52,10.39,9.39,10.36],
+          "8x": [19.41,23.67,11.12,12.87,11.09,11.19,10.79,11.16,10.76,11.13],
+          "9x": [20.64,24.76,11.81,13.0,11.63,11.73,11.33,11.7,11.3,11.67],
+          "10x": [21.99,25.04,12.64,13.22,12.26,12.36,11.96,12.22,11.93,12.19],
+          "11x": [22.85,25.75,13.88,13.92,13.14,13.16,12.84,13.08,12.81,13.05],
+          "12x": [23.89,25.86,13.97,13.99,13.24,13.28,13.17,13.21,13.14,13.17],
+          "13x": [25.03,28.38,16.62,16.8,15.83,16.13,15.63,15.68,15.6,15.65],
+          "14x": [26.15,29.14,17.54,17.82,17.24,17.54,17.04,17.09,17.01,17.06],
+          "15x": [26.45,29.88,18.44,19.2,18.39,18.99,18.19,18.54,18.16,18.51],
+          "16x": [27.95,30.64,19.44,20.18,19.3,19.62,19.1,19.17,19.07,19.14],
+          "17x": [28.58,31.39,19.54,20.38,19.49,19.75,19.29,19.3,18.5,19.2],
+          "18x": [29.58,31.42,20.39,20.42,19.62,19.65,19.38,19.41,19.2,19.23],
+          "19x": [30.08,31.72,23.02,24.18,22.52,23.97,22.02,23.52,21.99,23.49],
+          "20x": [30.58,32.02,23.52,25.27,23.02,24.47,22.52,24.02,22.49,23.99],
+          "21x": [31.08,32.32,24.02,25.77,23.52,24.97,23.02,24.52,22.99,24.49]
+        }
       },
-      "20K_30K": {
-        label: "R$ 20 mil a R$ 30 mil",
-        rows: [
-          ["Débito", "0,84%", "1,14%"],
-          ["Crédito à vista", "2,79%", "2,85%"],
-          ["Parcelado 2x", "4,21%", "5,71%"],
-          ["Parcelado 6x", "8,08%", "8,95%"],
-          ["Parcelado 12x", "13,34%", "13,39%"],
-          ["Parcelado 21x", "20,73%", "22,23%"]
-        ]
+      // TapTon: [B1_1d, B1_nh, B2_1d, B2_nh]
+      TAPTON: {
+        debito: [0.57,0.87,1.98,2.06],
+        credito1x: [3.05,3.08,4.24,4.27],
+        "2x": [5.75,5.79,6.94,6.98],
+        "3x": [6.55,6.59,7.74,7.78],
+        "4x": [8.29,8.39,9.48,9.58],
+        "5x": [8.55,8.59,9.74,9.78],
+        "6x": [8.65,8.69,9.84,9.88],
+        "7x": [9.95,9.99,11.14,11.18],
+        "8x": [10.09,10.19,11.28,11.38],
+        "9x": [10.79,10.85,11.98,12.04],
+        "10x": [11.49,11.55,12.68,12.74],
+        "11x": [12.19,12.25,13.38,13.44],
+        "12x": [12.29,12.35,13.48,13.54],
+        "13x": [12.94,12.84,14.12,14.18],
+        "14x": [14.01,13.91,14.76,14.82],
+        "15x": [15.03,14.93,16.22,16.21],
+        "16x": [16.13,16.03,17.32,17.31],
+        "17x": [17.21,17.11,18.4,18.39],
+        "18x": [18.49,18.39,19.68,19.67],
+        "19x": [19.77,19.67,20.96,20.95],
+        "20x": [21.05,20.95,22.24,22.23],
+        "21x": [22.33,22.23,23.52,23.51]
       },
-      ACIMA_30K: {
-        label: "Acima de R$ 30 mil",
-        rows: [
-          ["Débito", "0,79%", "1,09%"],
-          ["Crédito à vista", "2,75%", "2,82%"],
-          ["Parcelado 2x", "4,18%", "5,68%"],
-          ["Parcelado 6x", "7,95%", "8,92%"],
-          ["Parcelado 12x", "13,31%", "13,36%"],
-          ["Parcelado 21x", "20,70%", "22,20%"]
-        ]
+      // Link de Pagamento (30 dias - sem débito)
+      LINK: {
+        credito1x: 3.19,
+        "2x": 7.02,
+        "3x": 8.40,
+        "4x": 9.75,
+        "5x": 11.08,
+        "6x": 12.38,
+        "7x": 13.66,
+        "8x": 14.92,
+        "9x": 16.15,
+        "10x": 17.35,
+        "11x": 18.54,
+        "12x": 18.99,
+        "13x": 20.04,
+        "14x": 21.09,
+        "15x": 21.84,
+        "16x": 22.89,
+        "17x": 23.94,
+        "18x": 24.69,
+        "19x": 25.74,
+        "20x": 26.79,
+        "21x": 27.34
       }
     };
 
+    const STAGE_LABELS = {
+      ETAPA_1: "1. Primeiro Contato / Prospecção Leve (Quebra-gelo)",
+      ETAPA_2: "2. Qualificação / Sondagem",
+      ETAPA_3: "3. Proposta / Ton Top CNPJ",
+      ETAPA_4: "4. Quebra de Objeções",
+      ETAPA_5: "5. Follow-up (Retomada)"
+    };
+
     const DEFAULT_SCRIPTS = [
+      // ETAPA 1
       {
-        id: "s1",
-        title: "Diagnóstico Curto & Economia",
-        body: "Oi, {empresa}! Aqui é {operador}, do Ton (Grupo Stone). Vi o perfil de vocês e montei uma condição bem enxuta no Ton Top: Pix 0,00%, débito em {debito} ({prazo}) e crédito 1x a partir de {credito1x}, sem aluguel.\n\nLink com 5% OFF: {link}\n\nHoje vocês preferem receber no próximo dia útil ou na hora?"
+        id: "e1_consultiva",
+        stage: "ETAPA_1",
+        tag: "Consultiva / Curiosa",
+        title: "Quebra-gelo Curioso (Sem despejar tabela)",
+        body: "Oi {nome}, tudo bem? Aqui é {operador}, atendo empresas aqui de {cidade}.\n\nVi o perfil da {empresa} e fiquei na dúvida: hoje vocês estão satisfeitos com as taxas e o prazo da maquininha atual, ou sentem que tá comendo muita margem no fim do mês?"
       },
       {
-        id: "s2",
-        title: "Revisão de Taxa Atual",
-        body: "Fala, {empresa}! Sou {operador} do Ton. Muita gente deixa dinheiro na mesa só por não ajustar a faixa e o prazo. Na simulação de vocês, o Pix é 0,00% e o débito fica em {debito} ({prazo}) com 5% OFF aqui: {link}\n\nQuanto gira mais ou menos no cartão por mês para eu conferir o líquido exato?"
+        id: "e1_economia",
+        stage: "ETAPA_1",
+        tag: "Foco em Economia / Dor",
+        title: "Condição Exclusiva CNPJ (Ton Top)",
+        body: "Olá {nome}, tudo certo? Sou {operador}, consultor comercial do Ton.\n\nLiberamos a tabela Ton Top exclusiva para CNPJ aqui na região — sem aluguel, sem meta e com Pix 0%. Faz sentido eu fazer um comparativo rápido com o que vocês pagam hoje na {empresa}, sem compromisso?"
+      },
+      {
+        id: "e1_segmento",
+        stage: "ETAPA_1",
+        tag: "Consultiva / Curiosa",
+        title: "Conexão pelo Segmento Local",
+        body: "Opa {nome}, tudo bem? Aqui é {operador}!\n\nAtendo vários negócios de {segmento} em {cidade} e consegui reduzir bem o desconto no parcelado e no débito deles usando o CNPJ. Posso te fazer uma pergunta rápida pra ver se dá pra fazer o mesmo na {empresa}?"
+      },
+      // ETAPA 2
+      {
+        id: "e2_consultiva",
+        stage: "ETAPA_2",
+        tag: "Consultiva / Curiosa",
+        title: "Sondagem de Fluxo de Caixa",
+        body: "Show, {nome}! Pra eu puxar a faixa exata pra {empresa} sem chute:\n\nVocês preferem cair o dinheiro na hora ou em 1 dia útil? E o que gira mais aí no balcão: débito, crédito à vista ou parcelado?"
+      },
+      {
+        id: "e2_economia",
+        stage: "ETAPA_2",
+        tag: "Foco em Economia / Dor",
+        title: "Mapeamento de Taxa Atual",
+        body: "Perfeito, {nome}. Se você lembrar por cima quanto tá saindo hoje seu débito e o crédito 1x na maquininha atual, me fala aqui que eu cruzo com a tabela CNPJ e te mostro exatamente quanto sobra a mais no seu caixa."
+      },
+      // ETAPA 3
+      {
+        id: "e3_proposta",
+        stage: "ETAPA_3",
+        tag: "Foco em Economia / Dor",
+        title: "Proposta Ton Top CNPJ (Integrada ao Simulador)",
+        body: "Pronto {nome}, rodei a simulação no *{plano}* ({prazo}) pro CNPJ da *{empresa}*:\n\n• Pix na maquininha: 0,00%\n• Débito: {debito}\n• Crédito à vista: {credito1x}\n• Parcelado 12x: {parc12x}\n\nSem aluguel, sem meta de faturamento e com reposição gratuita. O que achou dessa margem?"
+      },
+      {
+        id: "e3_fechamento",
+        stage: "ETAPA_3",
+        tag: "Consultiva / Curiosa",
+        title: "Envio do Link Oficial com 5% OFF",
+        body: "{nome}, como a {empresa} tem CNPJ ativo, vocês entram direto na condição Ton Top.\n\nDeixei o link com 5% de desconto já aplicado na maquininha aqui: {link}\n\nQuer que eu te acompanhe na ativação agora ou ficou alguma dúvida?"
+      },
+      // ETAPA 4
+      {
+        id: "e4_plano_b",
+        stage: "ETAPA_4",
+        tag: "Consultiva / Curiosa",
+        title: "Objeção: Já tenho maquininha",
+        body: "Faz total sentido, {nome}! Não precisa trocar o que já funciona hoje.\n\nMuitos lojistas de {cidade} deixam o Ton Top como segunda opção só pra passar o parcelado (onde a diferença de taxa dá mais lucro) ou quando a principal oscila — porque não tem aluguel. Faz sentido ter esse backup aí?"
+      },
+      {
+        id: "e4_sem_tempo",
+        stage: "ETAPA_4",
+        tag: "Foco em Economia / Dor",
+        title: "Objeção: Vou pensar / Correria",
+        body: "Tranquilo, {nome}, correria do dia a dia é assim mesmo!\n\nDeixei o comparativo salvo aqui pra você olhar com calma. Quando tiver 2 minutinhos, me dá um 'oi' que a gente bate o martelo na condição do CNPJ da {empresa}."
+      },
+      // ETAPA 5
+      {
+        id: "e5_retomada",
+        stage: "ETAPA_5",
+        tag: "Consultiva / Curiosa",
+        title: "Follow-up Leve (24h–48h)",
+        body: "Oi {nome}, tudo bem por aí? Passando só pra saber se conseguiu dar uma olhada na condição Ton Top que simulei pra {empresa}.\n\nSe quiser que eu ajuste o prazo (na hora ou 1 dia útil), me avisa aqui!"
+      },
+      {
+        id: "e5_encerramento",
+        stage: "ETAPA_5",
+        tag: "Foco em Economia / Dor",
+        title: "Encerramento Educado (Porta Aberta)",
+        body: "Fala {nome}, tudo certo? Como não tivemos retorno, vou pausar o atendimento por aqui pra não te incomodar.\n\nMas a condição exclusiva CNPJ pro {cnpj} segue disponível se quiser reduzir custos nas taxas mais pra frente. Boas vendas na {empresa}!"
       }
     ];
 
     let state = {
       operador: "Jordan",
       tipoCliente: "CNPJ",
-      prazo: "1_DIA_UTIL",
+      plano: "TON_TOP",
+      canal: "MAQUININHA",
       selectedLeadId: null,
+      scriptStageFilter: "ALL",
       leads: JSON.parse(localStorage.getItem("tonhub_leads") || "[]"),
       links: JSON.parse(localStorage.getItem("tonhub_links") || "{}"),
-      scripts: JSON.parse(localStorage.getItem("tonhub_scripts") || "null") || DEFAULT_SCRIPTS
+      scripts: JSON.parse(localStorage.getItem("tonhub_scripts_v3") || "null") || DEFAULT_SCRIPTS
     };
 
     let db = null;
+
+    function fmtPct(num) {
+      if (typeof num !== "number" || isNaN(num)) return "—";
+      return num.toFixed(2).replace(".", ",") + "%";
+    }
+
+    function fmtBRL(num) {
+      return (Number(num) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function openConfirmModal(title, text, onConfirm) {
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalText").textContent = text;
+      const btn = document.getElementById("confirmModalBtn");
+      btn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      document.getElementById("confirmActionModal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmActionModal").classList.add("hidden");
     }
 
     function setConnectionStatus(status) {
@@ -525,10 +1089,7 @@
         }
         db = firebase.firestore();
 
-        // Verifica conectividade real do Firestore com leitura leve + timeout
-        const pingTimeout = setTimeout(() => {
-          setConnectionStatus("offline");
-        }, 5000);
+        const pingTimeout = setTimeout(() => setConnectionStatus("offline"), 5000);
 
         db.collection("tonhub_leads").limit(1).get().then(() => {
           clearTimeout(pingTimeout);
@@ -578,9 +1139,9 @@
               localStorage.setItem("tonhub_links", JSON.stringify(state.links));
               populateLinkInputs();
             }
-            if (data.scripts && Array.isArray(data.scripts)) {
-              state.scripts = data.scripts;
-              localStorage.setItem("tonhub_scripts", JSON.stringify(state.scripts));
+            if (data.scripts_v3 && Array.isArray(data.scripts_v3)) {
+              state.scripts = data.scripts_v3;
+              localStorage.setItem("tonhub_scripts_v3", JSON.stringify(state.scripts));
               renderScripts();
             }
           }
@@ -594,15 +1155,15 @@
     window.addEventListener("offline", () => setConnectionStatus("offline"));
 
     function switchTab(tab) {
-      ["leads", "simulador", "links", "scripts", "config"].forEach((t) => {
+      ["leads", "simulador", "scripts", "links", "config"].forEach((t) => {
         document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
       });
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         const active = btn.id === "tab-" + tab;
-        btn.classList.toggle("border-emerald-600", active);
-        btn.classList.toggle("text-emerald-700", active);
+        btn.classList.toggle("border-[#00A868]", active);
+        btn.classList.toggle("text-[#00A868]", active);
         btn.classList.toggle("border-transparent", !active);
-        btn.classList.toggle("text-slate-500", !active);
+        btn.classList.toggle("text-slate-400", !active);
       });
       if (tab === "simulador") updateSimulator();
       if (tab === "links") populateLinkInputs();
@@ -612,32 +1173,174 @@
     function setOperador(op) {
       state.operador = op;
       document.getElementById("btnOpJordan").className = "px-3 py-1.5 rounded-lg text-xs font-semibold border transition " +
-        (op === "Jordan" ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-300");
+        (op === "Jordan" ? "bg-[#00A868] text-white border-[#00A868]" : "bg-slate-800 text-slate-300 border-slate-700");
       document.getElementById("btnOpFrancine").className = "px-3 py-1.5 rounded-lg text-xs font-semibold border transition " +
-        (op === "Francine" ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-300");
+        (op === "Francine" ? "bg-[#00A868] text-white border-[#00A868]" : "bg-slate-800 text-slate-300 border-slate-700");
       updateSimulator();
+      renderScripts();
+    }
+
+    // =========================================================================
+    // SIMULADOR COM TABELA OFICIAL (MEGA+, SUPER MEGA, TON TOP, TAPTON, LINK)
+    // =========================================================================
+    function initSimulatorControls() {
+      const modSelect = document.getElementById("simModalidade");
+      modSelect.innerHTML = MODALIDADES_LIST.map((m) =>
+        `<option value="${m.key}" ${m.key === "credito1x" ? "selected" : ""}>${m.label}</option>`
+      ).join("");
+      populateFaixaOptions();
+    }
+
+    function populateFaixaOptions() {
+      const faixaSelect = document.getElementById("simFaixa");
+      const currentVal = faixaSelect.value;
+      const tiers = state.plano === "TON_TOP" ? TON_TOP_TIERS : MEGA_PLUS_TIERS;
+      faixaSelect.innerHTML = tiers.map((t) =>
+        `<option value="${t.id}">${t.label}</option>`
+      ).join("");
+
+      if (tiers.some((t) => t.id === currentVal)) {
+        faixaSelect.value = currentVal;
+      } else {
+        faixaSelect.value = state.plano === "TON_TOP" ? "20K_30K" : "10K_30K";
+      }
+      handleFaixaChange(false);
+    }
+
+    function handleFaixaChange(shouldUpdate = true) {
+      const faixaId = document.getElementById("simFaixa").value;
+      const prazoSelect = document.getElementById("simPrazo");
+      if (state.canal === "LINK") {
+        prazoSelect.innerHTML = `<option value="30D">30 Dias (Padrão Link)</option>`;
+      } else if (faixaId === "PROMO" && state.canal === "MAQUININHA") {
+        prazoSelect.innerHTML = `<option value="PROMO">Promocional (Tabela PDF)</option>`;
+      } else {
+        const prev = prazoSelect.value;
+        prazoSelect.innerHTML = `
+          <option value="1D">1 Dia Útil</option>
+          <option value="NH">Na Hora (até 1 min)</option>
+        `;
+        if (prev === "1D" || prev === "NH") prazoSelect.value = prev;
+      }
+      if (shouldUpdate) updateSimulator();
     }
 
     function setTipoCliente(tipo) {
       state.tipoCliente = tipo;
-      document.getElementById("btnTipoCNPJ").className = "py-2 px-2.5 rounded-xl text-xs font-semibold border " +
-        (tipo === "CNPJ" ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-300");
-      document.getElementById("btnTipoCPF").className = "py-2 px-2.5 rounded-xl text-xs font-semibold border " +
-        (tipo === "CPF" ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-300");
+      document.getElementById("btnTipoCNPJ").className = "py-2 px-2.5 rounded-xl text-xs font-bold border transition " +
+        (tipo === "CNPJ" ? "bg-[#00A868] text-white border-[#00A868]" : "bg-slate-950 text-slate-300 border-slate-700");
+      document.getElementById("btnTipoCPF").className = "py-2 px-2.5 rounded-xl text-xs font-bold border transition " +
+        (tipo === "CPF" ? "bg-[#00A868] text-white border-[#00A868]" : "bg-slate-950 text-slate-300 border-slate-700");
+
+      const topBtn = document.getElementById("btnPlan_TON_TOP");
+      const warn = document.getElementById("cpfTonTopWarning");
+      const badge = document.getElementById("planExclusivityBadge");
+
+      if (tipo === "CPF") {
+        if (state.plano === "TON_TOP") {
+          state.plano = "SUPER_MEGA";
+          populateFaixaOptions();
+          showToast("Ton Top é exclusivo CNPJ. Plano ajustado para Super Mega.");
+        }
+        topBtn.disabled = true;
+        topBtn.classList.add("opacity-40", "cursor-not-allowed");
+        warn.classList.remove("hidden");
+        badge.textContent = "Ton Top bloqueado (Só CNPJ)";
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700";
+      } else {
+        topBtn.disabled = false;
+        topBtn.classList.remove("opacity-40", "cursor-not-allowed");
+        warn.classList.add("hidden");
+        badge.textContent = "Exclusivo CNPJ Liberado";
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800";
+      }
+
+      refreshPlanButtonsUI();
       updateSimulator();
     }
 
-    function setPrazo(prazo) {
-      state.prazo = prazo;
-      document.getElementById("btnPrazo1DU").className = "py-2 px-2 rounded-xl text-xs font-semibold border " +
-        (prazo === "1_DIA_UTIL" ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-300");
-      document.getElementById("btnPrazoHora").className = "py-2 px-2 rounded-xl text-xs font-semibold border " +
-        (prazo === "NA_HORA" ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-300");
+    function setPlano(planKey) {
+      if (planKey === "TON_TOP" && state.tipoCliente !== "CNPJ") {
+        showToast("O plano Ton Top é exclusivo para CNPJ.");
+        return;
+      }
+      state.plano = planKey;
+      refreshPlanButtonsUI();
+      populateFaixaOptions();
       updateSimulator();
     }
 
-    function parsePct(str) {
-      return parseFloat(String(str || "0").replace("%", "").replace(",", ".")) || 0;
+    function refreshPlanButtonsUI() {
+      ["TON_TOP", "SUPER_MEGA", "TON_MEGA_PLUS"].forEach((pk) => {
+        const btn = document.getElementById("btnPlan_" + pk);
+        if (!btn) return;
+        const active = state.plano === pk;
+        btn.classList.toggle("bg-[#00A868]", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("border-[#00A868]", active);
+        btn.classList.toggle("bg-slate-950", !active);
+        btn.classList.toggle("text-slate-300", !active);
+        btn.classList.toggle("border-slate-700", !active);
+      });
+    }
+
+    function setCanal(canal) {
+      state.canal = canal;
+      ["MAQUININHA", "TAPTON", "LINK"].forEach((c) => {
+        const btn = document.getElementById("btnCanal_" + c);
+        const active = c === canal;
+        btn.classList.toggle("bg-[#00A868]", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("border-[#00A868]", active);
+        btn.classList.toggle("bg-slate-950", !active);
+        btn.classList.toggle("text-slate-300", !active);
+        btn.classList.toggle("border-slate-700", !active);
+      });
+
+      const wrapBandeira = document.getElementById("wrapBandeira");
+      const wrapFaixa = document.getElementById("wrapFaixa");
+      const modSelect = document.getElementById("simModalidade");
+
+      if (canal === "LINK") {
+        wrapBandeira.classList.add("opacity-40", "pointer-events-none");
+        wrapFaixa.classList.add("opacity-40", "pointer-events-none");
+        if (modSelect.value === "debito") modSelect.value = "credito1x";
+      } else if (canal === "TAPTON") {
+        wrapBandeira.classList.remove("opacity-40", "pointer-events-none");
+        wrapFaixa.classList.add("opacity-40", "pointer-events-none");
+      } else {
+        wrapBandeira.classList.remove("opacity-40", "pointer-events-none");
+        wrapFaixa.classList.remove("opacity-40", "pointer-events-none");
+      }
+
+      handleFaixaChange(false);
+      updateSimulator();
+    }
+
+    function getRateForSelection(modKey) {
+      const bloco = document.getElementById("simBloco")?.value || "B1";
+      const prazo = document.getElementById("simPrazo")?.value || "1D";
+
+      if (state.canal === "LINK") {
+        if (modKey === "debito") return null;
+        return OFFICIAL_RATES.LINK[modKey] ?? null;
+      }
+
+      if (state.canal === "TAPTON") {
+        const arr = OFFICIAL_RATES.TAPTON[modKey];
+        if (!arr) return null;
+        // [B1_1d, B1_nh, B2_1d, B2_nh]
+        const idx = (bloco === "B1" ? 0 : 2) + (prazo === "NH" ? 1 : 0);
+        return arr[idx];
+      }
+
+      const planObj = OFFICIAL_RATES[state.plano] || OFFICIAL_RATES.TON_TOP;
+      const faixaId = document.getElementById("simFaixa")?.value || planObj.tiers[0].id;
+      const tier = planObj.tiers.find((t) => t.id === faixaId) || planObj.tiers[0];
+      const arr = planObj[bloco][modKey];
+      if (!arr) return null;
+      const colIdx = prazo === "NH" ? tier.colNH : tier.col1D;
+      return arr[colIdx];
     }
 
     function getActiveLink(maquina) {
@@ -645,75 +1348,317 @@
     }
 
     function updateSimulator() {
-      const faixaKey = document.getElementById("simFaixa").value;
-      const faixa = REX_RATES[faixaKey] || REX_RATES.ACIMA_30K;
-      const colIdx = state.prazo === "1_DIA_UTIL" ? 1 : 2;
-      const prazoLabel = state.prazo === "1_DIA_UTIL" ? "1 Dia Útil" : "Na Hora";
+      const planObj = OFFICIAL_RATES[state.plano] || OFFICIAL_RATES.TON_TOP;
+      const bloco = document.getElementById("simBloco").value;
+      const blocoLabel = bloco === "B1" ? "Visa / Master" : "Elo / Amex / Hiper";
+      const faixaId = document.getElementById("simFaixa").value;
+      const tier = planObj.tiers.find((t) => t.id === faixaId) || planObj.tiers[0];
+      const prazo = document.getElementById("simPrazo").value;
+      const prazoLabel = prazo === "30D" ? "30 Dias" : (prazo === "PROMO" ? "Promocional" : (prazo === "NH" ? "Na Hora" : "1 Dia Útil"));
+      const modKey = document.getElementById("simModalidade").value;
+      const modObj = MODALIDADES_LIST.find((m) => m.key === modKey) || MODALIDADES_LIST[1];
       const maquina = document.getElementById("simMaquina").value;
 
-      const findRate = (modName) => {
-        const found = faixa.rows.find((r) => r[0] === modName);
-        return found ? found[colIdx] : "0,00%";
-      };
+      const rateSelected = getRateForSelection(modKey);
+      const rateDebito = getRateForSelection("debito");
+      const rateCredito1x = getRateForSelection("credito1x");
+      const rate12x = getRateForSelection("12x");
+      const rate21x = getRateForSelection("21x");
 
-      const debito = findRate("Débito");
-      const credito1x = findRate("Crédito à vista");
-      const parc12x = findRate("Parcelado 12x");
-      const parc21x = findRate("Parcelado 21x");
+      const canalLabel = state.canal === "LINK"
+        ? "Link de Pagamento"
+        : (state.canal === "TAPTON" ? `TapTon (${blocoLabel})` : `${planObj.name} • ${blocoLabel}`);
 
-      document.getElementById("resDebito").textContent = debito;
-      document.getElementById("resCredito1x").textContent = credito1x;
-      document.getElementById("resParc12x").textContent = parc12x;
-      document.getElementById("resParc21x").textContent = parc21x;
+      document.getElementById("resPlanoTitulo").textContent = canalLabel;
       document.getElementById("resPrazoBadge").textContent = prazoLabel;
+      document.getElementById("resModSelecionadaLabel").textContent = modObj.label;
+      document.getElementById("resModSelecionadaTaxa").textContent = fmtPct(rateSelected);
+      document.getElementById("resDebito").textContent = fmtPct(rateDebito);
+      document.getElementById("resCredito1x").textContent = fmtPct(rateCredito1x);
+      document.getElementById("resParc12x").textContent = fmtPct(rate12x);
+      document.getElementById("resParc21x").textContent = fmtPct(rate21x);
 
-      const valorVenda = parseFloat(document.getElementById("calcValorVenda").value) || 0;
-      const liqDebito = valorVenda * (1 - parsePct(debito) / 100);
-      document.getElementById("calcLiquidoDebito").textContent = "R$ " + liqDebito.toFixed(2).replace(".", ",");
+      const vendaUnica = parseFloat(document.getElementById("calcValorVendaUnica").value) || 0;
+      const volumeMensal = parseFloat(document.getElementById("calcVolumeMensal").value) || 0;
+      const taxaConc = parseFloat(document.getElementById("calcTaxaConcorrente").value) || 0;
+      const taxaTonNum = typeof rateSelected === "number" ? rateSelected : 0;
 
-      const lead = state.leads.find((l) => l.id === state.selectedLeadId);
+      const liquidoVendaUnica = vendaUnica * (1 - taxaTonNum / 100);
+      document.getElementById("resVendaBaseLabel").textContent = fmtBRL(vendaUnica);
+      document.getElementById("resLiquidoVendaUnica").textContent = fmtBRL(liquidoVendaUnica);
+
+      const diffPct = Math.max(0, taxaConc - taxaTonNum);
+      const econPorVenda = vendaUnica * (diffPct / 100);
+      const econMensal = volumeMensal * (diffPct / 100);
+      const econAnual = econMensal * 12;
+
+      document.getElementById("calcEconomiaAnual").textContent = fmtBRL(econAnual);
+      document.getElementById("calcEconomiaMensal").textContent = `${fmtBRL(econMensal)}/mês • ${fmtBRL(econPorVenda)}/venda`;
+
+      const lead = state.leads.find((l) => String(l.id) === String(state.selectedLeadId));
+      const nomeContato = lead ? getFirstName(lead.tomador) : "tudo bem";
       const empresa = lead ? lead.empresa : "sua empresa";
-      document.getElementById("simClienteTag").textContent = lead ? ("Vinculado: " + lead.empresa) : "Sem cliente vinculado";
+      document.getElementById("simClienteTag").textContent = lead ? `Vinculado: ${lead.empresa}` : "Sem cliente vinculado";
 
       const link = getActiveLink(maquina);
+      const faixaText = state.canal === "MAQUININHA" ? ` • Faixa ${tier.label}` : "";
+      const econText = econAnual > 0
+        ? `\nComparado aos ${fmtPct(taxaConc)} atuais em *${modObj.label}*, gera uma economia estimada de *${fmtBRL(econMensal)}/mês* (*${fmtBRL(econAnual)}/ano*) no caixa.\n`
+        : "\n";
+
       const msg =
-`Oi, ${empresa}! Aqui é ${state.operador}, do Ton (Grupo Stone).
+`Oi ${nomeContato}, aqui é ${state.operador} do Ton!
 
-Analisando o perfil (${state.tipoCliente} • ${faixa.label} • ${maquina}), montei uma condição enxuta no Ton Top:
-• Pix: 0,00%
-• Débito: ${debito} (${prazoLabel})
-• Crédito 1x: ${credito1x}
+Simulei a condição *${canalLabel}* (${state.tipoCliente} • ${prazoLabel}${faixaText}) para a *${empresa}*:
 
-Link com 5% OFF: ${link}
+• Pix na maquininha: 0,00%
+• Débito: ${fmtPct(rateDebito)}
+• Crédito à vista: ${fmtPct(rateCredito1x)}
+• Parcelado 12x: ${fmtPct(rate12x)}
+• Parcelado 21x: ${fmtPct(rate21x)}
+${econText}
+Link oficial com 5% OFF na ${maquina}: ${link}
 
-Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volume mensal?`;
+Faz sentido ativarmos essa condição pra vocês?`;
 
       document.getElementById("generatedMessage").value = msg;
 
-      const tbody = document.getElementById("rexTableBody");
-      tbody.innerHTML = faixa.rows.map((r) => `
-        <tr>
-          <td class="py-2 px-3 font-medium text-slate-800">${r[0]}</td>
-          <td class="py-2 px-3 ${state.prazo === "1_DIA_UTIL" ? "font-bold text-emerald-700 bg-emerald-50/50" : "text-slate-600"}">${r[1]}</td>
-          <td class="py-2 px-3 ${state.prazo === "NA_HORA" ? "font-bold text-emerald-700 bg-emerald-50/50" : "text-slate-600"}">${r[2]}</td>
-        </tr>
-      `).join("");
+      renderFullRatesTable(planObj, bloco, tier);
+    }
+
+    function renderFullRatesTable(planObj, bloco, tier) {
+      const head = document.getElementById("rexTableHead");
+      const body = document.getElementById("rexTableBody");
+      const heading = document.getElementById("tableFullHeading");
+
+      if (state.canal === "LINK") {
+        heading.textContent = "Tabela Completa • Link de Pagamento (Todos os Planos)";
+        head.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-3">Modalidade</th>
+            <th class="py-2.5 px-3 text-[#00A868]">Recebimento em 30 dias</th>
+          </tr>
+        `;
+        body.innerHTML = MODALIDADES_LIST.filter((m) => m.key !== "debito").map((m) => {
+          const val = OFFICIAL_RATES.LINK[m.key];
+          return `
+            <tr class="hover:bg-slate-800/50">
+              <td class="py-2 px-3 font-medium text-slate-200">${m.label}</td>
+              <td class="py-2 px-3 font-bold text-[#00A868]">${fmtPct(val)}</td>
+            </tr>
+          `;
+        }).join("");
+        return;
+      }
+
+      if (state.canal === "TAPTON") {
+        heading.textContent = "Tabela Completa • TapTon (Todos os Planos)";
+        head.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-3">Modalidade</th>
+            <th class="py-2.5 px-3">Bloco 1 (1d / Na Hora)</th>
+            <th class="py-2.5 px-3">Bloco 2 (1d / Na Hora)</th>
+          </tr>
+        `;
+        body.innerHTML = MODALIDADES_LIST.map((m) => {
+          const arr = OFFICIAL_RATES.TAPTON[m.key];
+          return `
+            <tr class="hover:bg-slate-800/50">
+              <td class="py-2 px-3 font-medium text-slate-200">${m.label}</td>
+              <td class="py-2 px-3 ${bloco === "B1" ? "font-bold text-[#00A868] bg-emerald-950/20" : "text-slate-400"}">${fmtPct(arr[0])} / ${fmtPct(arr[1])}</td>
+              <td class="py-2 px-3 ${bloco === "B2" ? "font-bold text-[#00A868] bg-emerald-950/20" : "text-slate-400"}">${fmtPct(arr[2])} / ${fmtPct(arr[3])}</td>
+            </tr>
+          `;
+        }).join("");
+        return;
+      }
+
+      const blocoTitle = bloco === "B1" ? "Bloco 1 (Visa / Master)" : "Bloco 2 (Elo / Amex / Hiper)";
+      heading.textContent = `Tabela Completa • ${planObj.name} • ${blocoTitle} • ${tier.label}`;
+
+      if (tier.isPromo) {
+        head.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-3">Modalidade</th>
+            <th class="py-2.5 px-3 text-[#00A868]">Taxa Promocional (1 dia útil / Na Hora)</th>
+          </tr>
+        `;
+        body.innerHTML = MODALIDADES_LIST.map((m) => {
+          const val = planObj[bloco][m.key][0];
+          return `
+            <tr class="hover:bg-slate-800/50">
+              <td class="py-2 px-3 font-medium text-slate-200">${m.label}</td>
+              <td class="py-2 px-3 font-bold text-[#00A868]">${fmtPct(val)}</td>
+            </tr>
+          `;
+        }).join("");
+      } else {
+        const prazo = document.getElementById("simPrazo").value;
+        head.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-3">Modalidade</th>
+            <th class="py-2.5 px-3">1 Dia Útil</th>
+            <th class="py-2.5 px-3">Na Hora (até 1 min)</th>
+          </tr>
+        `;
+        body.innerHTML = MODALIDADES_LIST.map((m) => {
+          const arr = planObj[bloco][m.key];
+          const v1d = arr[tier.col1D];
+          const vnh = arr[tier.colNH];
+          return `
+            <tr class="hover:bg-slate-800/50">
+              <td class="py-2 px-3 font-medium text-slate-200">${m.label}</td>
+              <td class="py-2 px-3 ${prazo === "1D" ? "font-bold text-[#00A868] bg-emerald-950/20" : "text-slate-400"}">${fmtPct(v1d)}</td>
+              <td class="py-2 px-3 ${prazo === "NH" ? "font-bold text-[#00A868] bg-emerald-950/20" : "text-slate-400"}">${fmtPct(vnh)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
     }
 
     function copyMessage() {
       const txt = document.getElementById("generatedMessage").value;
-      navigator.clipboard?.writeText(txt);
-      showToast("Mensagem copiada!");
+      copyTextToClipboard(txt);
+      showToast("Comparativo copiado!");
     }
 
     function sendWhatsApp() {
-      const lead = state.leads.find((l) => l.id === state.selectedLeadId);
+      const lead = state.leads.find((l) => String(l.id) === String(state.selectedLeadId));
       const phoneDigits = (lead?.telefone || "").replace(/\D/g, "");
       const text = encodeURIComponent(document.getElementById("generatedMessage").value);
       const url = phoneDigits ? `https://wa.me/55${phoneDigits}?text=${text}` : `https://wa.me/?text=${text}`;
+
+      if (lead) {
+        const idx = state.leads.findIndex((x) => String(x.id) === String(lead.id));
+        if (idx !== -1 && ["Novo", "Em Abordagem", "Qualificação"].includes(state.leads[idx].status || "Novo")) {
+          state.leads[idx] = { ...state.leads[idx], status: "Simulação Enviada" };
+          saveLeadToCloud(state.leads[idx]);
+          renderLeads();
+        }
+      }
       window.open(url, "_blank");
     }
 
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // FICHA DETALHADA DO LEAD (SEM REDIRECIONAMENTO AUTOMÁTICO)
+    // =========================================================================
+    function inspectLead(id) {
+      const lead = state.leads.find((l) => String(l.id) === String(id));
+      if (!lead) return;
+      state.selectedLeadId = lead.id;
+      renderLeads();
+
+      const phoneObj = lead.whatsappUrl
+        ? { display: lead.telefoneFormatado || lead.telefone, waUrl: lead.whatsappUrl, tipo: lead.telefoneTipo || "Celular / WA" }
+        : parseBrazilianPhone(lead.telefone);
+
+      document.getElementById("modalLeadPotencial").textContent = lead.potencialLabel || "Lead Comercial";
+      document.getElementById("modalLeadSituacao").textContent = lead.situacao || "Ativa";
+      document.getElementById("modalLeadPorte").textContent = lead.porte || "Porte N/I";
+      document.getElementById("modalLeadEmpresa").textContent = lead.empresa;
+      document.getElementById("modalLeadRazao").textContent = lead.razaoSocial && lead.razaoSocial !== lead.empresa ? `Razão Social: ${lead.razaoSocial}` : "";
+      document.getElementById("modalLeadTomador").textContent = lead.tomador || "Não informado";
+      document.getElementById("modalLeadCnpj").textContent = lead.cnpjFormatado || formatCNPJMask(lead.cnpj) || "CPF / Não informado";
+      document.getElementById("modalLeadAbertura").textContent = lead.abertura ? `Abertura: ${lead.abertura}` : "";
+      document.getElementById("modalLeadTelefone").textContent = phoneObj.display ? `${phoneObj.display} (${phoneObj.tipo})` : "Sem telefone";
+      document.getElementById("modalLeadEmail").textContent = lead.email || "";
+      document.getElementById("modalLeadCapital").textContent = lead.capitalSocial || "Não informado";
+      document.getElementById("modalLeadCrm").textContent = `Origem: ${lead.crm || "Planilha / CNPJá"}`;
+      document.getElementById("modalLeadSegmento").textContent = lead.segmento || "Não informado";
+      document.getElementById("modalLeadSecundarias").textContent = Array.isArray(lead.atividadesSecundarias) && lead.atividadesSecundarias.length
+        ? `Secundárias: ${lead.atividadesSecundarias.join(" • ")}`
+        : "";
+      document.getElementById("modalLeadEndereco").textContent = lead.endereco || lead.cidade || "Não informado";
+
+      const mapsBtn = document.getElementById("modalLeadMapsBtn");
+      if (lead.mapsUrl) {
+        mapsBtn.href = lead.mapsUrl;
+        mapsBtn.classList.remove("hidden");
+      } else {
+        mapsBtn.classList.add("hidden");
+      }
+
+      document.getElementById("modalLeadStageSelect").value = lead.status || "Novo";
+      document.getElementById("modalLeadOwnerSelect").value = lead.operador || "Jordan";
+      document.getElementById("modalLeadNotes").value = lead.notes || "";
+
+      document.getElementById("leadDetailModal").classList.remove("hidden");
+    }
+
+    function closeLeadDetailModal() {
+      document.getElementById("leadDetailModal").classList.add("hidden");
+    }
+
+    function updateLeadStageFromModal() {
+      const idx = state.leads.findIndex((l) => String(l.id) === String(state.selectedLeadId));
+      if (idx === -1) return;
+      const newStatus = document.getElementById("modalLeadStageSelect").value;
+      state.leads[idx] = { ...state.leads[idx], status: newStatus };
+      saveLeadToCloud(state.leads[idx]);
+      renderLeads();
+      showToast(`Etapa atualizada: ${newStatus}`);
+    }
+
+    function updateLeadOwnerFromModal() {
+      const idx = state.leads.findIndex((l) => String(l.id) === String(state.selectedLeadId));
+      if (idx === -1) return;
+      const newOwner = document.getElementById("modalLeadOwnerSelect").value;
+      state.leads[idx] = { ...state.leads[idx], operador: newOwner };
+      saveLeadToCloud(state.leads[idx]);
+      renderLeads();
+      showToast(`Responsável alterado para ${newOwner}`);
+    }
+
+    function saveLeadNotesFromModal() {
+      const idx = state.leads.findIndex((l) => String(l.id) === String(state.selectedLeadId));
+      if (idx === -1) return;
+      const notes = document.getElementById("modalLeadNotes").value.trim();
+      state.leads[idx] = { ...state.leads[idx], notes };
+      saveLeadToCloud(state.leads[idx]);
+      renderLeads();
+      showToast("Anotação salva na ficha do lead!");
+    }
+
+    function openSimulatorForActiveLead() {
+      const lead = state.leads.find((l) => String(l.id) === String(state.selectedLeadId));
+      closeLeadDetailModal();
+      if (lead) {
+        const hasCnpj = String(lead.cnpj || "").replace(/\D/g, "").length === 14;
+        setTipoCliente(hasCnpj ? "CNPJ" : "CPF");
+        if (hasCnpj) setPlano("TON_TOP");
+      }
+      switchTab("simulador");
+      showToast("Simulador aberto para o lead selecionado.");
+    }
+
+    function openScriptsForActiveLead() {
+      closeLeadDetailModal();
+      switchTab("scripts");
+      showToast("Escolha a etapa e o script para abordar no WhatsApp.");
+    }
+
+    // =========================================================================
+    // GARIMPO, PARSING E FILA DE LEADS
+    // =========================================================================
     let visibleLeadsLimit = 30;
     let _searchDebounceTimer = null;
 
@@ -757,23 +1702,16 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       const kept = [];
       const removedIds = [];
       state.leads.forEach((l) => {
-        if (isValidLeadRecord(l)) {
-          kept.push(l);
-        } else {
-          removedIds.push(l.id);
-        }
+        if (isValidLeadRecord(l)) kept.push(l);
+        else removedIds.push(l.id);
       });
       state.leads = kept;
-      if (state.selectedLeadId && removedIds.includes(state.selectedLeadId)) {
-        state.selectedLeadId = null;
-      }
+      if (state.selectedLeadId && removedIds.includes(state.selectedLeadId)) state.selectedLeadId = null;
       localStorage.setItem("tonhub_leads", JSON.stringify(state.leads));
       if (alsoCloud && db && removedIds.length) {
         for (let i = 0; i < removedIds.length; i += 400) {
           const batch = db.batch();
-          removedIds.slice(i, i + 400).forEach((id) => {
-            batch.delete(db.collection("tonhub_leads").doc(String(id)));
-          });
+          removedIds.slice(i, i + 400).forEach((id) => batch.delete(db.collection("tonhub_leads").doc(String(id))));
           batch.commit().catch(() => {});
         }
       }
@@ -785,7 +1723,6 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
 
     function clearAllLeads() {
       if (!state.leads.length) return showToast("A fila já está vazia.");
-      if (!confirm(`Deseja apagar todos os ${state.leads.length} lead(s) da fila local e da nuvem para reimportar do zero?`)) return;
       const allIds = state.leads.map((l) => l.id);
       state.leads = [];
       state.selectedLeadId = null;
@@ -793,14 +1730,12 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       if (db && allIds.length) {
         for (let i = 0; i < allIds.length; i += 400) {
           const batch = db.batch();
-          allIds.slice(i, i + 400).forEach((id) => {
-            batch.delete(db.collection("tonhub_leads").doc(String(id)));
-          });
+          allIds.slice(i, i + 400).forEach((id) => batch.delete(db.collection("tonhub_leads").doc(String(id))));
           batch.commit().catch(() => {});
         }
       }
       renderLeads();
-      showToast("Fila zerada! Anexe sua planilha limpa agora.");
+      showToast("Fila zerada!");
     }
 
     function saveLeadToCloud(lead) {
@@ -816,10 +1751,7 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       for (let i = 0; i < leadsArr.length; i += 400) {
         const chunk = leadsArr.slice(i, i + 400);
         const batch = db.batch();
-        chunk.forEach((item) => {
-          const ref = db.collection("tonhub_leads").doc(String(item.id));
-          batch.set(ref, item, { merge: true });
-        });
+        chunk.forEach((item) => batch.set(db.collection("tonhub_leads").doc(String(item.id)), item, { merge: true }));
         batch.commit().catch(() => {});
       }
     }
@@ -828,14 +1760,8 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       if (event) event.stopPropagation();
       const idx = state.leads.findIndex((l) => String(l.id) === String(id));
       if (idx === -1) return;
-      state.leads[idx] = {
-        ...state.leads[idx],
-        status: "Descartado",
-        discardedAt: new Date().toISOString()
-      };
-      if (String(state.selectedLeadId) === String(id)) {
-        state.selectedLeadId = null;
-      }
+      state.leads[idx] = { ...state.leads[idx], status: "Descartado", discardedAt: new Date().toISOString() };
+      if (String(state.selectedLeadId) === String(id)) state.selectedLeadId = null;
       saveLeadToCloud(state.leads[idx]);
       renderLeads();
       showToast("Lead descartado.");
@@ -845,10 +1771,7 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       if (event) event.stopPropagation();
       const idx = state.leads.findIndex((l) => String(l.id) === String(id));
       if (idx === -1) return;
-      state.leads[idx] = {
-        ...state.leads[idx],
-        status: "Novo"
-      };
+      state.leads[idx] = { ...state.leads[idx], status: "Novo" };
       saveLeadToCloud(state.leads[idx]);
       renderLeads();
       showToast("Lead restaurado para a fila ativa.");
@@ -870,6 +1793,13 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
           return w.charAt(0).toUpperCase() + w.slice(1);
         })
         .join(" ");
+    }
+
+    function getFirstName(fullName) {
+      const cleaned = cleanVal(fullName).replace(/\(.*?\)/g, "").trim();
+      if (!cleaned || cleaned.toLowerCase().includes("não informado")) return "tudo bem";
+      const first = cleaned.split(/\s+/)[0];
+      return first ? (first.charAt(0).toUpperCase() + first.slice(1).toLowerCase()) : "tudo bem";
     }
 
     function formatCNPJMask(digits) {
@@ -904,54 +1834,27 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       return { label, isRecent };
     }
 
-    // Classifica telefone brasileiro (Celular vs Fixo) e corrige 9º dígito faltante da Receita Federal
     function parseBrazilianPhone(rawPhone) {
       let digits = String(rawPhone || "").replace(/\D/g, "");
       if (!digits) return { display: "", rawDigits: "", waUrl: "", isMobile: false, tipo: "Sem telefone" };
-      if (digits.startsWith("55") && (digits.length === 12 || digits.length === 13)) {
-        digits = digits.slice(2);
-      }
-      if (digits.length < 10) {
-        return { display: digits, rawDigits: digits, waUrl: "", isMobile: false, tipo: "Incompleto" };
-      }
+      if (digits.startsWith("55") && (digits.length === 12 || digits.length === 13)) digits = digits.slice(2);
+      if (digits.length < 10) return { display: digits, rawDigits: digits, waUrl: "", isMobile: false, tipo: "Incompleto" };
 
       const ddd = digits.slice(0, 2);
       const local = digits.slice(2);
 
-      // Telefone fixo (8 dígitos começando com 2, 3, 4 ou 5)
       if (local.length === 8 && /^[2-5]/.test(local)) {
-        return {
-          display: `(${ddd}) ${local.slice(0, 4)}-${local.slice(4)}`,
-          rawDigits: ddd + local,
-          waUrl: "",
-          isMobile: false,
-          tipo: "Fixo"
-        };
+        return { display: `(${ddd}) ${local.slice(0, 4)}-${local.slice(4)}`, rawDigits: ddd + local, waUrl: "", isMobile: false, tipo: "Fixo" };
       }
 
-      // Celular (11 dígitos começando com 9, ou 10 dígitos antigos da Receita começando com 6,7,8,9 -> insere 9)
       let mobileLocal = local;
-      if (local.length === 8 && /^[6-9]/.test(local)) {
-        mobileLocal = "9" + local;
-      }
+      if (local.length === 8 && /^[6-9]/.test(local)) mobileLocal = "9" + local;
       if (mobileLocal.length === 9) {
         const fullMobile = ddd + mobileLocal;
-        return {
-          display: `(${ddd}) ${mobileLocal.slice(0, 5)}-${mobileLocal.slice(5)}`,
-          rawDigits: fullMobile,
-          waUrl: `https://wa.me/55${fullMobile}`,
-          isMobile: true,
-          tipo: "Celular / WA"
-        };
+        return { display: `(${ddd}) ${mobileLocal.slice(0, 5)}-${mobileLocal.slice(5)}`, rawDigits: fullMobile, waUrl: `https://wa.me/55${fullMobile}`, isMobile: true, tipo: "Celular / WA" };
       }
 
-      return {
-        display: `(${ddd}) ${local}`,
-        rawDigits: ddd + local,
-        waUrl: `https://wa.me/55${ddd}${local}`,
-        isMobile: true,
-        tipo: "Telefone"
-      };
+      return { display: `(${ddd}) ${local}`, rawDigits: ddd + local, waUrl: `https://wa.me/55${ddd}${local}`, isMobile: true, tipo: "Telefone" };
     }
 
     function classifyLeadPotential(segmento, natureza, porte) {
@@ -966,13 +1869,13 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
         "fretamento", "passageiros", "locação de automóveis", "locacao de automoveis", "clínica", "clinica"
       ];
       if (highKeywords.some((k) => text.includes(k))) {
-        return { code: "ALTO", label: "🔥 Alto Potencial", badgeClass: "bg-amber-100 text-amber-900 border-amber-300" };
+        return { code: "ALTO", label: "🔥 Alto Potencial", badgeClass: "bg-amber-950/80 text-amber-300 border-amber-700" };
       }
       const b2bKeywords = ["holding", "patrimonial", "administração de bens", "participações"];
       if (b2bKeywords.some((k) => text.includes(k))) {
-        return { code: "B2B", label: "📋 B2B / Patrimonial", badgeClass: "bg-slate-100 text-slate-700 border-slate-300" };
+        return { code: "B2B", label: "📋 B2B / Patrimonial", badgeClass: "bg-slate-800 text-slate-300 border-slate-700" };
       }
-      return { code: "MEDIO", label: "⚡ Potencial Médio", badgeClass: "bg-sky-50 text-sky-800 border-sky-200" };
+      return { code: "MEDIO", label: "⚡ Potencial Médio", badgeClass: "bg-sky-950/80 text-sky-300 border-sky-800" };
     }
 
     function extractDecisionMaker(rowObj, razao, sociosMap) {
@@ -983,11 +1886,8 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       const explicitSocio = cleanVal(rowObj.socio || rowObj.tomador || rowObj.responsavel || rowObj.proprietario);
       if (explicitSocio && !isBogusLeadText(explicitSocio)) return toTitleCasePt(explicitSocio);
 
-      // Em Empresário Individual / MEI, a Razão Social vem como "70.377.011 JONATAS CARNEIRO SOARES"
       const matchEI = razao.match(/^\d{2}\.?\d{3}\.?\d{3}\s+(.+)$/);
-      if (matchEI && matchEI[1] && !isBogusLeadText(matchEI[1])) {
-        return toTitleCasePt(matchEI[1].trim());
-      }
+      if (matchEI && matchEI[1] && !isBogusLeadText(matchEI[1])) return toTitleCasePt(matchEI[1].trim());
       if (razao && !isBogusLeadText(razao)) return toTitleCasePt(razao);
       return "Responsável não informado";
     }
@@ -997,7 +1897,6 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       const razaoRaw = cleanVal(rawItem.razaoSocial || rawItem.razao_social || rawItem.empresa);
       const fantasiaRaw = cleanVal(rawItem.nomeFantasia || rawItem.nome_fantasia || rawItem.estabelecimento);
 
-      // Remove prefixo numérico de MEI/EI ("70.377.011 NOME") para exibição comercial limpa
       const razaoSemRaiz = razaoRaw.replace(/^\d{2}\.?\d{3}\.?\d{3}\s+/, "").trim();
       const nomeComercial = fantasiaRaw
         ? toTitleCasePt(fantasiaRaw)
@@ -1024,13 +1923,14 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       const capitalFormatado = formatCurrencyBRL(rawItem.capitalSocial);
       const aberturaInfo = formatDateBR(rawItem.abertura);
       const email = cleanVal(rawItem.email).toLowerCase();
+      const cidadeFmt = cleanVal(rawItem.cidade) ? toTitleCasePt(cleanVal(rawItem.cidade)) : "";
 
       const enderecoParts = [
         cleanVal(rawItem.logradouro) ? toTitleCasePt(cleanVal(rawItem.logradouro)) : "",
         cleanVal(rawItem.numero),
         cleanVal(rawItem.complemento) ? toTitleCasePt(cleanVal(rawItem.complemento)) : "",
         cleanVal(rawItem.bairro) ? toTitleCasePt(cleanVal(rawItem.bairro)) : "",
-        cleanVal(rawItem.cidade) ? toTitleCasePt(cleanVal(rawItem.cidade)) : "",
+        cidadeFmt,
         cleanVal(rawItem.estado || rawItem.uf).toUpperCase(),
         cleanVal(rawItem.cep) ? "CEP " + cleanVal(rawItem.cep).replace(/^(\d{5})(\d{3})$/, "$1-$2") : ""
       ].filter(Boolean);
@@ -1068,6 +1968,7 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
         potencialCode: potencial.code,
         potencialLabel: potencial.label,
         potencialBadgeClass: potencial.badgeClass,
+        cidade: cidadeFmt || "sua região",
         endereco,
         mapsUrl,
         situacao: cleanVal(rawItem.situacao) || "Ativa",
@@ -1097,13 +1998,13 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
           : (lead.telefone && indexByPhone.has(lead.telefone) ? indexByPhone.get(lead.telefone) : -1);
 
         if (existingIdx !== -1) {
-          // Atualiza e enriquece o registro existente mantendo o status atual
           const current = state.leads[existingIdx];
           const enriched = {
             ...current,
             ...lead,
             status: current.status || "Novo",
-            operador: current.operador || lead.operador
+            operador: current.operador || lead.operador,
+            notes: current.notes || ""
           };
           state.leads[existingIdx] = enriched;
           toSaveCloud.push(enriched);
@@ -1117,12 +2018,8 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
         }
       });
 
-      if (newlyAdded.length) {
-        state.leads = [...newlyAdded, ...state.leads];
-      }
-      if (toSaveCloud.length) {
-        saveLeadsBatchToCloud(toSaveCloud);
-      }
+      if (newlyAdded.length) state.leads = [...newlyAdded, ...state.leads];
+      if (toSaveCloud.length) saveLeadsBatchToCloud(toSaveCloud);
       visibleLeadsLimit = 30;
       renderLeads();
       return { added, updated };
@@ -1141,7 +2038,6 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
             const data = new Uint8Array(e.target.result);
             const wb = XLSX.read(data, { type: "array" });
 
-            // 1. Aba Sócios (Extrai Nome + Qualificação)
             const sociosMap = {};
             if (wb.SheetNames.includes("Sócios")) {
               const sRows = XLSX.utils.sheet_to_json(wb.Sheets["Sócios"], { header: 1, defval: "" });
@@ -1164,7 +2060,6 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
               }
             }
 
-            // 2. Aba Atividades (Extrai CNAEs secundários)
             const atividadesMap = {};
             if (wb.SheetNames.includes("Atividades")) {
               const aRows = XLSX.utils.sheet_to_json(wb.Sheets["Atividades"], { header: 1, defval: "" });
@@ -1186,7 +2081,6 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
               }
             }
 
-            // 3. Aba Estabelecimentos (ou primeira aba)
             const targetSheetName = wb.SheetNames.includes("Estabelecimentos") ? "Estabelecimentos" : wb.SheetNames[0];
             const ws = wb.Sheets[targetSheetName];
             const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
@@ -1354,21 +2248,6 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
             cidade: d.municipio || "",
             estado: d.uf || ""
           })
-        },
-        {
-          name: "OpenCNPJ",
-          url: `https://opencnpj.org/${digits}`,
-          parse: (d) => {
-            const tel = Array.isArray(d.telefones) && d.telefones[0]
-              ? `${d.telefones[0].ddd || ""}${d.telefones[0].numero || ""}`
-              : (d.ddd_telefone_1 || "");
-            return {
-              empresa: d.nome_fantasia || d.razao_social || "Empresa CNPJ",
-              telefone: tel,
-              cidade: d.municipio || "",
-              estado: d.uf || ""
-            };
-          }
         }
       ];
 
@@ -1378,9 +2257,7 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
           if (res.ok) {
             const raw = await res.json();
             const parsed = p.parse(raw);
-            if (parsed.empresa) {
-              return { ...parsed, fonte: p.name };
-            }
+            if (parsed.empresa) return { ...parsed, fonte: p.name };
           }
         } catch (_) {}
       }
@@ -1406,13 +2283,7 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       saveLeadToCloud(novo);
       renderLeads();
       statusEl.textContent = `Adicionado (${info.fonte}): ${novo.empresa}`;
-    }
-
-    function selectLead(id) {
-      state.selectedLeadId = id;
-      renderLeads();
-      switchTab("simulador");
-      showToast("Cliente vinculado ao simulador.");
+      inspectLead(novo.id);
     }
 
     function debouncedRenderLeads() {
@@ -1452,6 +2323,7 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
         const isDiscarded = l.status === "Descartado";
         if (statusFilter === "ACTIVE" && isDiscarded) return false;
         if (statusFilter === "DISCARDED" && !isDiscarded) return false;
+        if (!["ACTIVE", "DISCARDED", "ALL_STATUS"].includes(statusFilter) && (l.status || "Novo") !== statusFilter) return false;
 
         if (potencialFilter === "MOBILE_ONLY" && !l.isMobile) return false;
         if (["ALTO", "MEDIO", "B2B"].includes(potencialFilter) && l.potencialCode !== potencialFilter) return false;
@@ -1459,14 +2331,14 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
         const matchOwner = owner === "ALL" || l.operador === owner;
         const matchCrm = crmFilter === "ALL" || (l.crm || "Planilha / CNPJá") === crmFilter;
         const secAtiv = Array.isArray(l.atividadesSecundarias) ? l.atividadesSecundarias.join(" ") : "";
-        const blob = `${l.empresa} ${l.razaoSocial || ""} ${l.tomador || ""} ${l.segmento || ""} ${secAtiv} ${l.porte || ""} ${l.endereco || l.cidade || ""} ${l.cnpj || ""} ${l.crm || ""}`.toLowerCase();
+        const blob = `${l.empresa} ${l.razaoSocial || ""} ${l.tomador || ""} ${l.segmento || ""} ${secAtiv} ${l.porte || ""} ${l.endereco || l.cidade || ""} ${l.cnpj || ""} ${l.crm || ""} ${l.notes || ""}`.toLowerCase();
         const matchText = !q || blob.includes(q);
         return matchOwner && matchCrm && matchText;
       });
 
       const container = document.getElementById("leadsList");
       if (!filtered.length) {
-        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">Nenhum lead encontrado neste filtro.</div>`;
+        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">Nenhum lead encontrado neste filtro.</div>`;
         return;
       }
 
@@ -1476,60 +2348,47 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
         const phoneObj = l.whatsappUrl
           ? { display: l.telefoneFormatado || l.telefone, waUrl: l.whatsappUrl, isMobile: l.isMobile !== false, tipo: l.telefoneTipo || "Celular / WA" }
           : parseBrazilianPhone(l.telefone);
-        const secList = Array.isArray(l.atividadesSecundarias) && l.atividadesSecundarias.length
-          ? `<div class="text-[10px] text-slate-500">+ ${l.atividadesSecundarias.length} atividade(s) secundária(s): ${l.atividadesSecundarias.slice(0, 2).join("; ")}</div>`
-          : "";
 
         return `
-        <div onclick="selectLead('${l.id}')" class="cursor-pointer p-3.5 rounded-xl border ${state.selectedLeadId === l.id ? "border-emerald-500 bg-emerald-50/40" : "border-slate-200 hover:bg-slate-50"} ${isDiscarded ? "opacity-75 bg-slate-50/70" : ""} space-y-2">
+        <div onclick="inspectLead('${l.id}')" class="cursor-pointer p-3.5 rounded-xl border ${String(state.selectedLeadId) === String(l.id) ? "border-[#00A868] bg-emerald-950/20" : "border-slate-800 bg-slate-950/60 hover:bg-slate-800/60"} ${isDiscarded ? "opacity-60" : ""} space-y-2 transition">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-xs font-bold text-slate-900">${l.empresa}</span>
-                ${l.isRecemAberta ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Nova (${l.abertura})</span>` : ""}
+                <span class="text-xs font-bold text-white">${l.empresa}</span>
+                ${l.isRecemAberta ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">Nova (${l.abertura})</span>` : ""}
               </div>
-              <div class="text-[11px] font-semibold text-emerald-800 mt-0.5">
-                <i class="fa-solid fa-user-tie mr-1"></i>Tomador: ${l.tomador || "Não informado"}
+              <div class="text-[11px] font-semibold text-[#00A868] mt-0.5">
+                <i class="fa-solid fa-user-tie mr-1"></i>Decisor: ${l.tomador || "Não informado"}
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1 shrink-0">
-              ${isDiscarded ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">Descartado</span>` : ""}
-              ${l.potencialLabel ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${l.potencialBadgeClass || "bg-slate-100 text-slate-700"}">${l.potencialLabel}</span>` : ""}
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${l.porte || "Porte N/I"}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isDiscarded ? "bg-rose-950 text-rose-300 border border-rose-800" : "bg-slate-800 text-slate-200 border border-slate-700"}">${l.status || "Novo"}</span>
+              ${l.potencialLabel ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${l.potencialBadgeClass || "bg-slate-800 text-slate-300 border-slate-700"}">${l.potencialLabel}</span>` : ""}
             </div>
           </div>
 
-          <div class="text-[11px] text-slate-600 space-y-1">
-            <div><strong class="text-slate-700">Atividade:</strong> ${l.segmento || "Não informado"}</div>
-            ${secList}
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <span><strong class="text-slate-700">Endereço:</strong> ${l.endereco || l.cidade || "Não informado"}</span>
-              ${l.mapsUrl ? `<a href="${l.mapsUrl}" target="_blank" onclick="event.stopPropagation()" class="text-emerald-700 font-semibold hover:underline"><i class="fa-solid fa-location-dot mr-0.5"></i>Mapa</a>` : ""}
-            </div>
-            ${(l.capitalSocial || l.email || l.abertura) ? `
-            <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-slate-500 pt-0.5">
-              ${l.capitalSocial ? `<span><strong>Capital:</strong> ${l.capitalSocial}</span>` : ""}
-              ${l.abertura && !l.isRecemAberta ? `<span><strong>Abertura:</strong> ${l.abertura}</span>` : ""}
-              ${l.email ? `<span><strong>E-mail:</strong> ${l.email}</span>` : ""}
-            </div>` : ""}
+          <div class="text-[11px] text-slate-400 space-y-0.5">
+            <div class="line-clamp-1"><strong class="text-slate-300">Atividade:</strong> ${l.segmento || "Não informado"}</div>
+            <div class="line-clamp-1"><strong class="text-slate-300">Endereço:</strong> ${l.endereco || l.cidade || "Não informado"}</div>
+            ${l.notes ? `<div class="text-[10px] text-amber-300 bg-amber-950/50 border border-amber-800/60 px-2 py-0.5 rounded mt-1"><i class="fa-solid fa-note-sticky mr-1"></i>${l.notes}</div>` : ""}
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100 text-[11px]">
-            <div class="flex flex-wrap items-center gap-2 text-slate-600">
-              ${l.cnpj ? `<span class="font-mono text-[10px] bg-slate-100 px-1.5 py-0.5 rounded">${l.cnpjFormatado || formatCNPJMask(l.cnpj)}</span>` : ""}
-              ${phoneObj.display ? `<span class="font-semibold ${phoneObj.isMobile ? "text-emerald-700" : "text-slate-500"}">
-                <i class="fa-solid ${phoneObj.isMobile ? "fa-mobile-screen-button" : "fa-phone"} mr-1"></i>${phoneObj.display} <span class="text-[10px] font-normal">(${phoneObj.tipo})</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80 text-[11px]">
+            <div class="flex flex-wrap items-center gap-2 text-slate-400">
+              ${l.cnpj ? `<span class="font-mono text-[10px] bg-slate-900 border border-slate-800 px-1.5 py-0.5 rounded text-slate-300">${l.cnpjFormatado || formatCNPJMask(l.cnpj)}</span>` : ""}
+              ${phoneObj.display ? `<span class="font-semibold ${phoneObj.isMobile ? "text-[#00A868]" : "text-slate-400"}">
+                <i class="fa-solid ${phoneObj.isMobile ? "fa-mobile-screen-button" : "fa-phone"} mr-1"></i>${phoneObj.display}
               </span>` : ""}
             </div>
             <div class="flex items-center gap-1.5">
-              ${phoneObj.waUrl ? `<a href="${phoneObj.waUrl}" target="_blank" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
-                <i class="fa-brands fa-whatsapp"></i> WhatsApp
-              </a>` : ""}
+              <span class="text-[10px] font-semibold text-emerald-300 px-2 py-1 rounded-lg bg-emerald-950/70 border border-emerald-800/60">
+                Ver Ficha <i class="fa-solid fa-chevron-right ml-0.5"></i>
+              </span>
               ${!isDiscarded
-                ? `<button type="button" onclick="discardLead('${l.id}', event)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">
-                    <i class="fa-solid fa-trash-can"></i> Descartar
+                ? `<button type="button" onclick="discardLead('${l.id}', event)" title="Descartar lead" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-rose-800/70 bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 font-semibold">
+                    <i class="fa-solid fa-trash-can"></i>
                   </button>`
-                : `<button type="button" onclick="restoreLead('${l.id}', event)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold">
+                : `<button type="button" onclick="restoreLead('${l.id}', event)" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">
                     Restaurar
                   </button>`
               }
@@ -1541,7 +2400,7 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
 
       const remaining = filtered.length - slice.length;
       const moreBtnHtml = remaining > 0
-        ? `<button type="button" onclick="loadMoreLeads()" class="w-full py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">
+        ? `<button type="button" onclick="loadMoreLeads()" class="w-full py-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">
             Carregar mais leads (${remaining} restante(s))
            </button>`
         : "";
@@ -1549,6 +2408,186 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       container.innerHTML = cardsHtml + moreBtnHtml;
     }
 
+    // =========================================================================
+    // SCRIPTS POR ETAPA DO FUNIL (CONSULTIVO & ECONOMIA)
+    // =========================================================================
+    function setScriptStageFilter(stageKey) {
+      state.scriptStageFilter = stageKey;
+      document.querySelectorAll(".stage-filter-btn").forEach((btn) => {
+        const active = btn.id === "stageBtn_" + stageKey;
+        btn.classList.toggle("bg-[#00A868]", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("bg-slate-800", !active);
+        btn.classList.toggle("text-slate-300", !active);
+      });
+      renderScripts();
+    }
+
+    function fillScriptPlaceholders(rawBody) {
+      const planObj = OFFICIAL_RATES[state.plano] || OFFICIAL_RATES.TON_TOP;
+      const prazo = document.getElementById("simPrazo")?.value || "1D";
+      const prazoLabel = prazo === "30D" ? "30 Dias" : (prazo === "PROMO" ? "Promocional" : (prazo === "NH" ? "Na Hora" : "1 Dia Útil"));
+      const debito = fmtPct(getRateForSelection("debito"));
+      const credito1x = fmtPct(getRateForSelection("credito1x"));
+      const parc12x = fmtPct(getRateForSelection("12x"));
+
+      const lead = state.leads.find((l) => String(l.id) === String(state.selectedLeadId));
+      const nome = lead ? getFirstName(lead.tomador) : "tudo bem";
+      const empresa = lead ? lead.empresa : "sua empresa";
+      const segmento = lead && lead.segmento && lead.segmento !== "Segmento não informado"
+        ? lead.segmento.toLowerCase()
+        : "comércio local";
+      const cidade = lead && lead.cidade ? lead.cidade : "sua região";
+      const cnpj = lead && lead.cnpjFormatado ? lead.cnpjFormatado : "da empresa";
+      const link = getActiveLink(document.getElementById("simMaquina")?.value || "T3 Smart");
+
+      return rawBody
+        .replace(/\{nome\}/g, nome)
+        .replace(/\{empresa\}/g, empresa)
+        .replace(/\{segmento\}/g, segmento)
+        .replace(/\{cidade\}/g, cidade)
+        .replace(/\{cnpj\}/g, cnpj)
+        .replace(/\{operador\}/g, state.operador)
+        .replace(/\{link\}/g, link)
+        .replace(/\{plano\}/g, planObj.name)
+        .replace(/\{debito\}/g, debito)
+        .replace(/\{credito1x\}/g, credito1x)
+        .replace(/\{parc12x\}/g, parc12x)
+        .replace(/\{prazo\}/g, prazoLabel);
+    }
+
+    function renderScripts() {
+      const lead = state.leads.find((l) => String(l.id) === String(state.selectedLeadId));
+      const badgeEl = document.getElementById("scriptsLeadBadge");
+      if (badgeEl) {
+        badgeEl.textContent = lead ? `Lead ativo: ${lead.empresa}` : "Nenhum lead selecionado (usando texto genérico)";
+      }
+
+      const stagesToRender = state.scriptStageFilter === "ALL"
+        ? Object.keys(STAGE_LABELS)
+        : [state.scriptStageFilter];
+
+      const container = document.getElementById("scriptsContainer");
+      container.innerHTML = stagesToRender.map((stKey) => {
+        const stageScripts = state.scripts.filter((s) => (s.stage || "ETAPA_1") === stKey);
+        if (!stageScripts.length) return "";
+        return `
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#00A868] border-b border-slate-800 pb-1.5">
+              ${STAGE_LABELS[stKey] || stKey}
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${stageScripts.map((s) => {
+                const filled = fillScriptPlaceholders(s.body);
+                const isConsultiva = (s.tag || "").toLowerCase().includes("consultiva");
+                const tagClass = isConsultiva
+                  ? "bg-sky-950 text-sky-300 border border-sky-800"
+                  : "bg-amber-950 text-amber-300 border border-amber-800";
+                return `
+                  <div class="border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between gap-3 bg-slate-950/70">
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <strong class="text-xs font-bold text-white">${s.title}</strong>
+                        ${s.tag ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${tagClass}">${s.tag}</span>` : ""}
+                      </div>
+                      <p class="text-xs text-slate-200 whitespace-pre-line leading-relaxed bg-slate-900 p-2.5 rounded-xl border border-slate-800">${filled}</p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                      <button type="button" onclick="openEditScriptModal('${s.id}')" class="px-2.5 py-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-[11px] font-semibold text-slate-400 hover:text-white transition">
+                        <i class="fa-solid fa-pen mr-1"></i> Editar
+                      </button>
+                      <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="copyScriptById('${s.id}')" class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+                          <i class="fa-regular fa-copy mr-1"></i> Copiar
+                        </button>
+                        <button type="button" onclick="sendScriptWhatsApp('${s.id}')" class="px-3 py-1.5 rounded-xl bg-[#00A868] hover:bg-emerald-600 text-white text-xs font-semibold transition">
+                          <i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyScriptById(id) {
+      const s = state.scripts.find((item) => item.id === id);
+      if (!s) return;
+      copyTextToClipboard(fillScriptPlaceholders(s.body));
+      showToast("Script copiado!");
+    }
+
+    function sendScriptWhatsApp(id) {
+      const s = state.scripts.find((item) => item.id === id);
+      if (!s) return;
+      const filled = fillScriptPlaceholders(s.body);
+      const lead = state.leads.find((l) => String(l.id) === String(state.selectedLeadId));
+      const phoneDigits = (lead?.telefone || "").replace(/\D/g, "");
+      const text = encodeURIComponent(filled);
+      const url = phoneDigits ? `https://wa.me/55${phoneDigits}?text=${text}` : `https://wa.me/?text=${text}`;
+
+      if (lead && (lead.status === "Novo" || !lead.status)) {
+        const idx = state.leads.findIndex((x) => String(x.id) === String(lead.id));
+        if (idx !== -1) {
+          state.leads[idx] = { ...state.leads[idx], status: "Em Abordagem" };
+          saveLeadToCloud(state.leads[idx]);
+          renderLeads();
+        }
+      }
+      window.open(url, "_blank");
+    }
+
+    function openAddScriptModal() {
+      document.getElementById("scriptModalHeading").textContent = "Novo Script Personalizado";
+      document.getElementById("editScriptId").value = "";
+      document.getElementById("newScriptTitle").value = "";
+      document.getElementById("newScriptBody").value = "";
+      document.getElementById("scriptEditorModal").classList.remove("hidden");
+    }
+
+    function openEditScriptModal(id) {
+      const s = state.scripts.find((item) => item.id === id);
+      if (!s) return;
+      document.getElementById("scriptModalHeading").textContent = "Editar Script";
+      document.getElementById("editScriptId").value = s.id;
+      document.getElementById("newScriptStage").value = s.stage || "ETAPA_1";
+      document.getElementById("newScriptTitle").value = s.title;
+      document.getElementById("newScriptTag").value = s.tag || "Personalizado";
+      document.getElementById("newScriptBody").value = s.body;
+      document.getElementById("scriptEditorModal").classList.remove("hidden");
+    }
+
+    function saveScriptForm() {
+      const editId = document.getElementById("editScriptId").value;
+      const stage = document.getElementById("newScriptStage").value;
+      const title = document.getElementById("newScriptTitle").value.trim();
+      const tag = document.getElementById("newScriptTag").value;
+      const body = document.getElementById("newScriptBody").value.trim();
+      if (!title || !body) return showToast("Preencha o título e a mensagem.");
+
+      if (editId) {
+        const idx = state.scripts.findIndex((x) => x.id === editId);
+        if (idx !== -1) state.scripts[idx] = { ...state.scripts[idx], stage, title, tag, body };
+      } else {
+        state.scripts.push({ id: "sc_" + Date.now(), stage, tag, title, body });
+      }
+
+      localStorage.setItem("tonhub_scripts_v3", JSON.stringify(state.scripts));
+      if (db) {
+        db.collection("tonhub_config").doc("operacao").set({ scripts_v3: state.scripts }, { merge: true }).catch(() => {});
+      }
+      document.getElementById("scriptEditorModal").classList.add("hidden");
+      renderScripts();
+      showToast("Script salvo com sucesso!");
+    }
+
+    // =========================================================================
+    // BIBLIOTECA DE LINKS & BACKUP
+    // =========================================================================
     function populateLinkInputs() {
       document.getElementById("linkGeral").value = state.links.geral || "";
       ["T3 Smart", "T3", "T2+", "T1"].forEach((m) => {
@@ -1570,77 +2609,6 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       showToast("Biblioteca de links salva!");
     }
 
-    function renderScripts() {
-      const faixaKey = document.getElementById("simFaixa")?.value || "ACIMA_30K";
-      const faixa = REX_RATES[faixaKey] || REX_RATES.ACIMA_30K;
-      const colIdx = state.prazo === "1_DIA_UTIL" ? 1 : 2;
-      const prazoLabel = state.prazo === "1_DIA_UTIL" ? "1 Dia Útil" : "Na Hora";
-      const debito = faixa.rows.find((r) => r[0] === "Débito")?.[colIdx] || "0,79%";
-      const credito1x = faixa.rows.find((r) => r[0] === "Crédito à vista")?.[colIdx] || "2,75%";
-      const lead = state.leads.find((l) => l.id === state.selectedLeadId);
-      const empresa = lead ? lead.empresa : "sua empresa";
-      const link = getActiveLink(document.getElementById("simMaquina")?.value || "T3 Smart");
-
-      const container = document.getElementById("scriptsContainer");
-      container.innerHTML = state.scripts.map((s) => {
-        const filled = s.body
-          .replace(/\{empresa\}/g, empresa)
-          .replace(/\{operador\}/g, state.operador)
-          .replace(/\{link\}/g, link)
-          .replace(/\{debito\}/g, debito)
-          .replace(/\{credito1x\}/g, credito1x)
-          .replace(/\{prazo\}/g, prazoLabel);
-        return `
-          <div class="border border-slate-200 rounded-xl p-3.5 space-y-2 bg-slate-50/50">
-            <div class="flex items-center justify-between">
-              <strong class="text-xs font-bold text-slate-900">${s.title}</strong>
-              <button type="button" onclick="copyScriptById('${s.id}')" class="text-xs font-semibold text-emerald-700 hover:underline">
-                Copiar
-              </button>
-            </div>
-            <p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">${filled}</p>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function copyScriptById(id) {
-      const s = state.scripts.find((item) => item.id === id);
-      if (!s) return;
-      const faixaKey = document.getElementById("simFaixa")?.value || "ACIMA_30K";
-      const faixa = REX_RATES[faixaKey] || REX_RATES.ACIMA_30K;
-      const colIdx = state.prazo === "1_DIA_UTIL" ? 1 : 2;
-      const prazoLabel = state.prazo === "1_DIA_UTIL" ? "1 Dia Útil" : "Na Hora";
-      const debito = faixa.rows.find((r) => r[0] === "Débito")?.[colIdx] || "0,79%";
-      const credito1x = faixa.rows.find((r) => r[0] === "Crédito à vista")?.[colIdx] || "2,75%";
-      const lead = state.leads.find((l) => l.id === state.selectedLeadId);
-      const empresa = lead ? lead.empresa : "sua empresa";
-      const link = getActiveLink(document.getElementById("simMaquina")?.value || "T3 Smart");
-      const filled = s.body
-        .replace(/\{empresa\}/g, empresa)
-        .replace(/\{operador\}/g, state.operador)
-        .replace(/\{link\}/g, link)
-        .replace(/\{debito\}/g, debito)
-        .replace(/\{credito1x\}/g, credito1x)
-        .replace(/\{prazo\}/g, prazoLabel);
-      navigator.clipboard?.writeText(filled);
-      showToast("Script copiado!");
-    }
-
-    function addCustomScript() {
-      const title = prompt("Título do script:");
-      if (!title) return;
-      const body = prompt("Mensagem (use {empresa}, {operador}, {link}, {debito}, {prazo}):");
-      if (!body) return;
-      state.scripts.push({ id: "sc_" + Date.now(), title, body });
-      localStorage.setItem("tonhub_scripts", JSON.stringify(state.scripts));
-      if (db) {
-        db.collection("tonhub_config").doc("operacao").set({ scripts: state.scripts }, { merge: true }).catch(() => {});
-      }
-      renderScripts();
-      showToast("Script adicionado!");
-    }
-
     function exportBackupJSON() {
       const blob = new Blob([JSON.stringify({
         leads: state.leads,
@@ -1653,8 +2621,12 @@ Hoje vocês preferem receber em ${prazoLabel} ou conferir como fica no seu volum
       a.click();
     }
 
+    // Inicialização
+    sanitizeStoredLeads();
+    initSimulatorControls();
     renderLeads();
-    updateSimulator();
+    setTipoCliente("CNPJ");
+    renderScripts();
     initFirebaseSync();
   </script>
 </body>
