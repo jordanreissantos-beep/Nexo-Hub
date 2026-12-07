@@ -21,18 +21,19 @@
     --line: #E2E8F0;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
+  html, body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     background: var(--surface);
     color: var(--ink);
     margin: 0;
     padding-bottom: 84px;
     overflow-x: hidden;
+    max-width: 100vw;
   }
   .tab-panel { display: none; }
-  .tab-panel.active { display: block; animation: fadeIn 0.16s ease-out; }
+  .tab-panel.active { display: block; animation: fadeIn 0.14s ease-out; }
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(4px); }
+    from { opacity: 0; transform: translateY(3px); }
     to { opacity: 1; transform: translateY(0); }
   }
   .chip-scroll {
@@ -47,7 +48,7 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.52);
+    background: rgba(15, 23, 42, 0.54);
     backdrop-filter: blur(2px);
     z-index: 60;
     display: none;
@@ -82,10 +83,10 @@
     border-radius: 999px;
     font-size: 12.5px;
     font-weight: 600;
-    z-index: 80;
+    z-index: 90;
     opacity: 0;
     pointer-events: none;
-    transition: all 0.2s ease;
+    transition: all 0.18s ease;
     white-space: nowrap;
     max-width: 92vw;
     overflow: hidden;
@@ -99,7 +100,7 @@
 </head>
 <body>
 
-<div id="toast" class="toast-box"></div>
+<div id="toast" class="toast-box" role="status" aria-live="polite"></div>
 
 <!-- CABEÇALHO SUPERIOR -->
 <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3.5 py-2.5">
@@ -122,7 +123,7 @@
     <div class="flex items-center gap-1.5 shrink-0">
       <button type="button" id="btnOpenLinks" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">
         <span>Links</span>
-        <span id="headerLinksCount" class="px-1.5 py-0.2 rounded-full bg-emerald-100 text-[#008245] text-[10px] font-bold">0</span>
+        <span id="headerLinksCount" class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-[#008245] text-[10px] font-bold">0</span>
       </button>
 
       <button type="button" id="btnOpenAi" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-200 bg-[#E8F8F0] hover:bg-emerald-100 text-[#008245] transition" title="Assistente Comercial IA">
@@ -163,7 +164,7 @@
       </div>
 
       <div class="grid grid-cols-12 gap-2 items-center">
-        <select id="batchSizeSelect" class="col-span-3 py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700">
+        <select id="batchSizeSelect" aria-label="Tamanho do lote" class="col-span-3 py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700">
           <option value="10">10</option>
           <option value="20">20</option>
           <option value="50">50</option>
@@ -171,7 +172,7 @@
         <button type="button" id="btnLoadBatch" class="col-span-5 py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
           Carregar Lote
         </button>
-        <button type="button" id="btnClearFunnel" class="col-span-4 py-2 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 transition">
+        <button type="button" id="btnClearFunnel" class="col-span-4 py-2 px-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 transition truncate">
           Limpar Funil
         </button>
       </div>
@@ -313,7 +314,7 @@
       </div>
 
       <div>
-        <label class="block text-[11px] font-bold text-slate-600 mb-1">Anexar Link Comercial (Opcional)</label>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Anexar Link da Máquina (Opcional)</label>
         <select id="scriptLinkSelect" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"></select>
       </div>
     </div>
@@ -354,7 +355,7 @@
   <div class="modal-sheet">
     <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
       <h3 id="leadModalTitle" class="font-extrabold text-sm text-slate-900">Novo Lead</h3>
-      <button type="button" data-close-modal="leadModal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
+      <button type="button" data-close-modal="leadModal" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
     </div>
     <div class="p-4 overflow-y-auto space-y-2.5 text-xs">
       <input type="hidden" id="editLeadId" />
@@ -438,9 +439,9 @@
     <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
       <div>
         <h3 class="font-extrabold text-sm text-slate-900">Importar Arquivo de Leads</h3>
-        <p class="text-[11px] text-slate-500">Qualquer planilha (.xlsx, .xls, .csv, .tsv, .txt) ou JSON</p>
+        <p class="text-[11px] text-slate-500">Planilhas (.xlsx, .xls, .csv, .tsv, .txt) ou JSON</p>
       </div>
-      <button type="button" data-close-modal="importModal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
+      <button type="button" data-close-modal="importModal" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
     </div>
     <div class="p-4 overflow-y-auto space-y-3 text-xs">
       <div class="border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center space-y-2 bg-slate-50/70">
@@ -508,7 +509,7 @@
   </div>
 </div>
 
-<!-- MODAL: ASSISTENTE COMERCIAL IA (SUGESTÕES + CHAT ESPELHADO) -->
+<!-- MODAL: ASSISTENTE COMERCIAL IA -->
 <div id="aiModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-[#E8F8F0]/60">
@@ -521,7 +522,7 @@
       </div>
       <div class="flex items-center gap-1">
         <button type="button" id="btnClearAiChat" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white">Limpar</button>
-        <button type="button" data-close-modal="aiModal" class="p-1.5 rounded-lg text-slate-500 hover:bg-white font-bold">✕</button>
+        <button type="button" data-close-modal="aiModal" class="p-2 rounded-lg text-slate-500 hover:bg-white font-bold">✕</button>
       </div>
     </div>
 
@@ -550,20 +551,59 @@
   </div>
 </div>
 
-<!-- MODAL: LINKS COMERCIAIS -->
+<!-- MODAL: LINKS DAS MÁQUINAS POR PLANO -->
 <div id="linksModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-      <h3 class="font-extrabold text-sm text-slate-900">Links de Indicação / Planos Ton</h3>
-      <button type="button" data-close-modal="linksModal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
-    </div>
-    <div class="p-4 overflow-y-auto space-y-3 text-xs">
-      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-        <p class="font-bold text-slate-800">Adicionar Novo Link</p>
-        <input id="newLinkTitle" type="text" placeholder="Ex.: Link Ton Mega+ / Renda Extra" class="w-full p-2.5 rounded-xl border border-slate-200 bg-white" />
-        <input id="newLinkUrl" type="url" placeholder="https://..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-white" />
-        <button type="button" id="btnAddLink" class="w-full py-2 rounded-xl bg-[#00A859] text-white font-bold">Salvar Link</button>
+      <div>
+        <h3 class="font-extrabold text-sm text-slate-900">Links das Máquinas por Plano</h3>
+        <p class="text-[11px] text-slate-500">Cadastre e envie os links de cada maquininha conforme o plano Ton</p>
       </div>
+      <button type="button" data-close-modal="linksModal" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
+    </div>
+
+    <div class="p-4 overflow-y-auto space-y-3 text-xs">
+      <!-- Cadastro / Edição rápida por Plano e Máquina -->
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+        <p class="font-extrabold text-slate-800">Cadastrar / Atualizar Link da Máquina</p>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Plano</label>
+            <select id="linkFormPlan" class="w-full p-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800">
+              <option value="Ton Mega+">Ton Mega+</option>
+              <option value="Super Mega">Super Mega</option>
+              <option value="Ton Top">Ton Top</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Máquina</label>
+            <select id="linkFormMachine" class="w-full p-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800">
+              <option value="T1">T1</option>
+              <option value="T1 Chip">T1 Chip</option>
+              <option value="T2+">T2+</option>
+              <option value="T3">T3</option>
+              <option value="T3 Smart">T3 Smart</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <input id="linkFormUrl" type="url" placeholder="Cole o link da máquina aqui (https://...)" class="flex-1 p-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800" />
+          <button type="button" id="btnSaveMachineLink" class="px-3.5 py-2 rounded-xl bg-[#00A859] hover:bg-[#008245] text-white font-bold shrink-0">
+            Salvar
+          </button>
+        </div>
+      </div>
+
+      <!-- Lead destinatário para disparo rápido -->
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Lead para Envio Rápido pelo WhatsApp</label>
+        <select id="linkTargetLeadSelect" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"></select>
+      </div>
+
+      <!-- Filtro rápido por plano -->
+      <div id="linkPlanChips" class="chip-scroll"></div>
+
+      <!-- Lista das máquinas filtradas por plano -->
       <div id="linksListContainer" class="space-y-2"></div>
     </div>
   </div>
@@ -574,7 +614,7 @@
   <div class="modal-sheet">
     <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
       <h3 class="font-extrabold text-sm text-slate-900">Ajustes &amp; Tabela de Taxas</h3>
-      <button type="button" data-close-modal="settingsModal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
+      <button type="button" data-close-modal="settingsModal" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
     </div>
     <div class="p-4 overflow-y-auto space-y-4 text-xs">
       <div class="space-y-2">
@@ -595,7 +635,7 @@
             <p class="font-extrabold text-slate-800">Taxas Fidedignas por Plano e Prazo (%)</p>
             <p class="text-[11px] text-slate-500">Deixe em branco as taxas não confirmadas para não exibir valores presumidos</p>
           </div>
-          <button type="button" id="btnClearRates" class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 font-bold text-[11px]">
+          <button type="button" id="btnClearRates" class="px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 font-bold text-[11px] shrink-0">
             Zerar Taxas
           </button>
         </div>
@@ -642,6 +682,9 @@
 
   const STAGES = ['Prospecção', 'Qualificação', 'Proposta', 'Fechamento'];
   const SEGMENTS = ['Comércio & Varejo', 'Alimentação & Bebidas', 'Serviços & Oficinas', 'Saúde & Estética', 'Outros'];
+  const MACHINE_PLANS = ['Ton Mega+', 'Super Mega', 'Ton Top'];
+  const MACHINE_MODELS = ['T1', 'T1 Chip', 'T2+', 'T3', 'T3 Smart'];
+
   const MODALITIES = [
     { key: 'pix', label: 'Pix' },
     { key: 'debito', label: 'Débito' },
@@ -673,14 +716,37 @@
     rates: {},
     aiChat: [],
     activeStageFilter: 'Todos',
+    activeLinkPlanFilter: 'Todos',
     visibleCount: 10,
     selectedSimLeadId: '',
     pendingImportLeads: []
   };
 
   let toastTimer = null;
+  let searchDebounceTimer = null;
+  let clearFunnelArmed = false;
+  let clearFunnelTimer = null;
+  let clearRatesArmed = false;
+  let clearRatesTimer = null;
+  let isImporting = false;
 
-  // Estrutura inicial vazia de taxas para garantir zero valores inventados ou presumidos
+  function buildDefaultMachineLinks() {
+    const list = [];
+    MACHINE_PLANS.forEach(plan => {
+      MACHINE_MODELS.forEach(machine => {
+        const sp = plan.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        const sm = machine.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        list.push({
+          id: `mac_${sp}_${sm}`,
+          plan,
+          machine,
+          url: ''
+        });
+      });
+    });
+    return list;
+  }
+
   function createEmptyRateStructure() {
     const plans = ['Ton Mega+', 'Super Mega', 'Ton Top', 'Link de Pagamento', 'TapTon'];
     const payouts = ['Na Hora', '1 dia útil'];
@@ -697,61 +763,111 @@
     return obj;
   }
 
-  // Carregamento seguro do localStorage
-  function loadState() {
+  function safeReadStorage(key, fallback) {
     try {
-      const rawLeads = localStorage.getItem(STORAGE_KEYS.leads);
-      state.leads = rawLeads ? JSON.parse(rawLeads) : [];
-    } catch { state.leads = []; }
-
-    try {
-      const rawLinks = localStorage.getItem(STORAGE_KEYS.links);
-      state.links = rawLinks ? JSON.parse(rawLinks) : [];
-    } catch { state.links = []; }
-
-    try {
-      const rawSettings = localStorage.getItem(STORAGE_KEYS.settings);
-      if (rawSettings) state.settings = Object.assign({}, state.settings, JSON.parse(rawSettings));
-    } catch {}
-
-    try {
-      const rawRates = localStorage.getItem(STORAGE_KEYS.rates);
-      const base = createEmptyRateStructure();
-      if (rawRates) {
-        const parsed = JSON.parse(rawRates);
-        Object.keys(base).forEach(p => {
-          Object.keys(base[p]).forEach(pay => {
-            if (parsed[p] && parsed[p][pay]) {
-              base[p][pay] = Object.assign({}, base[p][pay], parsed[p][pay]);
-            }
-          });
-        });
-      }
-      state.rates = base;
+      const raw = localStorage.getItem(key);
+      if (raw === null || raw === undefined) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed !== null && parsed !== undefined ? parsed : fallback;
     } catch {
-      state.rates = createEmptyRateStructure();
+      return fallback;
     }
-
-    try {
-      const rawChat = localStorage.getItem(STORAGE_KEYS.aiChat);
-      state.aiChat = rawChat ? JSON.parse(rawChat) : [];
-    } catch { state.aiChat = []; }
   }
 
-  function saveLeads() { localStorage.setItem(STORAGE_KEYS.leads, JSON.stringify(state.leads)); }
-  function saveLinks() { localStorage.setItem(STORAGE_KEYS.links, JSON.stringify(state.links)); }
-  function saveSettings() { localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings)); }
-  function saveRates() { localStorage.setItem(STORAGE_KEYS.rates, JSON.stringify(state.rates)); }
-  function saveAiChat() { localStorage.setItem(STORAGE_KEYS.aiChat, JSON.stringify(state.aiChat.slice(-40))); }
+  function safeWriteStorage(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch {
+      showToast('Aviso: armazenamento local cheio ou bloqueado');
+      return false;
+    }
+  }
 
-  // Notificação visual discreta (substitui alert)
+  function loadState() {
+    const rawLeads = safeReadStorage(STORAGE_KEYS.leads, []);
+    state.leads = Array.isArray(rawLeads)
+      ? rawLeads.filter(item => item && typeof item === 'object').map((item, idx) => ({
+          id: String(item.id || `lead_migrated_${idx}`),
+          fantasyName: String(item.fantasyName || ''),
+          razaoSocial: String(item.razaoSocial || ''),
+          decisionMaker: String(item.decisionMaker || ''),
+          qsa: String(item.qsa || ''),
+          phone: String(item.phone || ''),
+          cnpj: String(item.cnpj || ''),
+          segment: SEGMENTS.includes(item.segment) ? item.segment : 'Outros',
+          stage: STAGES.includes(item.stage) ? item.stage : 'Prospecção',
+          revenue: item.revenue !== null && item.revenue !== '' && !Number.isNaN(Number(item.revenue)) ? Number(item.revenue) : null,
+          city: String(item.city || ''),
+          notes: String(item.notes || '')
+        }))
+      : [];
+
+    const rawLinks = safeReadStorage(STORAGE_KEYS.links, null);
+    const defaultSlots = buildDefaultMachineLinks();
+    if (Array.isArray(rawLinks)) {
+      const urlByKey = new Map();
+      rawLinks.forEach(lk => {
+        if (!lk || typeof lk !== 'object') return;
+        const plan = MACHINE_PLANS.includes(lk.plan) ? lk.plan : '';
+        const machine = String(lk.machine || '').trim();
+        const url = String(lk.url || '').trim();
+        if (plan && machine) {
+          urlByKey.set(`${plan}|${machine.toLowerCase()}`, url);
+        }
+      });
+      state.links = defaultSlots.map(slot => ({
+        ...slot,
+        url: urlByKey.get(`${slot.plan}|${slot.machine.toLowerCase()}`) || ''
+      }));
+    } else {
+      state.links = defaultSlots;
+      safeWriteStorage(STORAGE_KEYS.links, state.links);
+    }
+
+    const rawSettings = safeReadStorage(STORAGE_KEYS.settings, {});
+    if (rawSettings && typeof rawSettings === 'object') {
+      state.settings = {
+        geminiKey: String(rawSettings.geminiKey || ''),
+        preferWaBusiness: rawSettings.preferWaBusiness !== false
+      };
+    }
+
+    const rawRates = safeReadStorage(STORAGE_KEYS.rates, null);
+    const baseRates = createEmptyRateStructure();
+    if (rawRates && typeof rawRates === 'object') {
+      Object.keys(baseRates).forEach(p => {
+        Object.keys(baseRates[p]).forEach(pay => {
+          if (rawRates[p] && typeof rawRates[p][pay] === 'object') {
+            MODALITIES.forEach(m => {
+              const v = rawRates[p][pay][m.key];
+              baseRates[p][pay][m.key] = typeof v === 'number' && !Number.isNaN(v) ? v : null;
+            });
+          }
+        });
+      });
+    }
+    state.rates = baseRates;
+
+    const rawChat = safeReadStorage(STORAGE_KEYS.aiChat, []);
+    state.aiChat = Array.isArray(rawChat)
+      ? rawChat.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string').slice(-30)
+      : [];
+  }
+
+  function saveLeads() { safeWriteStorage(STORAGE_KEYS.leads, state.leads); }
+  function saveLinks() { safeWriteStorage(STORAGE_KEYS.links, state.links); }
+  function saveSettings() { safeWriteStorage(STORAGE_KEYS.settings, state.settings); }
+  function saveRates() { safeWriteStorage(STORAGE_KEYS.rates, state.rates); }
+  function saveAiChat() { safeWriteStorage(STORAGE_KEYS.aiChat, state.aiChat.slice(-30)); }
+
   function showToast(msg) {
     const el = document.getElementById('toast');
     if (!el) return;
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
   }
 
   function escapeHtml(str) {
@@ -762,7 +878,15 @@
       .replace(/"/g, '&quot;');
   }
 
-  // Cópia compatível com restrições de iframe e mobile
+  function copyToClipboard(text, msg = 'Copiado') {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+    } else {
+      fallbackCopy(text, msg);
+    }
+  }
+
   function fallbackCopy(text, msg) {
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -770,16 +894,8 @@
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try {
-      document.execCommand('copy');
-      showToast(msg);
-    } catch {}
+    try { document.execCommand('copy'); showToast(msg); } catch {}
     document.body.removeChild(ta);
-  }
-
-  function copyToClipboard(text, msg = 'Copiado') {
-    if (!text) return;
-    fallbackCopy(text, msg);
   }
 
   function isPlaceholderValue(val) {
@@ -787,7 +903,6 @@
     return !clean || ['-', '--', '---', 'n/a', 'na', 'nao informado', 'não informado', 'sem nome', 'null', 'undefined'].includes(clean);
   }
 
-  // Extrai nome de pessoa física sem confundir razão social empresarial com pessoa
   function cleanPersonCandidate(raw) {
     if (isPlaceholderValue(raw)) return '';
     let txt = String(raw).replace(/\s+/g, ' ').trim();
@@ -863,7 +978,31 @@
     return /\b(LTDA|ME|EPP|MEI|S\/A|EIRELI|CNPJ)\b/.test(r);
   }
 
+  // ==================== NAVEGAÇÃO E MODAIS SEGUROS ====================
+  function closeAllModals() {
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    document.body.style.overflow = '';
+  }
+
+  function openModal(id) {
+    closeAllModals();
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+    if (!document.querySelector('.modal-backdrop.open')) {
+      document.body.style.overflow = '';
+    }
+  }
+
   function switchTab(tabName) {
+    closeAllModals();
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     const target = document.getElementById(`tab-${tabName}`);
     if (target) target.classList.add('active');
@@ -881,19 +1020,10 @@
     if (tabName === 'scripts') renderScripts();
   }
 
-  function openModal(id) {
-    const el = document.getElementById(id);
-    if (el) el.classList.add('open');
-  }
-
-  function closeModal(id) {
-    const el = document.getElementById(id);
-    if (el) el.classList.remove('open');
-  }
-
-  // ==================== ABA LEADS ====================
+  // ==================== LEADS ====================
   function getFilteredLeads() {
     const q = (document.getElementById('leadSearchInput')?.value || '').trim().toLowerCase();
+    const qDigits = q.replace(/\D+/g, '');
     return state.leads.filter(lead => {
       if (state.activeStageFilter !== 'Todos' && lead.stage !== state.activeStageFilter) return false;
       if (!q) return true;
@@ -903,7 +1033,14 @@
       const phone = onlyDigits(lead.phone);
       const seg = String(lead.segment || '').toLowerCase();
       const city = String(lead.city || '').toLowerCase();
-      return company.includes(q) || decision.includes(q) || doc.includes(q.replace(/\D+/g, '')) || phone.includes(q.replace(/\D+/g, '')) || seg.includes(q) || city.includes(q);
+      return (
+        company.includes(q) ||
+        decision.includes(q) ||
+        (qDigits && doc.includes(qDigits)) ||
+        (qDigits && phone.includes(qDigits)) ||
+        seg.includes(q) ||
+        city.includes(q)
+      );
     });
   }
 
@@ -1083,6 +1220,7 @@
     const id = document.getElementById('editLeadId').value;
     if (!id) return;
     state.leads = state.leads.filter(l => l.id !== id);
+    if (state.selectedSimLeadId === id) state.selectedSimLeadId = '';
     saveLeads();
     renderLeads();
     syncLeadSelectors();
@@ -1111,8 +1249,33 @@
     showToast(`Etapa: ${newStage}`);
   }
 
-  function clearAllLeads() {
-    if (!state.leads.length) return;
+  function handleClearFunnelClick() {
+    const btn = document.getElementById('btnClearFunnel');
+    if (!state.leads.length) {
+      showToast('O funil já está vazio');
+      return;
+    }
+    if (!clearFunnelArmed) {
+      clearFunnelArmed = true;
+      btn.textContent = 'Confirmar?';
+      btn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+      btn.classList.remove('bg-rose-50', 'text-rose-700');
+      clearTimeout(clearFunnelTimer);
+      clearFunnelTimer = setTimeout(() => {
+        clearFunnelArmed = false;
+        btn.textContent = 'Limpar Funil';
+        btn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
+        btn.classList.add('bg-rose-50', 'text-rose-700');
+      }, 3200);
+      return;
+    }
+
+    clearTimeout(clearFunnelTimer);
+    clearFunnelArmed = false;
+    btn.textContent = 'Limpar Funil';
+    btn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
+    btn.classList.add('bg-rose-50', 'text-rose-700');
+
     state.leads = [];
     state.selectedSimLeadId = '';
     saveLeads();
@@ -1132,7 +1295,9 @@
     if (state.settings.preferWaBusiness && fullPhone) {
       const bizUrl = `whatsapp://send?phone=${fullPhone}${message ? `&text=${encoded}` : ''}`;
       const start = Date.now();
-      window.location.href = bizUrl;
+      try {
+        window.location.href = bizUrl;
+      } catch {}
       setTimeout(() => {
         if (Date.now() - start < 1600) {
           window.open(webUrl, '_blank', 'noopener,noreferrer');
@@ -1153,8 +1318,9 @@
     openWhatsAppUrl(lead.phone, msg);
   }
 
-  // ==================== IMPORTAÇÃO UNIVERSAL ====================
+  // ==================== IMPORTAÇÃO UNIVERSAL ANTI-TRAVAMENTO ====================
   function openImportModal() {
+    if (isImporting) return;
     state.pendingImportLeads = [];
     document.getElementById('importFileInput').value = '';
     document.getElementById('importProgressBox').classList.add('hidden');
@@ -1164,7 +1330,10 @@
   }
 
   function downloadCsvTemplate() {
-    const csv = ['Empresa,Razao Social,Socio / Quadro Societario,CNPJ,Telefone,Segmento,Faturamento Mensal,Cidade', 'Padaria Central,PANIFICADORA CENTRAL LTDA,Joao Carlos Silva,12345678000199,71999990000,Alimentação & Bebidas,,Simões Filho - BA'].join('\n');
+    const csv = [
+      'Empresa,Razao Social,Socio / Quadro Societario,CNPJ,Telefone,Segmento,Faturamento Mensal,Cidade',
+      'Padaria Central,PANIFICADORA CENTRAL LTDA,Joao Carlos Silva,12345678000199,71999990000,Alimentação & Bebidas,,Simões Filho - BA'
+    ].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -1286,10 +1455,21 @@
     return candidate;
   }
 
+  function yieldToMainThread() {
+    return new Promise(resolve => {
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => setTimeout(resolve, 0));
+      } else {
+        setTimeout(resolve, 10);
+      }
+    });
+  }
+
   async function handleImportFile(event) {
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file || isImporting) return;
 
+    isImporting = true;
     const ext = (file.name.split('.').pop() || 'ARQUIVO').toUpperCase();
     document.getElementById('importFileNameBadge').textContent = file.name;
     document.getElementById('importFileExtBadge').textContent = ext;
@@ -1303,103 +1483,240 @@
       if (label) document.getElementById('importStatusLabel').textContent = label;
     };
 
-    setProg(15, 'Lendo conteúdo...');
-
-    let matrix = [];
     try {
+      setProg(15, 'Lendo conteúdo...');
+      await yieldToMainThread();
+
+      let matrix = [];
       if (ext === 'JSON') {
         const text = await file.text();
         const parsed = JSON.parse(text);
         const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.leads) ? parsed.leads : []);
         if (arr.length) {
-          const keys = Array.from(new Set(arr.flatMap(item => Object.keys(item || {}))));
+          const keys = Array.from(new Set(arr.slice(0, 50).flatMap(item => Object.keys(item || {}))));
           matrix = [keys, ...arr.map(item => keys.map(k => item[k]))];
         }
       } else {
+        if (typeof XLSX === 'undefined') {
+          throw new Error('Biblioteca de planilhas indisponível offline');
+        }
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: 'array', raw: false });
         const firstSheetName = wb.SheetNames[0];
         const ws = wb.Sheets[firstSheetName];
         matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
       }
+
+      setProg(40, 'Detectando colunas e registros...');
+      await yieldToMainThread();
+
+      const headerIdx = detectHeaderRowIndex(matrix);
+      const headers = (matrix[headerIdx] || []).map(normalizeHeader);
+      const dataRows = matrix.slice(headerIdx + 1).filter(r => Array.isArray(r) && r.some(c => !isPlaceholderValue(c)));
+
+      const existingKeys = new Set(
+        state.leads.map(l => `${onlyDigits(l.cnpj)}|${onlyDigits(l.phone)}|${resolveCompanyName(l).toLowerCase()}`)
+      );
+
+      const validNew = [];
+      let dupCount = 0;
+      const chunkSize = 40;
+
+      for (let i = 0; i < dataRows.length; i += chunkSize) {
+        const chunk = dataRows.slice(i, i + chunkSize);
+        for (let j = 0; j < chunk.length; j++) {
+          const lead = mapRowToLead(headers, chunk[j]);
+          if (!lead) continue;
+          const dedupKey = `${onlyDigits(lead.cnpj)}|${onlyDigits(lead.phone)}|${resolveCompanyName(lead).toLowerCase()}`;
+          if (existingKeys.has(dedupKey)) {
+            dupCount++;
+          } else {
+            existingKeys.add(dedupKey);
+            validNew.push(lead);
+          }
+        }
+        const pct = 40 + Math.round(((i + chunk.length) / Math.max(dataRows.length, 1)) * 60);
+        setProg(Math.min(pct, 100), `Processando ${Math.min(i + chunk.length, dataRows.length)} de ${dataRows.length}...`);
+        await yieldToMainThread();
+      }
+
+      setProg(100, 'Leitura concluída!');
+      state.pendingImportLeads = validNew;
+
+      document.getElementById('statReadCount').textContent = String(dataRows.length);
+      document.getElementById('statValidCount').textContent = String(validNew.length);
+      document.getElementById('statDupCount').textContent = String(dupCount);
+
+      const previewBody = document.getElementById('importPreviewBody');
+      const previewSlice = validNew.slice(0, 6);
+      if (!previewSlice.length) {
+        previewBody.innerHTML = `<tr><td colspan="3" class="py-3 px-2 text-center text-slate-500">Nenhum registro novo válido encontrado.</td></tr>`;
+      } else {
+        previewBody.innerHTML = previewSlice.map(item => `
+          <tr>
+            <td class="py-1.5 px-2">
+              <div class="font-bold text-slate-800 truncate max-w-[150px]">${escapeHtml(resolveCompanyName(item))}</div>
+              <div class="text-[10px] text-slate-500 truncate max-w-[150px]">Tomador: ${escapeHtml(resolveDecisionMaker(item))}</div>
+            </td>
+            <td class="py-1.5 px-2 text-slate-700">${escapeHtml(formatPhoneDisplay(item.phone))}</td>
+            <td class="py-1.5 px-2 text-slate-700">${escapeHtml(formatCurrency(item.revenue))}</td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('importPreviewBox').classList.remove('hidden');
+      document.getElementById('confirmImportBtn').disabled = validNew.length === 0;
     } catch {
       setProg(100, 'Falha na leitura do arquivo');
       showToast('Não foi possível ler o arquivo selecionado');
-      return;
+    } finally {
+      isImporting = false;
     }
-
-    setProg(45, 'Detectando colunas e registros...');
-
-    const headerIdx = detectHeaderRowIndex(matrix);
-    const headers = (matrix[headerIdx] || []).map(normalizeHeader);
-    const dataRows = matrix.slice(headerIdx + 1).filter(r => Array.isArray(r) && r.some(c => !isPlaceholderValue(c)));
-
-    const existingKeys = new Set(
-      state.leads.map(l => `${onlyDigits(l.cnpj)}|${onlyDigits(l.phone)}|${resolveCompanyName(l).toLowerCase()}`)
-    );
-
-    const validNew = [];
-    let dupCount = 0;
-    const batchSize = 25;
-
-    for (let i = 0; i < dataRows.length; i += batchSize) {
-      const chunk = dataRows.slice(i, i + batchSize);
-      chunk.forEach(row => {
-        const lead = mapRowToLead(headers, row);
-        if (!lead) return;
-        const dedupKey = `${onlyDigits(lead.cnpj)}|${onlyDigits(lead.phone)}|${resolveCompanyName(lead).toLowerCase()}`;
-        if (existingKeys.has(dedupKey)) {
-          dupCount++;
-        } else {
-          existingKeys.add(dedupKey);
-          validNew.push(lead);
-        }
-      });
-      const pct = 45 + Math.round(((i + chunk.length) / Math.max(dataRows.length, 1)) * 55);
-      setProg(Math.min(pct, 100), 'Processando linhas...');
-      await new Promise(r => setTimeout(r, 0));
-    }
-
-    setProg(100, 'Leitura concluída!');
-    state.pendingImportLeads = validNew;
-
-    document.getElementById('statReadCount').textContent = String(dataRows.length);
-    document.getElementById('statValidCount').textContent = String(validNew.length);
-    document.getElementById('statDupCount').textContent = String(dupCount);
-
-    const previewBody = document.getElementById('importPreviewBody');
-    const previewSlice = validNew.slice(0, 6);
-    if (!previewSlice.length) {
-      previewBody.innerHTML = `<tr><td colspan="3" class="py-3 px-2 text-center text-slate-500">Nenhum registro novo válido encontrado.</td></tr>`;
-    } else {
-      previewBody.innerHTML = previewSlice.map(item => `
-        <tr>
-          <td class="py-1.5 px-2">
-            <div class="font-bold text-slate-800 truncate max-w-[150px]">${escapeHtml(resolveCompanyName(item))}</div>
-            <div class="text-[10px] text-slate-500 truncate max-w-[150px]">Tomador: ${escapeHtml(resolveDecisionMaker(item))}</div>
-          </td>
-          <td class="py-1.5 px-2 text-slate-700">${escapeHtml(formatPhoneDisplay(item.phone))}</td>
-          <td class="py-1.5 px-2 text-slate-700">${escapeHtml(formatCurrency(item.revenue))}</td>
-        </tr>
-      `).join('');
-    }
-
-    document.getElementById('importPreviewBox').classList.remove('hidden');
-    document.getElementById('confirmImportBtn').disabled = validNew.length === 0;
   }
 
   function confirmImportLeads() {
     if (!state.pendingImportLeads.length) return;
+    const importedCount = state.pendingImportLeads.length;
     state.leads = [...state.pendingImportLeads, ...state.leads];
     state.pendingImportLeads = [];
     saveLeads();
     renderLeads();
     syncLeadSelectors();
     closeModal('importModal');
-    showToast('Leads importados com sucesso');
+    showToast(`${importedCount} lead(s) importado(s)`);
   }
 
-  // ==================== ABA SIMULAÇÃO ====================
+  // ==================== BIBLIOTECA DE LINKS DAS MÁQUINAS POR PLANO ====================
+  function updateHeaderLinksBadge() {
+    const activeCount = state.links.filter(lk => Boolean(String(lk.url || '').trim())).length;
+    document.getElementById('headerLinksCount').textContent = String(activeCount);
+  }
+
+  function syncLinkFormUrlPreview() {
+    const plan = document.getElementById('linkFormPlan').value;
+    const machine = document.getElementById('linkFormMachine').value;
+    const found = state.links.find(l => l.plan === plan && l.machine === machine);
+    document.getElementById('linkFormUrl').value = found ? (found.url || '') : '';
+  }
+
+  function openLinksModal() {
+    syncLeadSelectors();
+    if (state.selectedSimLeadId) {
+      const sel = document.getElementById('linkTargetLeadSelect');
+      if (sel) sel.value = state.selectedSimLeadId;
+    }
+    syncLinkFormUrlPreview();
+    renderLinksList();
+    openModal('linksModal');
+  }
+
+  function saveMachineLinkFromForm() {
+    const plan = document.getElementById('linkFormPlan').value;
+    const machine = document.getElementById('linkFormMachine').value;
+    const url = document.getElementById('linkFormUrl').value.trim();
+
+    const found = state.links.find(l => l.plan === plan && l.machine === machine);
+    if (found) {
+      found.url = url;
+    } else {
+      state.links.push({
+        id: `mac_${Date.now()}`,
+        plan,
+        machine,
+        url
+      });
+    }
+
+    saveLinks();
+    renderLinksList();
+    populateScriptFilters();
+    renderScripts();
+    showToast(url ? `Link ${machine} (${plan}) salvo` : `Link ${machine} (${plan}) limpo`);
+  }
+
+  function renderLinkPlanChips() {
+    const container = document.getElementById('linkPlanChips');
+    if (!container) return;
+
+    const counts = { Todos: state.links.filter(l => Boolean(l.url)).length };
+    MACHINE_PLANS.forEach(plan => {
+      counts[plan] = state.links.filter(l => l.plan === plan && Boolean(l.url)).length;
+    });
+
+    const items = ['Todos', ...MACHINE_PLANS];
+    container.innerHTML = items.map(plan => {
+      const active = state.activeLinkPlanFilter === plan;
+      return `<button type="button" data-link-plan-chip="${escapeHtml(plan)}" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border transition ${
+        active
+          ? 'bg-[#00A859] text-white border-[#00A859]'
+          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+      }">${escapeHtml(plan)} (${counts[plan] ?? 0})</button>`;
+    }).join('');
+  }
+
+  function renderLinksList() {
+    updateHeaderLinksBadge();
+    renderLinkPlanChips();
+
+    const container = document.getElementById('linksListContainer');
+    const filtered = state.links.filter(lk => {
+      if (state.activeLinkPlanFilter !== 'Todos' && lk.plan !== state.activeLinkPlanFilter) return false;
+      return true;
+    });
+
+    container.innerHTML = filtered.map(lk => {
+      const hasUrl = Boolean(String(lk.url || '').trim());
+      const badgeClass = lk.plan === 'Ton Top'
+        ? 'bg-emerald-50 text-[#008245] border-emerald-200'
+        : lk.plan === 'Super Mega'
+        ? 'bg-blue-50 text-blue-700 border-blue-200'
+        : 'bg-slate-100 text-slate-700 border-slate-200';
+
+      return `
+        <div class="p-3 rounded-xl border ${hasUrl ? 'border-emerald-200 bg-white' : 'border-slate-200 bg-slate-50/60'} flex items-center justify-between gap-2" data-link-id="${escapeHtml(lk.id)}">
+          <div class="min-w-0 cursor-pointer" data-link-action="select-form">
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-xs text-slate-900">${escapeHtml(lk.machine)}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${badgeClass}">${escapeHtml(lk.plan)}</span>
+            </div>
+            <p class="text-[11px] ${hasUrl ? 'text-slate-600' : 'text-slate-400'} truncate mt-0.5">
+              ${hasUrl ? escapeHtml(lk.url) : 'Toque para preencher o link acima'}
+            </p>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-link-action="copy" ${!hasUrl ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-slate-100 disabled:opacity-40 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">
+              Copiar
+            </button>
+            <button type="button" data-link-action="whatsapp" ${!hasUrl ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-[#00A859] disabled:opacity-40 hover:bg-[#008245] text-white text-[11px] font-bold">
+              WhatsApp
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function sendMachineLinkViaWhatsApp(linkItem) {
+    if (!linkItem || !linkItem.url) {
+      showToast('Cadastre o link desta máquina primeiro');
+      return;
+    }
+    const leadId = document.getElementById('linkTargetLeadSelect')?.value || '';
+    const lead = state.leads.find(l => l.id === leadId);
+    if (lead) {
+      const company = resolveCompanyName(lead);
+      const decision = resolveDecisionMaker(lead);
+      const greeting = decision !== 'Não identificado' ? decision.split(' ')[0] : company;
+      const msg = `Olá ${greeting}, tudo bem? Segue o link da maquininha ${linkItem.machine} no plano ${linkItem.plan} para a ${company}:\n${linkItem.url}`;
+      openWhatsAppUrl(lead.phone, msg);
+    } else {
+      const msg = `Olá, tudo bem? Segue o link da maquininha ${linkItem.machine} no plano ${linkItem.plan}:\n${linkItem.url}`;
+      openWhatsAppUrl('', msg);
+    }
+  }
+
+  // ==================== SIMULAÇÃO ====================
   function simulateForLead(leadId) {
     const lead = state.leads.find(l => l.id === leadId);
     if (!lead) return;
@@ -1442,18 +1759,15 @@
     const hlRate = rateMap[highlightKey];
     const hasHlRate = typeof hlRate === 'number' && !Number.isNaN(hlRate);
 
-    let hlTaxVal = null;
     let hlNetVal = null;
     let hlGrossVal = null;
     if (hasHlRate) {
       const p = hlRate / 100;
       if (calcMode === 'net') {
-        hlTaxVal = amount * p;
-        hlNetVal = amount - hlTaxVal;
+        hlNetVal = amount * (1 - p);
         hlGrossVal = p < 1 ? amount / (1 - p) : null;
       } else {
         hlGrossVal = p < 1 ? amount / (1 - p) : null;
-        hlTaxVal = hlGrossVal !== null ? hlGrossVal - amount : null;
         hlNetVal = amount;
       }
     }
@@ -1524,39 +1838,70 @@
     copyToClipboard(lines.join('\n'), 'Resumo copiado');
   }
 
-  // ==================== ABA SCRIPTS ====================
+  // ==================== SCRIPTS ====================
   function syncLeadSelectors() {
     const scriptSel = document.getElementById('scriptLeadSelect');
     const aiSel = document.getElementById('aiLeadSelect');
+    const linkTargetSel = document.getElementById('linkTargetLeadSelect');
     const prevScript = scriptSel.value;
     const prevAi = aiSel.value;
+    const prevLinkTarget = linkTargetSel ? linkTargetSel.value : '';
 
     const options = ['<option value="">Atendimento avulso (sem lead específico)</option>'].concat(
-      state.leads.map(l => {
+      state.leads.slice(0, 300).map(l => {
         const company = resolveCompanyName(l);
         const decision = resolveDecisionMaker(l);
         return `<option value="${escapeHtml(l.id)}">${escapeHtml(company)} • ${escapeHtml(decision)} (${escapeHtml(l.stage || 'Prospecção')})</option>`;
       })
     );
 
-    scriptSel.innerHTML = options.join('');
-    aiSel.innerHTML = options.join('');
+    const html = options.join('');
+    scriptSel.innerHTML = html;
+    aiSel.innerHTML = html;
+    if (linkTargetSel) linkTargetSel.innerHTML = html;
 
     if (prevScript && state.leads.some(l => l.id === prevScript)) scriptSel.value = prevScript;
     if (prevAi && state.leads.some(l => l.id === prevAi)) aiSel.value = prevAi;
+    if (linkTargetSel && prevLinkTarget && state.leads.some(l => l.id === prevLinkTarget)) {
+      linkTargetSel.value = prevLinkTarget;
+    }
   }
 
   function populateScriptFilters() {
     const stageSel = document.getElementById('scriptStageSelect');
     const segSel = document.getElementById('scriptSegmentSelect');
     const linkSel = document.getElementById('scriptLinkSelect');
+    const prevStage = stageSel.value;
+    const prevSeg = segSel.value;
+    const prevLinkUrl = linkSel.value;
 
     stageSel.innerHTML = STAGES.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
     segSel.innerHTML = SEGMENTS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
 
-    linkSel.innerHTML = ['<option value="">Sem link anexado</option>'].concat(
-      state.links.map(lk => `<option value="${escapeHtml(lk.url)}">${escapeHtml(lk.title)} — ${escapeHtml(lk.url)}</option>`)
+    if (prevStage && STAGES.includes(prevStage)) stageSel.value = prevStage;
+    if (prevSeg && SEGMENTS.includes(prevSeg)) segSel.value = prevSeg;
+
+    const leadId = document.getElementById('scriptLeadSelect')?.value || '';
+    const lead = state.leads.find(l => l.id === leadId);
+    const preferTonTop = lead ? isCnpjEligible(lead) : false;
+
+    const configuredLinks = state.links.filter(lk => Boolean(String(lk.url || '').trim()));
+    const sortedLinks = [...configuredLinks].sort((a, b) => {
+      if (preferTonTop) {
+        const aTop = a.plan === 'Ton Top' ? 0 : 1;
+        const bTop = b.plan === 'Ton Top' ? 0 : 1;
+        if (aTop !== bTop) return aTop - bTop;
+      }
+      return MACHINE_PLANS.indexOf(a.plan) - MACHINE_PLANS.indexOf(b.plan);
+    });
+
+    linkSel.innerHTML = ['<option value="">Sem link de máquina anexado</option>'].concat(
+      sortedLinks.map(lk => `<option value="${escapeHtml(lk.url)}">${escapeHtml(lk.plan)} • ${escapeHtml(lk.machine)} — ${escapeHtml(lk.url)}</option>`)
     ).join('');
+
+    if (prevLinkUrl && sortedLinks.some(lk => lk.url === prevLinkUrl)) {
+      linkSel.value = prevLinkUrl;
+    }
   }
 
   function openScriptForLead(leadId) {
@@ -1566,6 +1911,7 @@
     document.getElementById('scriptLeadSelect').value = leadId;
     if (STAGES.includes(lead.stage)) document.getElementById('scriptStageSelect').value = lead.stage;
     if (SEGMENTS.includes(lead.segment)) document.getElementById('scriptSegmentSelect').value = lead.segment;
+    populateScriptFilters();
     switchTab('scripts');
   }
 
@@ -1623,14 +1969,14 @@
         },
         {
           title: '3. Convite para Fechamento',
-          text: `${firstName}, se fizer sentido para a ${company}, já consigo te passar o link de adesão ou tirar qualquer dúvida antes de você bater o martelo.`
+          text: `${firstName}, se fizer sentido para a ${company}, já consigo te passar o link da maquininha ou tirar qualquer dúvida antes de você bater o martelo.`
         }
       ];
     }
     return [
       {
         title: '1. Fechamento Simples',
-        text: `${firstName}, ficou alguma dúvida sobre a proposta da Ton para a ${company}? Se estiver tudo certo, te envio o link agora para você concluir.`
+        text: `${firstName}, ficou alguma dúvida sobre a proposta da Ton para a ${company}? Se estiver tudo certo, te envio o link da máquina agora para você concluir.`
       },
       {
         title: '2. Follow-up Leve',
@@ -1638,7 +1984,7 @@
       },
       {
         title: '3. Próximo Passo Objetivo',
-        text: `${firstName}, para deixarmos a ${company} pronta para rodar, prefere que eu te mande o link direto aqui ou prefere falar rapidinho por ligação?`
+        text: `${firstName}, para deixarmos a ${company} pronta para rodar, prefere que eu te mande o link da maquininha direto aqui ou prefere falar rapidinho por ligação?`
       }
     ];
   }
@@ -1659,7 +2005,7 @@
     const container = document.getElementById('scriptsCardsContainer');
 
     container.innerHTML = variants.map((v, idx) => {
-      const finalText = attachedLink ? `${v.text}\n\nLink: ${attachedLink}` : v.text;
+      const finalText = attachedLink ? `${v.text}\n\nLink da máquina: ${attachedLink}` : v.text;
       return `
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs space-y-2.5" data-script-index="${idx}">
           <div class="flex items-center justify-between gap-2">
@@ -1680,7 +2026,7 @@
     }).join('');
   }
 
-  // ==================== ASSISTENTE IA ====================
+  // ==================== ASSISTENTE COMERCIAL IA ====================
   function openAiModal() {
     syncLeadSelectors();
     if (state.selectedSimLeadId) {
@@ -1789,22 +2135,26 @@
 
     if (state.settings.geminiKey) {
       try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
         const contextSummary = [
           `Plano selecionado: ${plan} | Prazo: ${payout}`,
           definedRates.length ? `Taxas cadastradas: ${definedRates.join(', ')}` : 'Nenhuma taxa cadastrada ainda (nunca invente taxas).',
           lead ? `Lead: ${resolveCompanyName(lead)} | Tomador: ${resolveDecisionMaker(lead)} | Segmento: ${lead.segment || 'Outros'} | Etapa: ${lead.stage || 'Prospecção'} | Faturamento: ${formatCurrency(lead.revenue)}` : 'Sem lead específico selecionado.'
         ].join('\n');
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(state.settings.geminiKey)}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.settings.geminiKey)}`, {
           method: 'POST',
+          signal: controller.signal,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            systemInstruction: {
+            system_instruction: {
               parts: [{ text: `Você é um copiloto comercial prático para venda de soluções Ton. Seja objetivo, claro e consultivo em português do Brasil. Nunca invente percentuais ou taxas que não estejam no contexto informado.\n\n${contextSummary}` }]
             },
             contents: [{ role: 'user', parts: [{ text: promptText }] }]
           })
         });
+        clearTimeout(timeoutId);
         const data = await res.json();
         const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
         if (reply) {
@@ -1828,51 +2178,7 @@
     renderAiPanel();
   }
 
-  // ==================== LINKS COMERCIAIS ====================
-  function openLinksModal() {
-    renderLinksList();
-    openModal('linksModal');
-  }
-
-  function renderLinksList() {
-    document.getElementById('headerLinksCount').textContent = String(state.links.length);
-    const el = document.getElementById('linksListContainer');
-    if (!state.links.length) {
-      el.innerHTML = `<p class="text-center text-slate-400 py-3">Nenhum link salvo ainda.</p>`;
-      return;
-    }
-    el.innerHTML = state.links.map((lk, idx) => `
-      <div class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2" data-link-idx="${idx}">
-        <div class="min-w-0">
-          <p class="font-bold text-slate-800 truncate">${escapeHtml(lk.title)}</p>
-          <p class="text-[11px] text-slate-500 truncate">${escapeHtml(lk.url)}</p>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" data-link-action="copy" class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-slate-700">Copiar</button>
-          <button type="button" data-link-action="remove" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">✕</button>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  function addCommercialLink() {
-    const title = document.getElementById('newLinkTitle').value.trim();
-    const url = document.getElementById('newLinkUrl').value.trim();
-    if (!url) {
-      showToast('Informe a URL do link');
-      return;
-    }
-    state.links.unshift({ title: title || 'Link Comercial Ton', url });
-    saveLinks();
-    document.getElementById('newLinkTitle').value = '';
-    document.getElementById('newLinkUrl').value = '';
-    renderLinksList();
-    populateScriptFilters();
-    renderScripts();
-    showToast('Link salvo');
-  }
-
-  // ==================== AJUSTES E TABELA DE TAXAS ====================
+  // ==================== AJUSTES & TABELA DE TAXAS ====================
   function openSettingsModal(focusSection = '') {
     document.getElementById('geminiKeyInput').value = state.settings.geminiKey || '';
     document.getElementById('preferWaBusinessInput').checked = Boolean(state.settings.preferWaBusiness);
@@ -1924,7 +2230,29 @@
     showToast('Ajustes e taxas salvos');
   }
 
-  function clearRateTableValues() {
+  function handleClearRatesClick() {
+    const btn = document.getElementById('btnClearRates');
+    if (!clearRatesArmed) {
+      clearRatesArmed = true;
+      btn.textContent = 'Confirmar?';
+      btn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+      btn.classList.remove('bg-rose-50', 'text-rose-700');
+      clearTimeout(clearRatesTimer);
+      clearRatesTimer = setTimeout(() => {
+        clearRatesArmed = false;
+        btn.textContent = 'Zerar Taxas';
+        btn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
+        btn.classList.add('bg-rose-50', 'text-rose-700');
+      }, 3200);
+      return;
+    }
+
+    clearTimeout(clearRatesTimer);
+    clearRatesArmed = false;
+    btn.textContent = 'Zerar Taxas';
+    btn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
+    btn.classList.add('bg-rose-50', 'text-rose-700');
+
     const plan = document.getElementById('rateEditPlan').value;
     const payout = document.getElementById('rateEditPayout').value;
     MODALITIES.forEach(m => {
@@ -1958,10 +2286,14 @@
       state.visibleCount += step;
       renderLeads();
     });
-    document.getElementById('btnClearFunnel').addEventListener('click', clearAllLeads);
+    document.getElementById('btnClearFunnel').addEventListener('click', handleClearFunnelClick);
+
     document.getElementById('leadSearchInput').addEventListener('input', () => {
-      state.visibleCount = Number(document.getElementById('batchSizeSelect')?.value || 10);
-      renderLeads();
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        state.visibleCount = Number(document.getElementById('batchSizeSelect')?.value || 10);
+        renderLeads();
+      }, 160);
     });
 
     document.getElementById('stageFilterChips').addEventListener('click', e => {
@@ -2010,7 +2342,12 @@
     document.getElementById('btnCopySimulation').addEventListener('click', copySimulationSummary);
 
     ['scriptLeadSelect', 'scriptStageSelect', 'scriptSegmentSelect', 'scriptLinkSelect'].forEach(id => {
-      document.getElementById(id).addEventListener('change', renderScripts);
+      document.getElementById(id).addEventListener('change', e => {
+        if (e.target.id === 'scriptLeadSelect') {
+          populateScriptFilters();
+        }
+        renderScripts();
+      });
     });
 
     document.getElementById('scriptsCardsContainer').addEventListener('click', e => {
@@ -2052,28 +2389,41 @@
       copyToClipboard(text, 'Resposta copiada');
     });
 
-    document.getElementById('btnAddLink').addEventListener('click', addCommercialLink);
+    document.getElementById('linkFormPlan').addEventListener('change', syncLinkFormUrlPreview);
+    document.getElementById('linkFormMachine').addEventListener('change', syncLinkFormUrlPreview);
+    document.getElementById('btnSaveMachineLink').addEventListener('click', saveMachineLinkFromForm);
+
+    document.getElementById('linkPlanChips').addEventListener('click', e => {
+      const chip = e.target.closest('[data-link-plan-chip]');
+      if (!chip) return;
+      state.activeLinkPlanFilter = chip.dataset.linkPlanChip;
+      renderLinksList();
+    });
+
     document.getElementById('linksListContainer').addEventListener('click', e => {
-      const btn = e.target.closest('[data-link-action]');
-      if (!btn) return;
-      const row = btn.closest('[data-link-idx]');
-      const idx = Number(row?.dataset.linkIdx);
-      const item = state.links[idx];
+      const row = e.target.closest('[data-link-id]');
+      if (!row) return;
+      const item = state.links.find(l => l.id === row.dataset.linkId);
       if (!item) return;
-      if (btn.dataset.linkAction === 'copy') {
+
+      const actionEl = e.target.closest('[data-link-action]');
+      const action = actionEl ? actionEl.dataset.linkAction : 'select-form';
+
+      if (action === 'copy') {
         copyToClipboard(item.url, 'Link copiado');
-      } else if (btn.dataset.linkAction === 'remove') {
-        state.links.splice(idx, 1);
-        saveLinks();
-        renderLinksList();
-        populateScriptFilters();
-        renderScripts();
+      } else if (action === 'whatsapp') {
+        sendMachineLinkViaWhatsApp(item);
+      } else {
+        document.getElementById('linkFormPlan').value = item.plan;
+        document.getElementById('linkFormMachine').value = item.machine;
+        document.getElementById('linkFormUrl').value = item.url || '';
+        document.getElementById('linkFormUrl').focus();
       }
     });
 
     document.getElementById('rateEditPlan').addEventListener('change', loadRateEditorFields);
     document.getElementById('rateEditPayout').addEventListener('change', loadRateEditorFields);
-    document.getElementById('btnClearRates').addEventListener('click', clearRateTableValues);
+    document.getElementById('btnClearRates').addEventListener('click', handleClearRatesClick);
     document.getElementById('btnSaveSettingsRates').addEventListener('click', saveSettingsAndRates);
 
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
@@ -2082,7 +2432,7 @@
 
     document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
       backdrop.addEventListener('click', e => {
-        if (e.target === backdrop) backdrop.classList.remove('open');
+        if (e.target === backdrop) closeModal(backdrop.id);
       });
     });
   }
@@ -2094,7 +2444,7 @@
   populateScriptFilters();
   renderScripts();
   renderSimulation();
-  document.getElementById('headerLinksCount').textContent = String(state.links.length);
+  updateHeaderLinksBadge();
 })();
 </script>
 </body>
