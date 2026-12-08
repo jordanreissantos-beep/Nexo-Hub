@@ -1354,8 +1354,8 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
       adminUnlocked: false,
       adminPinHash: '',
       aiApiKey: '',
-      aiModelName: 'gemini-2.5-flash',
-      aiKeyStatus: 'unconfigured' // 'unconfigured' | 'valid' | 'invalid'
+      aiModelName: 'gemini-3.5-flash-lite',
+      aiKeyStatus: 'unconfigured'
     };
 
     // =========================================================================
@@ -1452,7 +1452,7 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
           ea: {
             promo: [2.57, 4.34, 7.02, 7.58, 8.39, 9.38, 10.38, 10.98, 11.38, 12.38, 12.86, 13.74, 13.76, 14.87, 15.51, 16.15, 16.79, 17.43, 18.07, 19.73, 20.37, 21.01],
             '0_3k': [3.38, 6.28, 12.30, 13.68, 16.03, 16.96, 17.66, 19.94, 21.20, 22.43, 23.58, 24.84, 25.28, 25.32, 26.44, 26.74, 28.24, 28.87, 29.87, 28.16, 28.80, 29.44],
-            '3k_6k': [2.72, 4.65, 8.82, 10.41, 11.07, 11.94, 12.62, 13.63, 14.48, 14.51, 14.71, 15.42, 15.51, 16.65, 17.59, 18.41, 19.91, 20.72, 21.05, 19.99, 20.63, 21.27],
+            '3k_6k': [2.72, 4.65, 8.82, 10.41, 11.07, 11.94, 12.62, 13.63, 14.48, 14.51, 14.71, 15.42, 15.51, 16.65, 17.59, 18.41, 19.91, 20.72, 21.72, 22.22, 22.72, 23.22],
             '6k_10k': [2.60, 4.53, 8.26, 9.57, 10.41, 11.43, 12.05, 12.92, 12.97, 13.02, 13.21, 13.92, 14.01, 16.09, 17.04, 17.94, 19.35, 20.08, 20.43, 19.15, 19.79, 20.43],
             '10k_30k': [2.50, 4.30, 7.69, 9.32, 10.33, 11.20, 11.98, 12.33, 12.39, 12.43, 12.64, 13.34, 13.42, 15.38, 16.33, 17.19, 18.24, 18.95, 19.41, 18.72, 19.36, 20.00],
             acima_30k: [2.48, 4.20, 7.64, 9.22, 9.89, 10.85, 11.97, 12.28, 12.33, 12.38, 12.58, 13.30, 13.38, 15.36, 16.31, 17.04, 18.54, 18.78, 19.23, 18.50, 19.14, 19.78]
@@ -1606,6 +1606,14 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
           'sem endereco',
           'sem endereço'
         ].includes(clean)
+      );
+    }
+
+    function isTextChatModel(name) {
+      const low = String(name || '').toLowerCase();
+      if (!low) return false;
+      return !['-tts', 'audio', 'image', 'imagen', 'embedding', 'live', 'veo', 'aqa'].some((bad) =>
+        low.includes(bad)
       );
     }
 
@@ -1909,28 +1917,28 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
 
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
-        const apiMsg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + resp.status);
+        const apiMsg = (data && data.error && data.error.message) || ('HTTP ' + resp.status);
         const err = new Error(apiMsg);
         err.status = resp.status;
         throw err;
       }
 
-      const text =
+      const candidateText =
         data &&
-        data.candidates &&
+        Array.isArray(data.candidates) &&
         data.candidates[0] &&
         data.candidates[0].content &&
-        data.candidates[0].content.parts &&
-        data.candidates[0].content.parts[0] &&
-        data.candidates[0].content.parts[0].text;
+        Array.isArray(data.candidates[0].content.parts)
+          ? data.candidates[0].content.parts.map((p) => p.text || '').join('').trim()
+          : '';
 
-      return text ? text.trim() : '';
+      return candidateText;
     }
 
     async function validateAndSaveAiKey(rawKey) {
       const key = String(rawKey || '').trim().replace(/^["']|["']$/g, '');
       if (!key) {
-        showToast('Cole a chave API antes de validar.');
+        showToast('Cole uma chave API do Google Gemini (AIza...) antes de validar.');
         return;
       }
 
@@ -1940,9 +1948,16 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         btn.textContent = 'Validando chave...';
       }
 
-      const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+      const candidateModels = [
+        'gemini-3.5-flash-lite',
+        'gemini-2.5-flash',
+        'gemini-2.0-flash',
+        'gemini-2.5-pro',
+        'gemini-1.5-flash'
+      ];
       let connectedModel = '';
       let lastErrorMsg = '';
+      let authErrorDetected = false;
 
       for (const modelName of candidateModels) {
         try {
@@ -1952,12 +1967,60 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
             break;
           }
         } catch (err) {
-          lastErrorMsg = err && err.message ? err.message : 'Erro de conexão';
+          const msg = err && err.message ? err.message : 'Erro de conexão';
+          const isModelNotFound = /is not found for api version|no longer available/i.test(msg);
+          if (!isModelNotFound || !lastErrorMsg) {
+            lastErrorMsg = msg;
+          }
           if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
-            if (String(lastErrorMsg).toLowerCase().includes('api key')) {
+            const low = String(msg).toLowerCase();
+            if (low.includes('api key') || low.includes('permission_denied') || low.includes('billing') || low.includes('leaked')) {
+              authErrorDetected = true;
               break;
             }
           }
+        }
+      }
+
+      if (!connectedModel && !authErrorDetected) {
+        try {
+          const listResp = await fetch(
+            'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key)
+          );
+          const listData = await listResp.json().catch(() => ({}));
+          if (!listResp.ok) {
+            lastErrorMsg = (listData && listData.error && listData.error.message) || ('HTTP ' + listResp.status);
+          } else if (Array.isArray(listData.models)) {
+            const supported = listData.models
+              .filter(
+                (m) =>
+                  Array.isArray(m.supportedGenerationMethods) &&
+                  m.supportedGenerationMethods.includes('generateContent')
+              )
+              .map((m) => String(m.name || '').replace(/^models\//, ''))
+              .filter(isTextChatModel);
+
+            const preferred =
+              supported.find((n) => n.includes('3.5-flash-lite')) ||
+              supported.find((n) => n.includes('flash-lite')) ||
+              supported.find((n) => n.includes('2.5-flash')) ||
+              supported.find((n) => n.includes('2.0-flash')) ||
+              supported.find((n) => n.includes('flash')) ||
+              supported[0];
+
+            if (preferred) {
+              try {
+                await callGeminiModel(key, preferred, 'Responda apenas: OK', 12, 0.1);
+                connectedModel = preferred;
+              } catch (err2) {
+                lastErrorMsg = (err2 && err2.message) || lastErrorMsg;
+              }
+            } else {
+              lastErrorMsg = 'Nenhum modelo compatível com texto foi encontrado para esta chave.';
+            }
+          }
+        } catch (e) {
+          // Mantém último erro conhecido
         }
       }
 
@@ -2011,8 +2074,14 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
           : '');
 
       const modelsToTry = Array.from(
-        new Set([state.aiModelName || 'gemini-2.5-flash', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'])
-      );
+        new Set([
+          'gemini-3.5-flash-lite',
+          state.aiModelName || 'gemini-3.5-flash-lite',
+          'gemini-2.5-flash',
+          'gemini-2.0-flash',
+          'gemini-1.5-flash'
+        ])
+      ).filter(isTextChatModel);
 
       for (const modelName of modelsToTry) {
         try {
@@ -2131,7 +2200,7 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
 
         const savedAiKey = localStorage.getItem(STORAGE_KEYS.aiApiKey) || '';
         const savedAiValid = localStorage.getItem(STORAGE_KEYS.aiKeyValid) || 'unconfigured';
-        const savedAiModel = localStorage.getItem('nexohub_ai_model_v4') || 'gemini-2.5-flash';
+        const savedAiModel = localStorage.getItem('nexohub_ai_model_v4') || 'gemini-3.5-flash-lite';
         state.aiApiKey = savedAiKey;
         state.aiModelName = savedAiModel;
         state.aiKeyStatus = savedAiKey ? savedAiValid : 'unconfigured';
@@ -2293,7 +2362,6 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
       const empresa = nomeFantasia || razaoSocial || empresaGeneric;
       if (!empresa && !cnpjDigits) return null;
 
-      // Decisor: busca no quadro societário da planilha, aba de sócios vinculada por CNPJ ou razão social (MEI)
       const rawSocioCol = pick([
         'decisor', 'socio', 'socios', 'nomesocio', 'quadrosocietario', 'qsa',
         'responsavel', 'proprietario', 'administrador', 'contato', 'titular'
@@ -2304,7 +2372,6 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         extractHumanDecisionMaker(linkedSocios, empresa) ||
         extractHumanDecisionMaker(razaoSocial, empresa);
 
-      // Telefone / Contato com validação DDD + número brasileiro
       const ddd1 = pick(['ddd1', 'ddd', 'dddtelefone1'], false);
       const tel1 = pick(['telefone1', 'telefone', 'dddtelefone1', 'whatsapp', 'celular', 'fone', 'tel', 'contatotel', 'cel']);
       const ddd2 = pick(['ddd2', 'dddtelefone2'], false);
@@ -2344,7 +2411,6 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
       }
       const telefone = Array.from(new Set(detectedContacts)).join(' • ');
 
-      // Segmento / CNAE
       const cnaeCode = pick(['cnae', 'cnaefiscal', 'codigocnae', 'cnaeprincipal'], false);
       const cnaeDesc = pick([
         'segmento', 'ramo', 'atividade', 'atividadeeconomica', 'atividadeprincipal',
@@ -2355,12 +2421,10 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         ? cnaeDesc + ' (' + cnaeCode + ')'
         : (cnaeDesc || (cnaeCode ? 'CNAE ' + cnaeCode : ''));
 
-      // Porte
       const rawPorte = pick(['porte', 'porteempresa', 'portedecadastro', 'enquadramento', 'tamanho', 'portedaempresa']);
       const natureza = pick(['natureza', 'naturezajuridica']);
       const porte = inferCompanyPorte(rawPorte, natureza, razaoSocial || empresa);
 
-      // Endereço Completo
       const endDireto = pick(['endereco', 'enderecocompleto', 'local', 'logradourocompleto', 'enderecoestabelecimento'], false);
       const tipoLog = pick(['tipologradouro', 'tipo'], false);
       const logradouro = pick(['logradouro', 'rua', 'avenida', 'nomelogradouro', 'endereco']);
@@ -2390,7 +2454,6 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         ? endDireto
         : partesEndereco.join(', ');
 
-      // Capital Social
       const rawCapital = pick(['capitalsocial', 'capital', 'valorcapital']);
       const capitalNum = parseFloat(
         String(rawCapital)
@@ -2711,7 +2774,6 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
       document.getElementById('kpi-hot').textContent = String(hotLeads.length);
       document.getElementById('kpi-won').textContent = String(wonLeads.length);
 
-      // Faixa superior de Leads Quentes
       const hotCard = document.getElementById('hot-leads-card');
       const hotStrip = document.getElementById('hot-leads-strip');
       if (hotLeads.length > 0) {
@@ -2740,7 +2802,6 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         hotStrip.innerHTML = '';
       }
 
-      // Filtros e Busca
       const query = (document.getElementById('search-leads').value || '').toLowerCase().trim();
       const stageFilter = document.getElementById('filter-stage').value;
 
@@ -3340,12 +3401,10 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
     }
 
     function bindAllEvents() {
-      // Abas principais
       document.querySelectorAll('.nav-tabs .nav-tab').forEach((btn) => {
         btn.addEventListener('click', () => switchMainTab(btn.dataset.tab));
       });
 
-      // Carteira: botões superiores
       document.getElementById('btn-new-lead').addEventListener('click', () => openLeadModal(null));
 
       document.getElementById('file-import-input').addEventListener('change', (e) => {
@@ -3408,7 +3467,6 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
       document.getElementById('btn-auto-hot').addEventListener('click', runSmartHotLeadAnalysis);
       document.getElementById('btn-auto-hot-strip').addEventListener('click', runSmartHotLeadAnalysis);
 
-      // Delegação de eventos na carteira
       document.getElementById('tab-carteira').addEventListener('click', async (e) => {
         const hotBtn = e.target.closest('[data-toggle-hot]');
         if (hotBtn) {
@@ -3515,7 +3573,6 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         }
       });
 
-      // Modal Lead
       document.getElementById('btn-close-lead-modal').addEventListener('click', closeLeadModal);
       document.getElementById('btn-cancel-lead-modal').addEventListener('click', closeLeadModal);
       document.getElementById('btn-lookup-cnpj').addEventListener('click', lookupSingleCnpjIntoForm);
@@ -3574,7 +3631,6 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         showToast(existing ? 'Lead atualizado!' : 'Lead adicionado à carteira!');
       });
 
-      // Simulador
       document.querySelectorAll('.prazo-tab').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.simPrazo = btn.dataset.prazo || 'd0';
@@ -3611,7 +3667,6 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         openWhatsAppWithText(focusedLead ? focusedLead.telefone : '', buildSimulationShareText());
       });
 
-      // Playbook Comercial
       document.getElementById('btn-clear-focus').addEventListener('click', () => {
         state.focusedLeadId = null;
         renderPlaybook();
@@ -3680,7 +3735,6 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         }
       });
 
-      // Assistente IA Modal
       const aiModal = document.getElementById('modal-ai');
       document.getElementById('btn-open-ai').addEventListener('click', () => {
         updateAiKeyVisualStatus();
@@ -3721,7 +3775,6 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         sendAiMessage(val);
       });
 
-      // Usuário & Administração
       document.getElementById('btn-open-user-switcher').addEventListener('click', openUserSwitcherModal);
       document.getElementById('btn-switch-user-tab').addEventListener('click', openUserSwitcherModal);
       document.getElementById('btn-close-users-modal').addEventListener('click', () => {
