@@ -904,6 +904,7 @@
           <input type="search" class="input" id="search-leads" placeholder="Buscar empresa, decisor, CNPJ, telefone ou bairro..." />
           <select class="select" id="filter-stage">
             <option value="ALL">Todas as etapas do funil</option>
+            <option value="Mapeado">Mapeado</option>
             <option value="Prospecção">Prospecção</option>
             <option value="Qualificação">Qualificação</option>
             <option value="Proposta">Proposta</option>
@@ -1052,6 +1053,7 @@
         </div>
 
         <div class="stage-pills" id="playbook-stages">
+          <button type="button" class="stage-pill" data-stage="Mapeado">0. Mapeado</button>
           <button type="button" class="stage-pill active" data-stage="Prospecção">1. Prospecção</button>
           <button type="button" class="stage-pill" data-stage="Qualificação">2. Qualificação</button>
           <button type="button" class="stage-pill" data-stage="Proposta">3. Proposta</button>
@@ -1238,6 +1240,7 @@
           <div class="field-group">
             <label class="field-label" for="l-etapa">Etapa do Funil</label>
             <select class="select" id="l-etapa">
+              <option value="Mapeado">Mapeado</option>
               <option value="Prospecção">Prospecção</option>
               <option value="Qualificação">Qualificação</option>
               <option value="Proposta">Proposta</option>
@@ -1332,6 +1335,7 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
     };
 
     const FUNNEL_STAGES = [
+      'Mapeado',
       'Prospecção',
       'Qualificação',
       'Proposta',
@@ -2559,7 +2563,7 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         porte: porte || '',
         endereco: endereco || '',
         tpv: capitalNum,
-        etapa: 'Prospecção',
+        etapa: 'Mapeado',
         quente: false,
         hotReason: '',
         obs: obs || '',
@@ -2620,7 +2624,7 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         dataRows.forEach((row) => {
           const lead = normalizeLeadRecord(row, sociosByCnpj);
           if (lead) {
-            lead.etapa = 'Prospecção';
+            lead.etapa = 'Mapeado';
             imported.push(lead);
           }
         });
@@ -2633,7 +2637,7 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         state.leads = [...imported, ...state.leads];
         refreshAllViews();
         await pushAllToFirebase();
-        showToast(imported.length + ' lead(s) importado(s) na etapa Prospecção.');
+        showToast(imported.length + ' lead(s) importado(s) na etapa Mapeado.');
 
         const needsEnrich = imported.some((l) => {
           const digits = String(l.cnpj || '').replace(/\D/g, '');
@@ -3230,6 +3234,16 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         : '';
 
       const scriptsByStage = {
+        Mapeado: [
+          {
+            title: 'Validação de Dados & Preparação (Antes do 1º Contato)',
+            body:
+              'Checklist antes de abordar a ' + empresaNome + ':\n' +
+              '• Conferir CNPJ, segmento' + (segmentoTxt ? ' (' + focusedLead.segmento + ')' : '') + ' e endereço\n' +
+              '• Validar WhatsApp ativo do decisor' + (firstName ? ' (' + firstName + ')' : '') + '\n' +
+              '• Definir gancho principal (recebimento Na Hora D0, 1 Dia Útil ou Pix 0,00%) e mover para Prospecção ao iniciar contato.'
+          }
+        ],
         Prospecção: [
           {
             title: 'Abordagem Direta WhatsApp (Foco em Margem & Prazo)',
@@ -3515,7 +3529,7 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
           l.telefone || '',
           l.endereco || '',
           l.tpv || 0,
-          l.etapa || 'Prospecção',
+          l.etapa || 'Mapeado',
           l.quente ? 'Sim' : 'Não'
         ]);
         const csv = [headers, ...rows]
