@@ -283,7 +283,7 @@
       color: var(--accent-amber);
     }
 
-    /* AI Status Indicator inside Admin */
+    /* AI & Firebase Status Indicator inside Admin */
     .ai-key-status-box {
       display: flex;
       align-items: center;
@@ -1129,7 +1129,10 @@
 
           <!-- 2. Firebase -->
           <h3 class="card-title" style="font-size:0.86rem;margin-bottom:8px;">2. Conexão Firebase Realtime Database</h3>
-          <p class="card-subtitle" id="firebase-status-text" style="margin-bottom:8px;">Conectado ao banco padrão em tempo real.</p>
+          <div class="ai-key-status-box" id="firebase-status-box">
+            <span class="ai-status-dot"></span>
+            <span id="firebase-status-text">Verificando conexão com o Firebase Realtime Database...</span>
+          </div>
           <div class="field-group">
             <label class="field-label" for="firebase-url-input">URL do Realtime Database</label>
             <input type="text" class="input" id="firebase-url-input" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
@@ -1350,6 +1353,8 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
       simPrazo: 'd0',
       firebaseUrl: DEFAULT_FIREBASE_URL,
       firebaseConnected: false,
+      firebaseStatus: 'connecting',
+      firebaseErrorDetail: '',
       firebasePollTimer: null,
       adminUnlocked: false,
       adminPinHash: '',
@@ -2107,20 +2112,48 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
     // =========================================================================
     // 5. PERSISTÊNCIA LOCAL & SINCRONIZAÇÃO EM TEMPO REAL (FIREBASE RTDB)
     // =========================================================================
-    function updateSyncIndicator(online) {
+    function updateSyncIndicator(online, errorDetail = '') {
       state.firebaseConnected = Boolean(online);
-      const pill = document.getElementById('sync-pill');
-      const statusText = document.getElementById('firebase-status-text');
-      if (pill) {
-        pill.classList.toggle('online', online);
-        pill.title = online
-          ? 'Conectado ao Firebase Realtime Database'
-          : 'Modo local (sem conexão com nuvem)';
+      if (online) {
+        state.firebaseStatus = 'valid';
+        state.firebaseErrorDetail = '';
+      } else if (!state.firebaseUrl) {
+        state.firebaseStatus = 'unconfigured';
+        state.firebaseErrorDetail = '';
+      } else {
+        state.firebaseStatus = 'invalid';
+        state.firebaseErrorDetail = errorDetail || '';
       }
-      if (statusText) {
-        statusText.textContent = online
-          ? 'Sincronizado em tempo real com: ' + state.firebaseUrl
-          : 'Desconectado (usando armazenamento local do navegador).';
+
+      const pill = document.getElementById('sync-pill');
+      const statusBox = document.getElementById('firebase-status-box');
+      const statusText = document.getElementById('firebase-status-text');
+
+      if (pill) {
+        pill.classList.toggle('online', state.firebaseStatus === 'valid');
+        pill.title =
+          state.firebaseStatus === 'valid'
+            ? 'Firebase ativo e sincronizado em tempo real'
+            : state.firebaseStatus === 'invalid'
+            ? 'Firebase desconectado ou sem resposta (' + (state.firebaseErrorDetail || 'verifique URL/regras') + ')'
+            : 'Firebase não configurado (modo local)';
+      }
+
+      if (statusBox && statusText) {
+        statusBox.classList.remove('valid', 'invalid');
+        if (state.firebaseStatus === 'valid') {
+          statusBox.classList.add('valid');
+          statusText.textContent = '✓ Firebase ativo e sincronizado (' + state.firebaseUrl + ')';
+        } else if (state.firebaseStatus === 'invalid') {
+          statusBox.classList.add('invalid');
+          statusText.textContent =
+            '✕ Firebase não está funcionando' +
+            (state.firebaseErrorDetail ? ' (' + state.firebaseErrorDetail + ')' : ' — Verifique a URL ou as regras do Realtime Database');
+        } else if (state.firebaseStatus === 'connecting') {
+          statusText.textContent = 'Conectando ao Firebase Realtime Database...';
+        } else {
+          statusText.textContent = 'Firebase não configurado (usando armazenamento local do navegador)';
+        }
       }
     }
 
@@ -2139,8 +2172,8 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         }
       }
 
-      const match = raw.match(/https?:\/\/[a-zA-Z0-9.-]+firebaseio\.com/);
-      if (match) return match[0];
+      const match = raw.match(/https?:\/\/[a-zA-Z0-9.-]+(?:firebaseio\.com|firebasedatabase\.app)/i);
+      if (match) return match[0].replace(/\/+$/, '');
       return raw.replace(/\/+$/, '');
     }
 
@@ -2182,8 +2215,14 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
 
     function loadLocalState() {
       try {
-        localStorage.removeItem(STORAGE_KEYS.leads);
-        state.leads = [];
+        const rawLeads = localStorage.getItem(STORAGE_KEYS.leads);
+        if (rawLeads) {
+          const parsedLeads = JSON.parse(rawLeads);
+          if (Array.isArray(parsedLeads)) {
+            state.leads = parsedLeads.filter(Boolean).map(sanitizeLeadObject);
+          }
+        }
+
         const rawUsers = localStorage.getItem(STORAGE_KEYS.users);
         if (rawUsers) {
           const parsedUsers = JSON.parse(rawUsers);
@@ -2210,16 +2249,29 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
     }
 
     async function pullFromFirebase() {
-      if (!state.firebaseUrl) return;
+      if (!state.firebaseUrl) {
+        updateSyncIndicator(false);
+        return false;
+      }
       try {
-        const resp = await fetch(state.firebaseUrl + '/nexohub_v1.json');
+        const resp = await fetch(state.firebaseUrl + '/nexohub_v1.json', { cache: 'no-store' });
         if (!resp.ok) {
-          updateSyncIndicator(false);
-          return;
+          updateSyncIndicator(false, 'Erro HTTP ' + resp.status);
+          return false;
         }
         const data = await resp.json();
+        if (data && typeof data === 'object' && typeof data.error === 'string') {
+          updateSyncIndicator(false, data.error);
+          return false;
+        }
+
         updateSyncIndicator(true);
-        if (!data || typeof data !== 'object') return;
+        if (!data || typeof data !== 'object') {
+          if (state.leads.length > 0 || state.users.length > 0) {
+            await pushAllToFirebase();
+          }
+          return true;
+        }
 
         if (Array.isArray(data.users) && data.users.length) {
           state.users = data.users;
@@ -2228,23 +2280,35 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
           }
         }
 
-        if (state.leads.length > 0 && data.leads && typeof data.leads === 'object') {
+        if (data.leads && typeof data.leads === 'object') {
           const cloudLeads = Object.values(data.leads)
             .filter(Boolean)
-            .map(sanitizeLeadObject);
+            .map(sanitizeLeadObject)
+            .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
           state.leads = cloudLeads;
+        } else if (data.leads === null || data.leads === undefined) {
+          if (state.leads.length > 0) {
+            await pushAllToFirebase();
+          } else {
+            state.leads = [];
+          }
         }
 
         saveLocalState();
         refreshAllViews();
+        return true;
       } catch (e) {
-        updateSyncIndicator(false);
+        updateSyncIndicator(false, e && e.message ? e.message : 'Falha de conexão');
+        return false;
       }
     }
 
     async function pushAllToFirebase() {
       saveLocalState();
-      if (!state.firebaseUrl) return;
+      if (!state.firebaseUrl) {
+        updateSyncIndicator(false);
+        return false;
+      }
       try {
         const leadsMap = {};
         state.leads.forEach((l) => {
@@ -2259,9 +2323,16 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
             updatedAt: Date.now()
           })
         });
-        updateSyncIndicator(resp.ok);
+        const resData = await resp.json().catch(() => ({}));
+        if (!resp.ok || (resData && typeof resData.error === 'string')) {
+          updateSyncIndicator(false, (resData && resData.error) || ('Erro HTTP ' + resp.status));
+          return false;
+        }
+        updateSyncIndicator(true);
+        return true;
       } catch (e) {
-        updateSyncIndicator(false);
+        updateSyncIndicator(false, e && e.message ? e.message : 'Falha de conexão');
+        return false;
       }
     }
 
@@ -2274,9 +2345,14 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(lead)
         });
-        updateSyncIndicator(resp.ok);
+        const resData = await resp.json().catch(() => ({}));
+        if (!resp.ok || (resData && typeof resData.error === 'string')) {
+          updateSyncIndicator(false, (resData && resData.error) || ('Erro HTTP ' + resp.status));
+        } else {
+          updateSyncIndicator(true);
+        }
       } catch (e) {
-        updateSyncIndicator(false);
+        updateSyncIndicator(false, e && e.message ? e.message : 'Falha de conexão');
       }
     }
 
@@ -2284,11 +2360,16 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
       saveLocalState();
       if (!state.firebaseUrl || !leadId) return;
       try {
-        await fetch(state.firebaseUrl + '/nexohub_v1/leads/' + encodeURIComponent(leadId) + '.json', {
+        const resp = await fetch(state.firebaseUrl + '/nexohub_v1/leads/' + encodeURIComponent(leadId) + '.json', {
           method: 'DELETE'
         });
+        if (!resp.ok) {
+          updateSyncIndicator(false, 'Erro HTTP ' + resp.status);
+        } else {
+          updateSyncIndicator(true);
+        }
       } catch (e) {
-        // Ignora erro de rede
+        updateSyncIndicator(false, e && e.message ? e.message : 'Falha de conexão');
       }
     }
 
@@ -2296,9 +2377,11 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
       const clean = normalizeFirebaseBaseUrl(url);
       if (!clean) return;
       state.firebaseUrl = clean;
+      state.firebaseStatus = 'connecting';
       localStorage.setItem(STORAGE_KEYS.firebaseUrl, clean);
       const inputEl = document.getElementById('firebase-url-input');
       if (inputEl) inputEl.value = clean;
+      updateSyncIndicator(false);
 
       pullFromFirebase();
       clearInterval(state.firebasePollTimer);
@@ -3306,6 +3389,7 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         unlockedView.classList.remove('hidden');
         const cleanFbInput = normalizeFirebaseBaseUrl(state.firebaseUrl) || DEFAULT_FIREBASE_URL;
         document.getElementById('firebase-url-input').value = cleanFbInput;
+        updateSyncIndicator(state.firebaseConnected, state.firebaseErrorDetail);
         updateAiKeyVisualStatus();
       } else {
         lockBadge.textContent = 'Bloqueado';
@@ -3836,17 +3920,35 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         showToast('PIN atualizado!');
       });
 
-      document.getElementById('btn-connect-firebase').addEventListener('click', () => {
+      document.getElementById('btn-connect-firebase').addEventListener('click', async () => {
         const rawUrl = document.getElementById('firebase-url-input').value.trim();
         const url = normalizeFirebaseBaseUrl(rawUrl);
         if (!url) {
           showToast('Cole a URL do Firebase Realtime Database.');
           return;
         }
+        const btn = document.getElementById('btn-connect-firebase');
+        btn.disabled = true;
+        btn.textContent = 'Conectando...';
+
         document.getElementById('firebase-url-input').value = url;
-        startFirebaseSync(url);
-        pushAllToFirebase();
-        showToast('Conectando ao Firebase...');
+        state.firebaseUrl = url;
+        state.firebaseStatus = 'connecting';
+        localStorage.setItem(STORAGE_KEYS.firebaseUrl, url);
+        updateSyncIndicator(false);
+
+        const ok = await pullFromFirebase();
+        clearInterval(state.firebasePollTimer);
+        state.firebasePollTimer = setInterval(pullFromFirebase, 12000);
+
+        btn.disabled = false;
+        btn.textContent = 'Conectar Firebase';
+
+        if (ok) {
+          showToast('Firebase conectado e sincronizado!');
+        } else {
+          showToast('Falha ao conectar ao Firebase: ' + (state.firebaseErrorDetail || 'verifique URL e regras'));
+        }
       });
 
       document.getElementById('btn-copy-connected-link').addEventListener('click', () => {
