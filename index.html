@@ -1354,6 +1354,7 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
       adminUnlocked: false,
       adminPinHash: '',
       aiApiKey: '',
+      aiModelName: 'gemini-2.5-flash',
       aiKeyStatus: 'unconfigured' // 'unconfigured' | 'valid' | 'invalid'
     };
 
@@ -1743,8 +1744,6 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
           .normalize('NFD')
           .replace(/[\u0300-\u036f]/g, '');
 
-        // Se a razão social contém nome de pessoa (ex.: "70.378.085 ADNILSON BISPO DE OLIVEIRA"), extrai a pessoa;
-        // se o nome da empresa for apenas um estabelecimento comercial, não considera como pessoa.
         if (cleanCompany && normFormatted === cleanCompany) {
           const looksLikeEstablishment = cleanCompany
             .split(/\s+/)
@@ -1873,10 +1872,10 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         box.classList.remove('valid', 'invalid');
         if (state.aiKeyStatus === 'valid' && state.aiApiKey) {
           box.classList.add('valid');
-          label.textContent = '✓ Chave de IA ativa e validada — Assistente e Playbook operando com IA real';
+          label.textContent = '✓ Chave de IA ativa e validada (' + state.aiModelName + ') — Pronta para uso';
         } else if (state.aiKeyStatus === 'invalid') {
           box.classList.add('invalid');
-          label.textContent = '✕ Chave de IA inválida ou sem permissão — Verifique e valide novamente';
+          label.textContent = '✕ Chave de IA rejeitada pela API — Confira a chave ou o projeto no Google AI Studio';
         } else {
           label.textContent = 'Chave de IA não configurada (usando motor consultivo local)';
         }
@@ -1884,13 +1883,52 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
 
       if (modalSub) {
         modalSub.textContent = state.aiKeyStatus === 'valid' && state.aiApiKey
-          ? '🟢 IA Conectada • Apoio estratégico em planos Ton, taxas e etapas de vendas'
+          ? '🟢 IA Conectada (' + state.aiModelName + ') • Apoio estratégico em planos Ton, taxas e vendas'
           : 'Apoio estratégico em planos Ton, taxas e etapas de vendas';
       }
     }
 
+    async function callGeminiModel(apiKey, modelName, promptText, maxTokens = 520, temperature = 0.65) {
+      const endpoint =
+        'https://generativelanguage.googleapis.com/v1beta/models/' +
+        encodeURIComponent(modelName) +
+        ':generateContent?key=' +
+        encodeURIComponent(apiKey);
+
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            temperature,
+            maxOutputTokens: maxTokens
+          }
+        })
+      });
+
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const apiMsg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + resp.status);
+        const err = new Error(apiMsg);
+        err.status = resp.status;
+        throw err;
+      }
+
+      const text =
+        data &&
+        data.candidates &&
+        data.candidates[0] &&
+        data.candidates[0].content &&
+        data.candidates[0].content.parts &&
+        data.candidates[0].content.parts[0] &&
+        data.candidates[0].content.parts[0].text;
+
+      return text ? text.trim() : '';
+    }
+
     async function validateAndSaveAiKey(rawKey) {
-      const key = String(rawKey || '').trim();
+      const key = String(rawKey || '').trim().replace(/^["']|["']$/g, '');
       if (!key) {
         showToast('Cole a chave API antes de validar.');
         return;
@@ -1902,41 +1940,48 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         btn.textContent = 'Validando chave...';
       }
 
-      try {
-        const endpoint =
-          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' +
-          encodeURIComponent(key);
-        const resp = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: 'Responda apenas: OK' }] }],
-            generationConfig: { maxOutputTokens: 8 }
-          })
-        });
+      const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+      let connectedModel = '';
+      let lastErrorMsg = '';
 
-        if (!resp.ok) {
-          throw new Error('HTTP ' + resp.status);
+      for (const modelName of candidateModels) {
+        try {
+          const reply = await callGeminiModel(key, modelName, 'Responda apenas: OK', 12, 0.1);
+          if (reply !== undefined) {
+            connectedModel = modelName;
+            break;
+          }
+        } catch (err) {
+          lastErrorMsg = err && err.message ? err.message : 'Erro de conexão';
+          if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
+            if (String(lastErrorMsg).toLowerCase().includes('api key')) {
+              break;
+            }
+          }
         }
+      }
 
+      if (connectedModel) {
         state.aiApiKey = key;
+        state.aiModelName = connectedModel;
         state.aiKeyStatus = 'valid';
         localStorage.setItem(STORAGE_KEYS.aiApiKey, key);
         localStorage.setItem(STORAGE_KEYS.aiKeyValid, 'valid');
+        localStorage.setItem('nexohub_ai_model_v4', connectedModel);
         updateAiKeyVisualStatus();
-        showToast('Chave de IA validada e ativada com sucesso!');
-      } catch (err) {
+        showToast('IA conectada e validada (' + connectedModel + ')!');
+      } else {
         state.aiApiKey = key;
         state.aiKeyStatus = 'invalid';
         localStorage.setItem(STORAGE_KEYS.aiApiKey, key);
         localStorage.setItem(STORAGE_KEYS.aiKeyValid, 'invalid');
         updateAiKeyVisualStatus();
-        showToast('Falha ao validar a chave de IA. Confira se a chave está ativa.');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = 'Salvar e Validar Chave IA';
-        }
+        showToast('Falha na IA: ' + (lastErrorMsg || 'verifique a chave no Google AI Studio'));
+      }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Salvar e Validar Chave IA';
       }
     }
 
@@ -1965,39 +2010,29 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
               : 'Como o decisor não foi identificado, use uma saudação natural sem inventar nome e sem repetir o nome da empresa como se fosse pessoa.')
           : '');
 
-      try {
-        const endpoint =
-          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' +
-          encodeURIComponent(state.aiApiKey);
-        const resp = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [
-              {
-                parts: [{ text: systemContext + '\n\nSolicitação do consultor:\n' + userPrompt }]
-              }
-            ],
-            generationConfig: {
-              temperature: 0.65,
-              maxOutputTokens: 520
-            }
-          })
-        });
-        if (!resp.ok) return fallback;
-        const data = await resp.json();
-        const text =
-          data &&
-          data.candidates &&
-          data.candidates[0] &&
-          data.candidates[0].content &&
-          data.candidates[0].content.parts &&
-          data.candidates[0].content.parts[0] &&
-          data.candidates[0].content.parts[0].text;
-        return text ? text.trim() : fallback;
-      } catch (e) {
-        return fallback;
+      const modelsToTry = Array.from(
+        new Set([state.aiModelName || 'gemini-2.5-flash', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'])
+      );
+
+      for (const modelName of modelsToTry) {
+        try {
+          const text = await callGeminiModel(
+            state.aiApiKey,
+            modelName,
+            systemContext + '\n\nSolicitação do consultor:\n' + userPrompt,
+            520,
+            0.65
+          );
+          if (text) {
+            state.aiModelName = modelName;
+            return text;
+          }
+        } catch (e) {
+          // Tenta próximo modelo compatível antes de cair no motor local
+        }
       }
+
+      return fallback;
     }
 
     // =========================================================================
@@ -2021,8 +2056,20 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
     }
 
     function normalizeFirebaseBaseUrl(url) {
-      const raw = String(url || '').trim();
+      let raw = String(url || '').trim();
       if (!raw) return '';
+
+      if (!/^https?:\/\//i.test(raw) && /^[A-Za-z0-9+/=_-]{20,}$/.test(raw)) {
+        try {
+          const decoded = atob(raw.replace(/-/g, '+').replace(/_/g, '/'));
+          if (/^https?:\/\//i.test(decoded)) {
+            raw = decoded.trim();
+          }
+        } catch (e) {
+          // Mantém valor original
+        }
+      }
+
       const match = raw.match(/https?:\/\/[a-zA-Z0-9.-]+firebaseio\.com/);
       if (match) return match[0];
       return raw.replace(/\/+$/, '');
@@ -2044,7 +2091,11 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
       }
       const saved = localStorage.getItem(STORAGE_KEYS.firebaseUrl);
       if (saved && saved.trim()) {
-        return normalizeFirebaseBaseUrl(saved);
+        const cleanSaved = normalizeFirebaseBaseUrl(saved);
+        if (cleanSaved) {
+          localStorage.setItem(STORAGE_KEYS.firebaseUrl, cleanSaved);
+          return cleanSaved;
+        }
       }
       localStorage.setItem(STORAGE_KEYS.firebaseUrl, DEFAULT_FIREBASE_URL);
       return DEFAULT_FIREBASE_URL;
@@ -2080,7 +2131,9 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
 
         const savedAiKey = localStorage.getItem(STORAGE_KEYS.aiApiKey) || '';
         const savedAiValid = localStorage.getItem(STORAGE_KEYS.aiKeyValid) || 'unconfigured';
+        const savedAiModel = localStorage.getItem('nexohub_ai_model_v4') || 'gemini-2.5-flash';
         state.aiApiKey = savedAiKey;
+        state.aiModelName = savedAiModel;
         state.aiKeyStatus = savedAiKey ? savedAiValid : 'unconfigured';
       } catch (e) {
         state.adminPinHash = hashPinSync('1234');
@@ -3190,7 +3243,8 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
         lockBadge.classList.add('hot');
         lockedView.classList.add('hidden');
         unlockedView.classList.remove('hidden');
-        document.getElementById('firebase-url-input').value = state.firebaseUrl;
+        const cleanFbInput = normalizeFirebaseBaseUrl(state.firebaseUrl) || DEFAULT_FIREBASE_URL;
+        document.getElementById('firebase-url-input').value = cleanFbInput;
         updateAiKeyVisualStatus();
       } else {
         lockBadge.textContent = 'Bloqueado';
@@ -3730,11 +3784,13 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
       });
 
       document.getElementById('btn-connect-firebase').addEventListener('click', () => {
-        const url = document.getElementById('firebase-url-input').value.trim();
+        const rawUrl = document.getElementById('firebase-url-input').value.trim();
+        const url = normalizeFirebaseBaseUrl(rawUrl);
         if (!url) {
           showToast('Cole a URL do Firebase Realtime Database.');
           return;
         }
+        document.getElementById('firebase-url-input').value = url;
         startFirebaseSync(url);
         pushAllToFirebase();
         showToast('Conectando ao Firebase...');
@@ -3742,7 +3798,8 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
 
       document.getElementById('btn-copy-connected-link').addEventListener('click', () => {
         const base = window.location.href.split('?')[0];
-        const shareUrl = base + '?fb=' + encodeURIComponent(state.firebaseUrl);
+        const cleanFb = normalizeFirebaseBaseUrl(state.firebaseUrl) || DEFAULT_FIREBASE_URL;
+        const shareUrl = base + '?fb=' + encodeURIComponent(cleanFb);
         if (navigator.clipboard) {
           navigator.clipboard.writeText(shareUrl);
           showToast('Link sincronizado copiado!');
