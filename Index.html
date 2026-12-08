@@ -1,0 +1,4492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Nexo Hub — CRM &amp; Inteligência Comercial</title>
+  <style>
+    /* =======================================================================
+     * DESIGN TOKENS — PALETA "PREMIUM EXECUTIVA"
+     * ======================================================================= */
+    :root {
+      --bg-canvas: #F8F8F6;
+      --bg-surface: #FFFFFF;
+      --bg-stone: #F1EFEA;
+      --border-stone: #E2E5E9;
+      --border-strong: #CBD2D9;
+      --text-graphite: #1A202C;
+      --text-muted: #4A5568;
+      --text-subtle: #64748B;
+      --navy-primary: #1E3A5F;
+      --navy-hover: #152B47;
+      --navy-tint: #EDF2F7;
+      --slate-secondary: #334155;
+      --champagne: #B48A5A;
+      --champagne-dark: #8C673B;
+      --champagne-tint: #F8F3EC;
+      --success-bg: #ECFDF5;
+      --success-text: #065F46;
+      --success-border: #A7F3D0;
+      --error-bg: #FEF2F2;
+      --error-text: #991B1B;
+      --error-border: #FECACA;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 1px 3px rgba(26, 32, 44, 0.05), 0 6px 16px -8px rgba(30, 58, 95, 0.08);
+      --shadow-float: 0 14px 32px -8px rgba(26, 32, 44, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-graphite);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    @media (min-width: 640px) {
+      .container { padding: 0 24px; }
+    }
+
+    /* =======================================================================
+     * CABEÇALHO & NAVEGAÇÃO
+     * ======================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-stone);
+    }
+
+    .header-top {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--navy-primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-graphite);
+    }
+
+    .brand-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--champagne-tint);
+      color: var(--champagne-dark);
+      border: 1px solid rgba(180, 138, 90, 0.3);
+    }
+
+    .brand-sub {
+      margin: 1px 0 0;
+      font-size: 0.74rem;
+      color: var(--text-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sync-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg-stone);
+      color: var(--text-muted);
+      border: 1px solid var(--border-stone);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sync-pill.live {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+    }
+
+    .sync-pill.error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border-color: var(--error-border);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94A3B8;
+      display: inline-block;
+    }
+
+    .sync-pill.live .sync-dot { background: #10B981; }
+    .sync-pill.error .sync-dot { background: #EF4444; }
+
+    .user-pill-select {
+      appearance: none;
+      background: var(--bg-stone);
+      border: 1px solid var(--border-stone);
+      color: var(--text-graphite);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 999px;
+      max-width: 140px;
+      cursor: pointer;
+    }
+
+    .nav-bar {
+      border-top: 1px solid var(--border-stone);
+      background: var(--bg-stone);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-bar::-webkit-scrollbar { display: none; }
+
+    .nav-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 0;
+      min-width: max-content;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .tab-btn.active {
+      background: var(--navy-primary);
+      color: #FFFFFF;
+    }
+
+    /* =======================================================================
+     * LAYOUT & SUPERFÍCIES
+     * ======================================================================= */
+    .main-content {
+      flex: 1;
+      padding: 18px 0 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-stone);
+      border-radius: var(--radius-lg);
+      padding: 13px 15px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      margin: 0;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+    }
+
+    .kpi-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--champagne-tint);
+      color: var(--champagne-dark);
+    }
+
+    .kpi-badge.live {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .kpi-badge.error {
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .kpi-value {
+      margin: 5px 0 2px;
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--text-graphite);
+      letter-spacing: -0.015em;
+    }
+
+    .kpi-value.navy { color: var(--navy-primary); }
+
+    .kpi-foot {
+      margin: 0;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-stone);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .panel-card { padding: 20px; }
+    }
+
+    .sub-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-stone);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .section-head {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-graphite);
+    }
+
+    .section-desc {
+      margin: 2px 0 0;
+      font-size: 0.77rem;
+      color: var(--text-subtle);
+    }
+
+    /* =======================================================================
+     * CONTROLES & FORMULÁRIOS
+     * ======================================================================= */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-stone);
+      background: var(--bg-surface);
+      color: var(--text-graphite);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 600;
+      padding: 9px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--navy-primary);
+      border-color: var(--navy-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-tint {
+      background: var(--navy-tint);
+      border-color: rgba(30, 58, 95, 0.2);
+      color: var(--navy-primary);
+    }
+
+    .btn-champagne {
+      background: var(--champagne-tint);
+      border-color: rgba(180, 138, 90, 0.35);
+      color: var(--champagne-dark);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.75rem;
+      border-radius: 9px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--text-graphite);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-stone);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--navy-primary);
+    }
+
+    .textarea {
+      resize: vertical;
+      line-height: 1.48;
+    }
+
+    /* =======================================================================
+     * CARTÕES DE LEADS, LEADS QUENTES, SIMULADOR E OBJEÇÕES
+     * ======================================================================= */
+    .leads-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lead-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-stone);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .lead-card.is-active {
+      background: #F4F7FA;
+      border-color: rgba(30, 58, 95, 0.45);
+    }
+
+    .lead-card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .lead-card-header {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+    }
+
+    .lead-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .lead-company {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-graphite);
+    }
+
+    .badge-focus {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--navy-primary);
+      color: #FFFFFF;
+    }
+
+    .badge-cnpj {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-stone);
+      color: var(--text-muted);
+    }
+
+    .heat-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .heat-badge.max {
+      background: #FDF2EC;
+      color: #9A3412;
+      border: 1px solid rgba(154, 52, 18, 0.25);
+    }
+
+    .heat-badge.good {
+      background: var(--champagne-tint);
+      color: var(--champagne-dark);
+      border: 1px solid rgba(180, 138, 90, 0.32);
+    }
+
+    .heat-badge.warm {
+      background: var(--navy-tint);
+      color: var(--navy-primary);
+      border: 1px solid rgba(30, 58, 95, 0.2);
+    }
+
+    .hot-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-stone);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 680px) {
+      .hot-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .lead-details-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-stone);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    @media (min-width: 640px) {
+      .lead-details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 960px) {
+      .lead-details-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .lead-detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .lead-detail-item.span-wide { grid-column: 1 / -1; }
+
+    @media (min-width: 960px) {
+      .lead-detail-item.span-wide { grid-column: span 2; }
+    }
+
+    .detail-key {
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+    }
+
+    .detail-val {
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--text-graphite);
+      word-break: break-word;
+    }
+
+    .detail-val.decision-maker { color: var(--navy-primary); }
+    .detail-val.muted-val { color: var(--text-subtle); font-weight: 500; }
+
+    .lead-notes-strip {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: var(--bg-stone);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+
+    .lead-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .segmented-tabs {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--bg-stone);
+      border: 1px solid var(--border-stone);
+      border-radius: 11px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .seg-btn.active {
+      background: var(--navy-primary);
+      color: #FFFFFF;
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    @media (min-width: 960px) {
+      .sim-layout {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+      }
+    }
+
+    .sim-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-stone);
+      border-radius: 10px;
+      padding: 11px;
+    }
+
+    .metric-box-label {
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+    }
+
+    .metric-box-val {
+      margin: 4px 0 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-graphite);
+    }
+
+    .metric-box-val.highlight { color: var(--navy-primary); }
+
+    .table-scroll {
+      max-height: 280px;
+      overflow-y: auto;
+      border: 1px solid var(--border-stone);
+      border-radius: 10px;
+      background: var(--bg-surface);
+    }
+
+    .rates-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.77rem;
+    }
+
+    .rates-table th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-stone);
+      color: var(--text-muted);
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-stone);
+    }
+
+    .rates-table th.num, .rates-table td.num { text-align: right; }
+
+    .rates-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-stone);
+      color: var(--text-graphite);
+    }
+
+    .rates-table tr.selected-row {
+      background: var(--navy-tint);
+      font-weight: 700;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    @media (min-width: 920px) {
+      .split-grid {
+        grid-template-columns: 0.9fr 1.1fr;
+        align-items: start;
+      }
+    }
+
+    .obj-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-stone);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(26, 32, 44, 0.38);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .ai-drawer {
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-stone);
+      box-shadow: var(--shadow-float);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      left: 16px;
+      z-index: 60;
+      background: var(--navy-primary);
+      color: #FFFFFF;
+      padding: 11px 14px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-float);
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .toast {
+        left: auto;
+        max-width: 440px;
+      }
+    }
+
+    .toast-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: none;
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      color: var(--text-graphite);
+    }
+
+    .empty-state p {
+      margin: 0 auto;
+      max-width: 460px;
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+    }
+
+    .status-box {
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 0.79rem;
+      border: 1px solid var(--border-stone);
+      background: var(--navy-tint);
+      color: var(--navy-primary);
+    }
+
+    .status-box.success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .status-box.error {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .confirm-strip {
+      background: var(--bg-stone);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.78rem;
+    }
+
+    @media (min-width: 640px) {
+      .confirm-strip {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .app-footer {
+      border-top: 1px solid var(--border-stone);
+      background: var(--bg-surface);
+      padding: 13px 0;
+      font-size: 0.74rem;
+      color: var(--text-subtle);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    @media (min-width: 640px) {
+      .footer-inner { flex-direction: row; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Toast discreto -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite">
+      <span id="toast-msg"></span>
+      <button type="button" id="toast-close" class="toast-btn">OK</button>
+    </div>
+
+    <!-- Cabeçalho -->
+    <header class="app-header">
+      <div class="container">
+        <div class="header-top">
+          <div class="brand-group">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="12" r="2.5"></circle>
+                <circle cx="18" cy="6" r="2.5"></circle>
+                <circle cx="18" cy="18" r="2.5"></circle>
+                <line x1="8.3" y1="10.9" x2="15.7" y2="7.1"></line>
+                <line x1="8.3" y1="13.1" x2="15.7" y2="16.9"></line>
+              </svg>
+            </div>
+            <div style="min-width: 0;">
+              <div class="brand-title-row">
+                <span class="brand-name">Nexo Hub</span>
+                <span class="brand-tag">CRM &amp; Inteligência Comercial</span>
+              </div>
+              <p class="brand-sub">Gestão comercial e simulação de condições</p>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" id="hdr-sync-pill" class="sync-pill" title="Configurar sincronização em tempo real">
+              <span class="sync-dot"></span>
+              <span id="hdr-sync-label">Local</span>
+            </button>
+            <select id="hdr-user-select" class="user-pill-select" aria-label="Usuário ativo"></select>
+            <button type="button" id="btn-open-ai-drawer" class="btn btn-champagne btn-sm">Apoio IA</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegação principal -->
+      <nav class="nav-bar" aria-label="Navegação principal">
+        <div class="container">
+          <div id="main-tabs" class="nav-list">
+            <button type="button" class="tab-btn active" data-tab="carteira">Carteira</button>
+            <button type="button" class="tab-btn" data-tab="simulador">Simulador</button>
+            <button type="button" class="tab-btn" data-tab="objecoes">Objeções</button>
+            <button type="button" class="tab-btn" data-tab="usuarios">Usuário</button>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="container main-content">
+      <!-- 4 Cards Executivos -->
+      <section class="kpi-grid" aria-label="Indicadores">
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <p class="kpi-label">Leads na carteira</p>
+          </div>
+          <p id="kpi-total" class="kpi-value tabular">0</p>
+          <p id="kpi-scope-foot" class="kpi-foot">Carteira de Usuário 1</p>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <p class="kpi-label">Em negociação</p>
+          </div>
+          <p id="kpi-neg" class="kpi-value navy tabular">0</p>
+          <p class="kpi-foot">Qualificando + Negociação</p>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <p class="kpi-label">Credenciados</p>
+          </div>
+          <p id="kpi-cred" class="kpi-value tabular">0</p>
+          <p class="kpi-foot">Clientes fechados</p>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <p class="kpi-label">Potencial mensal informado</p>
+            <span class="kpi-badge">Informado</span>
+          </div>
+          <p id="kpi-fat" class="kpi-value tabular">R$ 0,00</p>
+          <p class="kpi-foot">Somente valores informados (sem R$ 15k padrão)</p>
+        </article>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÓDULO 1: CARTEIRA DE LEADS & GESTÃO                              -->
+      <!-- ================================================================= -->
+      <section id="tab-carteira" class="tab-section panel-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Carteira de Leads</h2>
+            <p id="leads-counter-text" class="section-desc tabular">Exibindo 0 de 0 leads</p>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="btn-toggle-new-lead" class="btn btn-primary" aria-expanded="false" aria-controls="new-lead-drawer">
+              + Novo Lead
+            </button>
+
+            <label for="file-import-input" class="btn btn-tint" style="cursor: pointer;">
+              Importar arquivo
+            </label>
+            <input
+              type="file"
+              id="file-import-input"
+              class="hidden"
+              accept=".xlsx,.xls,.csv,.tsv,.txt,.json,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            />
+
+            <button type="button" id="btn-export-csv" class="btn btn-sm">CSV</button>
+            <button type="button" id="btn-export-json" class="btn btn-sm">JSON</button>
+            <button type="button" id="btn-clear-base-init" class="btn btn-sm">Limpar base</button>
+          </div>
+        </div>
+
+        <!-- Separação de Múltiplos Usuários -->
+        <div class="sub-box" style="padding: 10px 12px; background: var(--bg-stone);">
+          <div class="section-head">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span style="font-size: 0.77rem; font-weight: 700;">Visão da base:</span>
+              <div class="segmented-tabs" style="background: var(--bg-surface);">
+                <button type="button" id="scope-mine-btn" class="seg-btn active">Minha carteira</button>
+                <button type="button" id="scope-all-btn" class="seg-btn">Visão geral</button>
+              </div>
+            </div>
+            <span id="active-lead-indicator" style="font-size: 0.75rem; color: var(--text-muted);">
+              Lead em foco: Nenhum
+            </span>
+          </div>
+        </div>
+
+        <!-- Painel Retrátil: Clientes Quentes para Abordagem com Foguinhos -->
+        <div class="sub-box" style="border-color: rgba(180, 138, 90, 0.35); background: var(--champagne-tint);">
+          <div class="section-head">
+            <div>
+              <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
+                <h3 style="margin: 0; font-size: 0.92rem; color: var(--text-graphite);">Clientes Quentes para Abordagem</h3>
+                <span class="kpi-badge">Análise de Dados Reais</span>
+              </div>
+              <p class="section-desc">Priorização por etapa, tomador identificado, contato WhatsApp, faturamento e giro do segmento</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-hot-ai" class="btn btn-champagne btn-sm">Sugerir proposta IA</button>
+              <button type="button" id="btn-toggle-hot" class="btn btn-sm" aria-expanded="true">Ocultar</button>
+            </div>
+          </div>
+
+          <div id="hot-leads-body" style="display: flex; flex-direction: column; gap: 8px;">
+            <div id="hot-leads-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+        </div>
+
+        <!-- Formulário "+ Novo Lead" recolhido por padrão -->
+        <div id="new-lead-drawer" class="sub-box hidden">
+          <div class="section-head">
+            <div>
+              <h3 id="lead-drawer-heading" style="margin: 0; font-size: 0.92rem;">Cadastrar Novo Lead</h3>
+              <p class="section-desc">Consulte o CNPJ para preencher automaticamente ou informe os dados manualmente</p>
+            </div>
+            <button type="button" id="btn-close-lead-drawer" class="btn btn-sm">Fechar</button>
+          </div>
+
+          <div style="background: var(--bg-surface); border: 1px solid var(--border-stone); border-radius: 10px; padding: 11px;">
+            <div class="form-grid cols-3" style="align-items: end;">
+              <div class="field-group" style="grid-column: span 2;">
+                <label class="field-label" for="f-cnpj">CNPJ (opcional — preenche empresa, endereço, segmento e resolve o tomador)</label>
+                <input class="input tabular" id="f-cnpj" type="text" inputmode="numeric" maxlength="18" placeholder="00.000.000/0001-00" />
+              </div>
+              <button type="button" id="btn-lookup-cnpj" class="btn btn-tint">Consultar CNPJ</button>
+            </div>
+            <div id="cnpj-lookup-status" class="status-box hidden" style="margin-top: 8px;"></div>
+          </div>
+
+          <form id="lead-form" style="display: flex; flex-direction: column; gap: 11px;">
+            <input type="hidden" id="lead-edit-id" />
+
+            <div class="form-grid cols-3">
+              <div class="field-group">
+                <label class="field-label" for="f-empresa">Empresa / Fantasia *</label>
+                <input class="input" id="f-empresa" type="text" required placeholder="Ex.: Clínica Horizonte" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="f-tomador">Tomador de decisão</label>
+                <input class="input" id="f-tomador" type="text" placeholder="Vazio = Não identificado" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="f-contato">Contato / WhatsApp</label>
+                <input class="input tabular" id="f-contato" type="tel" inputmode="tel" placeholder="Ex.: 71999998888" />
+              </div>
+            </div>
+
+            <div class="form-grid cols-3">
+              <div class="field-group">
+                <label class="field-label" for="f-segmento">Segmento / CNAE</label>
+                <input class="input" id="f-segmento" type="text" placeholder="Ex.: Saúde, Varejo, Alimentação" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="f-etapa">Etapa do funil</label>
+                <select class="select" id="f-etapa">
+                  <option value="Mapeado">Mapeado</option>
+                  <option value="Planejado">Planejado</option>
+                  <option value="Qualificando">Qualificando</option>
+                  <option value="Negociação">Negociação</option>
+                  <option value="Credenciado">Credenciado</option>
+                  <option value="Negativa">Negativa</option>
+                  <option value="Descartado">Descartado</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="f-faturamento">Faturamento mensal (R$)</label>
+                <input class="input tabular" id="f-faturamento" type="number" min="0" step="100" placeholder="Vazio = não informado" />
+              </div>
+            </div>
+
+            <div class="form-grid cols-3" style="align-items: end;">
+              <div class="field-group" style="grid-column: span 2;">
+                <label class="field-label" for="f-endereco">Endereço completo</label>
+                <input class="input" id="f-endereco" type="text" placeholder="Rua, número, bairro, cidade - UF" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="f-notas">Observações</label>
+                <input class="input" id="f-notas" type="text" placeholder="Notas comerciais" />
+              </div>
+            </div>
+
+            <div class="btn-row" style="justify-content: flex-end;">
+              <button type="submit" class="btn btn-primary">Salvar Lead</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Confirmação em 2 passos para limpar base -->
+        <div id="clear-confirm-strip" class="confirm-strip hidden">
+          <div>
+            <strong>Confirmar limpeza da base?</strong>
+            <div style="color: var(--text-muted); margin-top: 2px;">
+              Os leads da visão atual serão removidos. Você poderá desfazer imediatamente após confirmar.
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-clear-cancel" class="btn btn-sm">Cancelar</button>
+            <button type="button" id="btn-clear-confirm" class="btn btn-primary btn-sm">Confirmar limpeza</button>
+          </div>
+        </div>
+
+        <!-- Barra de desfazer limpeza -->
+        <div id="undo-clear-strip" class="confirm-strip hidden" style="background: var(--navy-tint); border-color: rgba(30, 58, 95, 0.25);">
+          <span id="undo-clear-label" style="font-weight: 600; color: var(--navy-primary);">Base limpa.</span>
+          <button type="button" id="btn-undo-clear" class="btn btn-primary btn-sm">Desfazer limpeza</button>
+        </div>
+
+        <!-- Busca, filtro por etapa e seletor de lote configurável (10, 20, 30, 40 ou Todos) -->
+        <div class="form-grid cols-3">
+          <div class="field-group">
+            <label class="field-label" for="search-leads">Buscar na carteira</label>
+            <input
+              class="input"
+              id="search-leads"
+              type="search"
+              placeholder="Empresa, tomador, CNPJ, contato, endereço ou segmento..."
+            />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="filter-stage">Etapa do funil</label>
+            <select class="select" id="filter-stage">
+              <option value="TODAS">Todas as etapas</option>
+              <option value="Mapeado">Mapeado</option>
+              <option value="Planejado">Planejado</option>
+              <option value="Qualificando">Qualificando</option>
+              <option value="Negociação">Negociação</option>
+              <option value="Credenciado">Credenciado</option>
+              <option value="Negativa">Negativa</option>
+              <option value="Descartado">Descartado</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="batch-size-select">Tamanho do lote</label>
+            <select class="select tabular" id="batch-size-select">
+              <option value="10" selected>10 leads por lote</option>
+              <option value="20">20 leads por lote</option>
+              <option value="30">30 leads por lote</option>
+              <option value="40">40 leads por lote</option>
+              <option value="ALL">Todos</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Lista de cartões de leads -->
+        <div id="leads-container" class="leads-stack"></div>
+
+        <!-- Paginação incremental em lotes de 10, 20, 30, 40... -->
+        <div id="batch-footer" class="section-head hidden" style="padding-top: 10px; border-top: 1px solid var(--border-stone);">
+          <span id="batch-info" class="section-desc tabular"></span>
+          <div class="btn-row">
+            <button type="button" id="btn-load-more-10" class="btn btn-primary btn-sm tabular">Carregar +10 leads</button>
+            <button type="button" id="btn-reset-10" class="btn btn-sm hidden">Reduzir para lote inicial</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÓDULO 2: SIMULADOR DE CONDIÇÕES COMPLETO (D+1 E D0)              -->
+      <!-- ================================================================= -->
+      <section id="tab-simulador" class="tab-section panel-card hidden">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Simulador de Condições</h2>
+            <p class="section-desc">Tabelas completas carregadas por plano, bandeira e faixa • Valor da venda inicia limpo</p>
+          </div>
+
+          <div class="segmented-tabs" role="tablist" aria-label="Prazo de recebimento">
+            <button type="button" class="seg-btn active" data-settlement="D1" role="tab" aria-selected="true">
+              D+1 (Dias Úteis)
+            </button>
+            <button type="button" class="seg-btn" data-settlement="D0" role="tab" aria-selected="false">
+              D0 (Na Hora)
+            </button>
+          </div>
+        </div>
+
+        <div id="sim-link-notice" class="status-box hidden">
+          <strong>Link de Pagamento:</strong> tabela única para todos os planos com prazo padrão de 30 dias (crédito à vista e parcelado de 2x a 21x).
+        </div>
+
+        <div class="sim-layout">
+          <div class="sub-box">
+            <div class="form-grid cols-2">
+              <div class="field-group">
+                <label class="field-label" for="sim-plan">Plano / Solução</label>
+                <select class="select" id="sim-plan">
+                  <option value="mega_plus">Plano Mega+</option>
+                  <option value="super_mega">Plano Super Mega</option>
+                  <option value="top">Plano Top</option>
+                  <option value="link_pagamento">Link de Pagamento</option>
+                  <option value="taptap">TapTap / Celular</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="sim-brand">Bandeira</label>
+                <select class="select" id="sim-brand">
+                  <option value="vm">Visa / Mastercard</option>
+                  <option value="elo">Elo / Amex / Hipercard</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid cols-2">
+              <div class="field-group">
+                <label class="field-label" for="sim-tier">Faixa de faturamento</label>
+                <select class="select" id="sim-tier">
+                  <option value="promocional">Promocional</option>
+                  <option value="acima_30k">Acima de R$ 30 mil</option>
+                  <option value="10k_30k">De R$ 10 mil a R$ 30 mil</option>
+                  <option value="6k_10k">De R$ 6 mil a R$ 10 mil</option>
+                  <option value="3k_6k">De R$ 3 mil a R$ 6 mil</option>
+                  <option value="ate_3k">Até R$ 3 mil</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="sim-modality">Modalidade / Parcela</label>
+                <select class="select tabular" id="sim-modality"></select>
+              </div>
+            </div>
+
+            <div class="form-grid cols-2">
+              <div class="field-group">
+                <label class="field-label" for="sim-amount">Valor da venda (R$)</label>
+                <input
+                  class="input tabular"
+                  id="sim-amount"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="Digite o valor da venda (ex.: 1500,00)"
+                />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="sim-custom-rate">Taxa aplicada (%)</label>
+                <div style="display: flex; gap: 6px;">
+                  <input class="input tabular" id="sim-custom-rate" type="text" inputmode="decimal" />
+                  <button type="button" id="btn-reset-rate" class="btn btn-sm" title="Restaurar taxa da tabela">Tabela</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-clear-sale-val" class="btn btn-sm">Limpar valor</button>
+              <button type="button" id="btn-sim-to-ai" class="btn btn-champagne btn-sm">Gerar proposta com IA</button>
+            </div>
+
+            <div>
+              <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;" id="grid-plan-caption">
+                Tabela completa da combinação selecionada (toque na linha para simular)
+              </div>
+              <div class="table-scroll">
+                <table class="rates-table tabular">
+                  <thead>
+                    <tr>
+                      <th>Modalidade</th>
+                      <th class="num">Taxa</th>
+                      <th class="num">Líquido</th>
+                      <th class="num">Parcela</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sim-rates-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <div>
+              <h3 style="margin: 0; font-size: 0.92rem;">Resultado da Simulação</h3>
+              <p id="sim-context-line" class="section-desc">Informe o valor da venda ao lado para calcular</p>
+            </div>
+
+            <div class="sim-metrics tabular">
+              <div class="metric-box">
+                <div class="metric-box-label">Taxa aplicada</div>
+                <p id="res-rate" class="metric-box-val">—</p>
+              </div>
+              <div class="metric-box">
+                <div class="metric-box-label">Valor descontado</div>
+                <p id="res-fee" class="metric-box-val">—</p>
+              </div>
+              <div class="metric-box">
+                <div class="metric-box-label">Valor líquido a receber</div>
+                <p id="res-net" class="metric-box-val highlight">—</p>
+              </div>
+              <div class="metric-box">
+                <div class="metric-box-label">Valor da parcela</div>
+                <p id="res-installment" class="metric-box-val">—</p>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="sim-summary-box">Resumo pronto para envio</label>
+              <textarea
+                class="textarea tabular"
+                id="sim-summary-box"
+                rows="7"
+                readonly
+                placeholder="Digite o valor da venda para gerar o resumo calculado."
+              ></textarea>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-copy-sim-text" class="btn btn-tint btn-sm">Copiar resumo</button>
+              <button type="button" id="btn-sim-to-wa" class="btn btn-primary btn-sm">Enviar no WhatsApp</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÓDULO 3: CENTRAL DE CONTORNO DE OBJEÇÕES                         -->
+      <!-- ================================================================= -->
+      <section id="tab-objecoes" class="tab-section panel-card hidden">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Central de Contorno de Objeções</h2>
+            <p id="obj-lead-ref" class="section-desc">Respostas consultivas prontas com adaptação via IA</p>
+          </div>
+        </div>
+
+        <div id="objections-cards-list" class="leads-stack"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÓDULO 4: USUÁRIO & SINCRONIZAÇÃO EM TEMPO REAL (FIREBASE)        -->
+      <!-- ================================================================= -->
+      <section id="tab-usuarios" class="tab-section panel-card hidden">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Usuário &amp; Sincronização</h2>
+            <p class="section-desc">
+              Controle de carteiras individuais e sincronização em tempo real entre navegadores e dispositivos.
+            </p>
+          </div>
+          <span id="users-count-badge" class="kpi-badge tabular">1 usuário</span>
+        </div>
+
+        <div class="split-grid">
+          <!-- Coluna Esquerda: Lista de Usuários -->
+          <div class="sub-box">
+            <div>
+              <h3 style="margin: 0; font-size: 0.92rem;">Usuários Cadastrados</h3>
+              <p class="section-desc">Alterne o usuário ativo sem misturar carteiras</p>
+            </div>
+            <div id="users-list-container" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+
+          <!-- Coluna Direita: Formulário de Usuário + Sincronização Firebase -->
+          <div class="sub-box">
+            <div>
+              <h3 id="user-form-heading" style="margin: 0; font-size: 0.92rem;">Adicionar / Editar Usuário</h3>
+              <p class="section-desc">Identificação neutra sem rótulos padrão</p>
+            </div>
+
+            <form id="user-form" style="display: flex; flex-direction: column; gap: 11px;">
+              <input type="hidden" id="u-edit-id" />
+
+              <div class="form-grid cols-2">
+                <div class="field-group">
+                  <label class="field-label" for="u-name">Nome *</label>
+                  <input class="input" id="u-name" type="text" required placeholder="Seu nome" />
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="u-role">Identificação / Equipe (opcional)</label>
+                  <input class="input" id="u-role" type="text" placeholder="Ex.: Unidade Centro" />
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary">Salvar usuário</button>
+                <button type="button" id="btn-user-new-clear" class="btn">Limpar campos</button>
+              </div>
+            </form>
+
+            <!-- Painel dedicado: Sincronização em Tempo Real (Firebase) -->
+            <div style="border-top: 1px solid var(--border-stone); padding-top: 13px; display: flex; flex-direction: column; gap: 10px;">
+              <div class="section-head" style="flex-direction: row; align-items: center; justify-content: space-between;">
+                <div>
+                  <h4 style="margin: 0; font-size: 0.9rem; color: var(--text-graphite);">
+                    Sincronização em Tempo Real (Firebase)
+                  </h4>
+                  <p class="section-desc">
+                    Conecte seu Firebase Realtime Database para espelhar leads e usuários entre celular e PC
+                  </p>
+                </div>
+                <span id="rt-status-badge" class="kpi-badge">Modo Local</span>
+              </div>
+
+              <div id="rt-feedback-box" class="status-box hidden"></div>
+
+              <div class="form-grid cols-2">
+                <div class="field-group">
+                  <label class="field-label" for="rt-db-url">URL do Firebase Realtime Database</label>
+                  <input
+                    class="input"
+                    id="rt-db-url"
+                    type="url"
+                    placeholder="https://ton-hub-56a80-default-rtdb.firebaseio.com"
+                  />
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="rt-room-code">Código da sala / equipe</label>
+                  <input
+                    class="input"
+                    id="rt-room-code"
+                    type="text"
+                    placeholder="ex.: nexo-principal"
+                  />
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" id="btn-rt-connect" class="btn btn-primary btn-sm">Salvar e sincronizar</button>
+                <button type="button" id="btn-rt-force-pull" class="btn btn-tint btn-sm">Forçar atualização agora</button>
+                <button type="button" id="btn-rt-disconnect" class="btn btn-sm">Desconectar nuvem</button>
+              </div>
+
+              <div style="font-size: 0.74rem; color: var(--text-subtle); line-height: 1.45;">
+                <strong>Dica:</strong> Use exatamente a mesma URL e o mesmo Código da sala nos dois navegadores/dispositivos. Caso apareça erro de permissão, verifique se as <em>Regras</em> do Realtime Database no Firebase estão liberadas (<code>".read": true, ".write": true</code>).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="container footer-inner">
+        <span><strong>Nexo Hub</strong> — CRM &amp; Inteligência Comercial</span>
+        <span>Arquitetura leve • Offline-first • Sincronização em tempo real</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PAINEL DESLIZANTE DISCRETO DE APOIO IA                                -->
+  <!-- ===================================================================== -->
+  <div id="ai-drawer-backdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ai-drawer-title">
+    <div class="ai-drawer">
+      <div class="section-head" style="flex-direction: row; align-items: center; justify-content: space-between;">
+        <div>
+          <h2 id="ai-drawer-title" class="section-title">Apoio IA</h2>
+          <p id="ia-engine-status" class="section-desc">Motor consultivo local ativo</p>
+        </div>
+        <button type="button" id="btn-close-ai-drawer" class="btn btn-sm">Fechar</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="ia-lead-select">Cliente em contexto</label>
+        <select class="select" id="ia-lead-select"></select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="ia-notes-input">Contexto adicional (opcional)</label>
+        <input class="input" id="ia-notes-input" type="text" placeholder="Ex.: Foco em parcelado 10x ou recebimento D0" />
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="btn-ia-presentation" class="btn btn-primary btn-sm">Apresentação Comercial</button>
+        <button type="button" id="btn-ia-best-plan" class="btn btn-champagne btn-sm">Sugerir Melhor Plano</button>
+        <button type="button" id="btn-ia-decision-maker" class="btn btn-tint btn-sm">Abordagem ao Tomador</button>
+      </div>
+
+      <div class="field-group" style="flex: 1;">
+        <div class="section-head" style="flex-direction: row; align-items: center; justify-content: space-between;">
+          <label class="field-label" for="ia-output">Texto gerado (estritamente dados reais)</label>
+          <span id="ia-action-badge" class="kpi-badge">Pronto</span>
+        </div>
+        <textarea
+          class="textarea"
+          id="ia-output"
+          rows="11"
+          placeholder="Selecione uma ação acima para gerar a recomendação ou abordagem."
+        ></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="btn-ia-copy" class="btn btn-tint btn-sm">Copiar texto</button>
+        <button type="button" id="btn-ia-wa" class="btn btn-primary btn-sm">Enviar no WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * ARMAZENAMENTO LOCAL (BASE INICIA COM 0 LEADS)
+       * ===================================================================== */
+      const STORAGE = {
+        LEADS: 'nexohub_leads_v8',
+        USERS: 'nexohub_users_v8',
+        ACTIVE_USER: 'nexohub_active_user_v8',
+        ACTIVE_TAB: 'nexohub_tab_v8',
+        ACTIVE_LEAD: 'nexohub_active_lead_v8',
+        BATCH_SIZE: 'nexohub_batch_size_v8',
+        RT_URL: 'nexohub_rt_url_v8',
+        RT_ROOM: 'nexohub_rt_room_v8',
+        RT_UPDATED_AT: 'nexohub_rt_updated_v8',
+      };
+
+      const STAGES = [
+        'Mapeado',
+        'Planejado',
+        'Qualificando',
+        'Negociação',
+        'Credenciado',
+        'Negativa',
+        'Descartado',
+      ];
+
+      /* =====================================================================
+       * REGRA EXATA DO TOMADOR DE DECISÃO
+       * ===================================================================== */
+      const CORPORATE_TOKENS = [
+        'LTDA', 'S/A', 'S.A', 'SA', 'EIRELI', 'SLU', 'SOCIEDADE', 'EMPRESA',
+        'COMERCIO', 'COMERCIAL', 'SERVICOS', 'SERVICO', 'CLINICA', 'CLINICAS',
+        'INDUSTRIA', 'INDUSTRIAL', 'PATRIMONIAL', 'DISTRIBUIDORA', 'TRANSPORTES',
+        'TRANSPORTE', 'ENGENHARIA', 'CONSULTORIA', 'ASSOCIACAO', 'IGREJA',
+        'CONDOMINIO', 'INSTITUTO', 'FUNDACAO', 'COOPERATIVA', 'HOLDING',
+        'SUPERMERCADO', 'MERCADO', 'MERCEARIA', 'PADARIA', 'FARMACIA',
+        'DROGARIA', 'RESTAURANTE', 'LANCHONETE', 'BAR', 'PIZZARIA', 'LOJA',
+        'BOUTIQUE', 'AUTO', 'PECAS', 'OFICINA', 'POSTO', 'CONSTRUTORA',
+        'IMOBILIARIA', 'AGROPECUARIA', 'CENTRO', 'GRUPO', 'REDE', 'ESCOLA',
+        'COLEGIO', 'LABORATORIO', 'HOSPITAL', 'OTICA', 'SALAO', 'BARBEARIA',
+        'ACADEMIA', 'HOTEL', 'POUSADA', 'LOGISTICA', 'TECNOLOGIA', 'SISTEMAS',
+      ];
+
+      const CONNECTOR_WORDS = new Set(['DA', 'DE', 'DO', 'DAS', 'DOS', 'E']);
+
+      function normalizeUpperNoAccents(str) {
+        return String(str || '')
+          .toUpperCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function toTitleCasePerson(str) {
+        return String(str || '')
+          .trim()
+          .toLowerCase()
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((word, idx) => {
+            const up = word.toUpperCase();
+            if (idx > 0 && CONNECTOR_WORDS.has(up)) return word;
+            return word.charAt(0).toUpperCase() + word.slice(1);
+          })
+          .join(' ');
+      }
+
+      function isLikelyPersonName(rawStr) {
+        const cleaned = String(rawStr || '')
+          .replace(/^[\d.\-\/\s]+/, '')
+          .replace(/[\d.\-\/\s]+$/, '')
+          .replace(/\b(MEI|ME|EPP|EI)\b\.?$/i, '')
+          .replace(/[(),;:]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (!cleaned) return '';
+        if (/\d/.test(cleaned)) return '';
+
+        const normUpper = normalizeUpperNoAccents(cleaned);
+        const tokens = normUpper.split(/\s+/).filter(Boolean);
+        if (tokens.length < 2 || tokens.length > 7) return '';
+
+        for (let i = 0; i < tokens.length; i++) {
+          const tk = tokens[i].replace(/[^A-Z]/g, '');
+          if (!tk) return '';
+          if (CORPORATE_TOKENS.includes(tk)) return '';
+        }
+
+        const significantWords = tokens.filter((t) => !CONNECTOR_WORDS.has(t) && t.length >= 2);
+        if (significantWords.length < 2) return '';
+
+        return toTitleCasePerson(cleaned);
+      }
+
+      function resolverTomadorDecisao(razaoSocial, sociosList) {
+        // 1º Passo: verifica se Razão Social representa MEI / Empresário Individual com nome pessoal claro
+        const meiPerson = isLikelyPersonName(razaoSocial);
+        if (meiPerson) {
+          return meiPerson;
+        }
+
+        // 2º Passo: busca nome válido no Quadro Societário (aba Sócios ou QSA)
+        const list = Array.isArray(sociosList) ? sociosList : sociosList ? [sociosList] : [];
+        const validPartners = [];
+        for (let i = 0; i < list.length; i++) {
+          const item = String(list[i] || '').replace(/\([^)]*\)/g, '').trim();
+          const person = isLikelyPersonName(item);
+          if (person && !validPartners.includes(person)) {
+            validPartners.push(person);
+          }
+        }
+        if (validPartners.length > 0) {
+          return validPartners.join(' / ');
+        }
+
+        // 3º Passo: fallback transparente
+        return 'Não identificado';
+      }
+
+      function normalizeStoredDecisionMaker(rawVal) {
+        const s = String(rawVal || '').trim();
+        if (!s || s.toLowerCase() === 'não identificado' || s.toLowerCase() === 'nao identificado') {
+          return 'Não identificado';
+        }
+        const parts = s.split(/\s*\/\s*/).map((p) => isLikelyPersonName(p)).filter(Boolean);
+        return parts.length > 0 ? parts.join(' / ') : 'Não identificado';
+      }
+
+      /* =====================================================================
+       * TABELAS COMPLETAS DE TAXAS (22 POSIÇÕES: 0=Débito, 1=1x, 2..21=2x..21x)
+       * ===================================================================== */
+      const MODALITIES = [
+        { index: 0, key: 'debito', label: 'Débito', installments: 1 },
+        { index: 1, key: '1x', label: 'Crédito à vista', installments: 1 },
+      ];
+      for (let p = 2; p <= 21; p++) {
+        MODALITIES.push({ index: p, key: p + 'x', label: 'Parcelado em ' + p + 'x', installments: p });
+      }
+
+      const PLAN_LABELS = {
+        mega_plus: 'Plano Mega+',
+        super_mega: 'Plano Super Mega',
+        top: 'Plano Top',
+        link_pagamento: 'Link de Pagamento',
+        taptap: 'TapTap / Celular',
+      };
+
+      const BRAND_LABELS = {
+        vm: 'Visa / Mastercard',
+        elo: 'Elo / Amex / Hipercard',
+      };
+
+      const TIER_COLUMN_MAP = {
+        mega_plus: {
+          promocional: { col: 'promocional', note: 'Promocional' },
+          acima_30k: { col: 'acima_30k', note: 'Acima de R$ 30 mil' },
+          '10k_30k': { col: '10k_30k', note: 'De R$ 10 mil a R$ 30 mil' },
+          '6k_10k': { col: '6k_10k', note: 'De R$ 6 mil a R$ 10 mil' },
+          '3k_6k': { col: '3k_6k', note: 'De R$ 3 mil a R$ 6 mil' },
+          ate_3k: { col: 'ate_3k', note: 'Até R$ 3 mil' },
+        },
+        super_mega: {
+          promocional: { col: 'promocional', note: 'Promocional' },
+          acima_30k: { col: 'acima_30k', note: 'Acima de R$ 30 mil' },
+          '10k_30k': { col: '10k_30k', note: 'De R$ 10 mil a R$ 30 mil' },
+          '6k_10k': { col: '6k_10k', note: 'De R$ 6 mil a R$ 10 mil' },
+          '3k_6k': { col: '3k_6k', note: 'De R$ 3 mil a R$ 6 mil' },
+          ate_3k: { col: 'ate_3k', note: 'Até R$ 3 mil' },
+        },
+        top: {
+          promocional: { col: 'acima_30k', note: 'Acima de R$ 30 mil (ref. Top)' },
+          acima_30k: { col: 'acima_30k', note: 'Acima de R$ 30 mil' },
+          '10k_30k': { col: '10k_20k', note: 'De R$ 10 mil a R$ 20 mil (faixa Top)' },
+          '6k_10k': { col: '6k_10k', note: 'De R$ 6 mil a R$ 10 mil' },
+          '3k_6k': { col: 'ate_6k', note: 'Até R$ 6 mil' },
+          ate_3k: { col: 'ate_6k', note: 'Até R$ 6 mil' },
+        },
+        link_pagamento: {
+          promocional: { col: 'todos', note: 'Todos os planos (30 dias)' },
+          acima_30k: { col: 'todos', note: 'Todos os planos (30 dias)' },
+          '10k_30k': { col: 'todos', note: 'Todos os planos (30 dias)' },
+          '6k_10k': { col: 'todos', note: 'Todos os planos (30 dias)' },
+          '3k_6k': { col: 'todos', note: 'Todos os planos (30 dias)' },
+          ate_3k: { col: 'todos', note: 'Todos os planos (30 dias)' },
+        },
+        taptap: {
+          promocional: { col: 'todos', note: 'Todos os planos' },
+          acima_30k: { col: 'todos', note: 'Todos os planos' },
+          '10k_30k': { col: 'todos', note: 'Todos os planos' },
+          '6k_10k': { col: 'todos', note: 'Todos os planos' },
+          '3k_6k': { col: 'todos', note: 'Todos os planos' },
+          ate_3k: { col: 'todos', note: 'Todos os planos' },
+        },
+      };
+
+      const PROMO_VM = [0.57, 0.57, 3.97, 3.97, 4.97, 5.97, 6.97, 7.97, 7.97, 7.97, 7.97, 7.97, 7.97, 12.57, 13.52, 14.99, 14.99, 14.99, 14.99, 15.89, 15.89, 15.89];
+      const PROMO_ELO = [2.57, 4.34, 7.02, 7.58, 8.38, 9.38, 10.38, 10.98, 11.38, 12.38, 12.88, 13.74, 13.78, 14.87, 15.51, 16.15, 16.79, 17.43, 18.07, 19.73, 20.37, 21.01];
+      const LINK_RATES = [null, 3.19, 7.02, 8.40, 9.75, 11.08, 12.38, 13.66, 14.92, 16.15, 17.35, 18.54, 19.99, 20.04, 21.09, 21.84, 22.69, 23.54, 24.69, 25.74, 26.79, 27.34];
+
+      const RATES_CATALOG = {
+        mega_plus: {
+          vm: {
+            promocional: { D1: PROMO_VM, D0: PROMO_VM },
+            ate_3k: {
+              D1: [1.69, 3.88, 9.86, 11.24, 12.59, 13.92, 15.22, 16.50, 17.76, 18.99, 20.19, 20.39, 21.39, 22.53, 23.65, 23.95, 25.45, 26.08, 27.08, 27.58, 28.08, 28.58],
+              D0: [1.99, 4.86, 10.86, 12.24, 13.59, 14.92, 16.22, 17.50, 18.76, 19.99, 21.19, 21.39, 21.99, 23.03, 24.15, 24.45, 25.95, 26.58, 27.58, 28.08, 28.58, 29.08],
+            },
+            '3k_6k': {
+              D1: [1.39, 3.34, 7.29, 8.35, 9.23, 10.10, 10.85, 10.90, 10.95, 11.00, 11.05, 11.73, 12.38, 13.86, 14.80, 15.62, 17.12, 17.93, 18.93, 19.43, 19.93, 20.43],
+              D0: [1.43, 3.38, 7.38, 8.97, 9.63, 10.50, 11.18, 12.19, 13.04, 13.07, 13.12, 13.17, 13.22, 14.36, 15.30, 16.12, 17.62, 18.43, 19.43, 19.93, 20.43, 20.93],
+            },
+            '6k_10k': {
+              D1: [1.32, 3.25, 6.69, 7.76, 8.64, 9.51, 10.37, 10.87, 10.92, 10.97, 11.02, 11.70, 12.35, 13.30, 14.25, 15.19, 16.65, 17.48, 18.48, 18.98, 19.48, 19.98],
+              D0: [1.34, 3.31, 7.18, 8.56, 9.44, 10.31, 11.17, 12.00, 12.50, 12.55, 12.58, 12.61, 12.68, 13.80, 14.75, 15.69, 17.15, 17.98, 18.98, 19.48, 19.98, 20.48],
+            },
+            '10k_30k': {
+              D1: [1.22, 3.02, 5.38, 6.11, 7.84, 8.56, 9.27, 9.98, 10.68, 10.94, 10.99, 11.67, 11.73, 12.59, 13.54, 14.40, 15.90, 16.73, 17.73, 18.23, 18.73, 19.23],
+              D0: [1.25, 3.05, 6.59, 8.19, 8.89, 9.76, 11.10, 11.68, 11.73, 11.78, 11.83, 11.88, 11.95, 13.09, 14.04, 14.90, 16.40, 17.23, 18.23, 18.73, 19.23, 19.73],
+            },
+            acima_30k: {
+              D1: [1.19, 2.85, 5.33, 6.06, 7.79, 8.51, 9.22, 9.93, 10.63, 10.91, 10.96, 11.46, 11.51, 12.57, 13.52, 14.25, 15.75, 16.58, 17.58, 18.08, 18.58, 19.08],
+              D0: [1.22, 2.91, 6.54, 8.14, 8.84, 9.71, 10.79, 10.84, 10.89, 10.94, 10.99, 11.63, 11.73, 13.07, 14.02, 14.75, 16.25, 17.08, 18.08, 18.58, 19.08, 19.58],
+            },
+          },
+          elo: {
+            promocional: { D1: PROMO_ELO, D0: PROMO_ELO },
+            ate_3k: {
+              D1: [2.98, 5.15, 11.30, 12.68, 14.03, 15.36, 16.66, 17.94, 19.20, 20.43, 21.78, 22.64, 23.68, 24.82, 25.94, 26.24, 27.74, 28.37, 29.37, 29.87, 30.37, 30.87],
+              D0: [3.27, 6.15, 12.30, 13.68, 15.03, 16.36, 17.66, 18.94, 20.20, 21.43, 22.78, 23.64, 24.28, 25.32, 26.44, 26.74, 28.24, 28.87, 29.87, 30.37, 30.87, 31.37],
+            },
+            '3k_6k': {
+              D1: [2.68, 4.63, 8.73, 9.79, 10.67, 11.54, 12.29, 12.34, 12.39, 12.44, 12.84, 13.98, 14.67, 16.15, 17.09, 17.41, 17.91, 20.22, 21.22, 21.72, 22.22, 22.72],
+              D0: [2.72, 4.65, 8.82, 10.41, 11.07, 11.94, 12.62, 13.63, 14.49, 14.51, 14.71, 15.42, 15.51, 16.65, 17.59, 18.41, 19.91, 20.72, 21.72, 22.22, 22.72, 23.22],
+            },
+            '6k_10k': {
+              D1: [2.61, 4.54, 8.13, 9.20, 10.08, 10.95, 11.81, 12.31, 12.36, 12.41, 12.61, 13.95, 14.64, 15.59, 16.54, 17.44, 18.94, 19.77, 20.77, 21.27, 21.77, 22.27],
+              D0: [2.63, 4.60, 8.62, 10.00, 10.88, 11.75, 12.61, 13.44, 13.94, 13.99, 14.17, 14.88, 14.95, 16.09, 17.04, 17.94, 19.44, 20.27, 21.27, 21.77, 22.27, 22.77],
+            },
+            '10k_30k': {
+              D1: [2.51, 4.31, 6.82, 7.55, 9.28, 10.00, 10.71, 11.42, 12.12, 12.38, 12.58, 13.92, 14.02, 14.88, 15.83, 16.69, 18.19, 19.02, 20.02, 20.52, 21.02, 21.52],
+              D0: [2.54, 4.34, 8.03, 9.63, 10.33, 11.20, 12.54, 13.12, 13.17, 13.22, 13.42, 14.13, 14.24, 15.38, 16.33, 17.19, 18.69, 19.52, 20.52, 21.02, 21.52, 22.02],
+            },
+            acima_30k: {
+              D1: [2.48, 4.14, 6.77, 7.50, 9.23, 9.95, 10.66, 11.37, 12.07, 12.35, 12.55, 13.71, 13.80, 14.86, 15.81, 16.54, 18.04, 18.87, 19.87, 20.37, 20.87, 21.37],
+              D0: [2.51, 4.20, 7.98, 9.58, 10.28, 11.15, 12.23, 12.28, 12.33, 12.38, 12.58, 13.88, 14.02, 15.36, 16.31, 17.04, 18.54, 19.37, 20.37, 20.87, 21.37, 21.87],
+            },
+          },
+        },
+        super_mega: {
+          vm: {
+            promocional: { D1: PROMO_VM, D0: PROMO_VM },
+            ate_3k: {
+              D1: [1.99, 3.99, 9.86, 11.24, 13.59, 14.52, 15.22, 17.50, 18.76, 19.99, 20.99, 21.59, 21.99, 22.03, 23.15, 23.45, 24.95, 25.58, 26.58, 24.87, 25.51, 26.15],
+              D0: [2.09, 4.99, 10.86, 12.24, 14.59, 15.52, 16.22, 18.50, 19.76, 20.99, 21.99, 22.59, 22.99, 23.03, 24.15, 24.45, 25.95, 26.58, 27.58, 25.87, 26.51, 27.15],
+            },
+            '3k_6k': {
+              D1: [1.39, 3.34, 7.29, 8.35, 9.23, 10.10, 10.85, 10.90, 10.95, 11.00, 11.05, 11.73, 12.38, 13.52, 14.46, 15.28, 16.78, 17.59, 17.92, 16.86, 17.50, 18.14],
+              D0: [1.43, 3.38, 7.38, 8.97, 9.63, 10.50, 11.18, 12.19, 13.04, 13.07, 13.12, 13.17, 13.22, 14.36, 15.30, 16.12, 17.62, 18.43, 18.76, 17.70, 18.34, 18.98],
+            },
+            '6k_10k': {
+              D1: [1.30, 3.23, 6.69, 7.76, 8.64, 9.51, 10.37, 10.87, 10.92, 10.97, 11.02, 11.63, 11.68, 13.76, 14.71, 15.61, 17.02, 17.75, 18.10, 16.83, 17.47, 18.11],
+              D0: [1.31, 3.24, 6.82, 8.13, 8.97, 9.99, 10.61, 11.48, 11.53, 11.58, 11.62, 11.67, 11.72, 13.80, 14.75, 15.65, 17.06, 17.79, 18.14, 17.14, 17.78, 18.42],
+            },
+            '10k_30k': {
+              D1: [1.19, 2.99, 5.38, 6.11, 7.84, 8.56, 9.27, 9.98, 10.68, 10.94, 10.99, 11.05, 11.09, 13.05, 14.00, 14.86, 15.91, 16.62, 17.08, 16.21, 16.85, 17.49],
+              D0: [1.21, 3.01, 6.25, 7.88, 8.89, 9.76, 10.54, 10.89, 10.95, 10.99, 11.05, 11.09, 11.13, 13.09, 14.04, 14.90, 15.95, 16.66, 17.12, 16.43, 17.07, 17.71],
+            },
+            acima_30k: {
+              D1: [1.15, 2.85, 5.33, 6.06, 7.79, 8.51, 9.22, 9.93, 10.63, 10.91, 10.96, 11.02, 11.06, 13.04, 13.98, 14.72, 16.22, 16.46, 16.91, 15.99, 16.63, 17.27],
+              D0: [1.19, 2.91, 6.20, 7.78, 8.45, 9.41, 10.53, 10.84, 10.89, 10.94, 10.99, 11.05, 11.09, 13.07, 14.02, 14.75, 16.25, 16.49, 16.94, 16.21, 16.85, 17.49],
+            },
+          },
+          elo: {
+            promocional: { D1: PROMO_ELO, D0: PROMO_ELO },
+            ate_3k: {
+              D1: [3.28, 5.28, 11.30, 12.68, 15.03, 15.96, 16.66, 18.94, 20.20, 21.43, 22.58, 23.84, 24.28, 24.32, 25.44, 25.74, 27.24, 27.87, 28.87, 27.16, 27.80, 28.44],
+              D0: [3.38, 6.28, 12.30, 13.68, 16.03, 16.96, 17.66, 19.94, 21.20, 22.43, 23.58, 24.84, 25.28, 25.32, 26.44, 26.74, 28.24, 28.87, 29.87, 28.16, 28.80, 29.44],
+            },
+            '3k_6k': {
+              D1: [2.68, 4.63, 8.73, 9.79, 10.67, 11.54, 12.29, 12.34, 12.39, 12.44, 12.64, 13.98, 14.67, 15.81, 16.75, 17.57, 19.07, 19.88, 20.21, 19.15, 19.79, 20.43],
+              D0: [2.72, 4.65, 8.82, 10.41, 11.07, 11.94, 12.62, 13.63, 14.49, 14.51, 14.71, 15.42, 15.51, 16.65, 17.59, 18.41, 19.91, 20.72, 21.05, 19.99, 20.63, 21.27],
+            },
+            '6k_10k': {
+              D1: [2.59, 4.52, 8.13, 9.20, 10.08, 10.95, 11.81, 12.31, 12.36, 12.41, 12.61, 13.88, 13.97, 16.05, 17.00, 17.90, 19.31, 20.04, 20.39, 19.12, 19.76, 20.40],
+              D0: [2.60, 4.53, 8.26, 9.57, 10.41, 11.43, 12.05, 12.92, 12.97, 13.02, 13.21, 13.92, 14.01, 16.09, 17.04, 17.94, 19.35, 20.08, 20.43, 19.15, 19.79, 20.43],
+            },
+            '10k_30k': {
+              D1: [2.48, 4.28, 6.82, 7.55, 9.28, 10.00, 10.71, 11.42, 12.12, 12.38, 12.58, 13.31, 13.38, 15.34, 16.29, 17.15, 18.20, 18.91, 19.37, 18.50, 19.14, 19.78],
+              D0: [2.50, 4.30, 7.69, 9.32, 10.33, 11.20, 11.98, 12.33, 12.39, 12.43, 12.64, 13.34, 13.42, 15.38, 16.33, 17.19, 18.24, 18.95, 19.41, 18.72, 19.36, 20.00],
+            },
+            acima_30k: {
+              D1: [2.44, 4.14, 6.77, 7.50, 9.23, 9.95, 10.66, 11.37, 12.07, 12.35, 12.55, 13.29, 13.35, 15.33, 16.28, 17.01, 18.51, 18.75, 19.20, 18.28, 18.92, 19.56],
+              D0: [2.48, 4.20, 7.64, 9.22, 9.89, 10.85, 11.97, 12.28, 12.33, 12.38, 12.58, 13.30, 13.38, 15.36, 16.31, 17.04, 18.54, 18.78, 19.23, 18.50, 19.14, 19.78],
+            },
+          },
+        },
+        top: {
+          vm: {
+            ate_6k: {
+              D1: [1.90, 4.07, 10.07, 11.45, 12.80, 14.13, 15.43, 16.71, 17.97, 19.20, 20.40, 20.60, 21.60, 22.74, 23.86, 24.16, 25.66, 26.29, 27.29, 27.79, 28.29, 28.79],
+              D0: [2.16, 5.01, 12.61, 14.20, 15.75, 17.70, 18.77, 20.75, 22.23, 23.32, 23.45, 23.50, 23.57, 26.09, 26.85, 27.59, 28.35, 29.10, 29.13, 29.43, 29.73, 30.03],
+            },
+            '6k_10k': {
+              D1: [1.28, 3.15, 5.43, 6.16, 6.89, 7.61, 8.29, 8.98, 9.68, 10.37, 11.05, 11.63, 11.68, 14.23, 15.25, 16.15, 17.15, 17.25, 18.10, 20.73, 21.23, 21.73],
+              D0: [1.31, 3.24, 6.81, 8.10, 8.98, 9.11, 9.28, 11.01, 11.43, 11.56, 11.83, 11.67, 11.70, 14.51, 15.53, 16.91, 17.69, 18.09, 18.13, 21.89, 22.98, 23.48],
+            },
+            '10k_20k': {
+              D1: [1.18, 2.98, 5.33, 6.06, 6.79, 7.51, 8.20, 8.88, 9.65, 10.19, 10.87, 10.89, 10.95, 13.54, 14.95, 16.10, 17.01, 17.20, 17.33, 20.23, 20.73, 21.23],
+              D0: [1.21, 3.01, 6.13, 7.46, 8.54, 8.80, 8.85, 8.98, 9.75, 10.29, 10.77, 10.91, 10.99, 13.84, 15.25, 16.70, 17.33, 17.46, 17.38, 21.69, 22.18, 22.68],
+            },
+            '20k_30k': {
+              D1: [0.84, 2.79, 4.21, 4.82, 5.43, 6.04, 6.63, 8.08, 9.35, 9.89, 10.37, 10.59, 10.88, 13.24, 14.75, 15.90, 16.81, 17.00, 17.09, 19.73, 20.23, 20.73],
+              D0: [1.14, 2.85, 5.71, 6.82, 7.43, 8.04, 8.63, 8.95, 9.72, 10.26, 10.83, 10.83, 10.92, 13.39, 14.80, 16.25, 16.86, 17.01, 17.12, 21.23, 21.73, 22.23],
+            },
+            acima_30k: {
+              D1: [0.79, 2.75, 4.18, 4.79, 5.40, 5.99, 6.58, 7.95, 9.32, 9.86, 10.34, 10.56, 10.85, 13.21, 14.72, 15.87, 16.78, 16.21, 16.91, 19.70, 20.20, 20.70],
+              D0: [1.09, 2.82, 5.68, 6.79, 7.40, 8.01, 8.59, 8.92, 9.69, 10.23, 10.60, 10.80, 10.88, 13.36, 14.77, 16.22, 16.85, 16.91, 16.94, 21.20, 21.70, 22.20],
+            },
+          },
+          elo: {
+            ate_6k: {
+              D1: [3.19, 5.36, 11.51, 12.89, 14.24, 15.57, 16.87, 18.15, 19.41, 20.64, 21.99, 22.85, 23.89, 25.03, 26.15, 26.45, 27.95, 28.58, 29.58, 30.08, 30.58, 31.08],
+              D0: [3.45, 6.30, 14.05, 15.64, 17.19, 18.14, 20.21, 22.19, 23.67, 24.76, 25.04, 25.75, 25.86, 28.38, 29.14, 29.88, 30.64, 31.39, 31.42, 31.72, 32.02, 32.32],
+            },
+            '6k_10k': {
+              D1: [2.57, 4.44, 6.87, 7.60, 8.33, 9.05, 9.73, 10.42, 11.12, 11.81, 12.64, 13.88, 13.97, 16.62, 17.54, 18.44, 19.44, 19.54, 20.39, 23.02, 23.52, 24.02],
+              D0: [2.60, 4.53, 8.25, 9.54, 10.40, 10.55, 10.72, 12.45, 12.87, 13.00, 13.22, 13.92, 13.99, 16.80, 17.82, 19.20, 20.18, 20.38, 20.42, 24.18, 25.27, 25.77],
+            },
+            '10k_20k': {
+              D1: [2.47, 4.27, 6.77, 7.50, 8.23, 8.95, 9.64, 10.32, 11.09, 11.63, 12.26, 13.14, 13.24, 15.83, 17.24, 18.39, 19.30, 19.49, 19.62, 22.52, 23.02, 23.52],
+              D0: [2.50, 4.30, 7.57, 8.90, 9.98, 10.24, 10.29, 10.42, 11.19, 11.73, 12.36, 13.18, 13.28, 16.13, 17.04, 18.99, 19.62, 19.75, 19.65, 23.97, 24.47, 24.97],
+            },
+            '20k_30k': {
+              D1: [2.13, 4.08, 5.65, 6.26, 6.87, 7.48, 8.07, 9.52, 10.79, 11.33, 11.96, 12.84, 13.17, 15.63, 17.04, 18.19, 19.10, 19.29, 19.38, 22.02, 22.52, 23.02],
+              D0: [2.43, 4.14, 7.15, 8.26, 8.87, 9.48, 10.07, 10.39, 11.16, 11.70, 12.22, 13.08, 13.21, 15.68, 17.09, 18.54, 19.17, 19.30, 19.41, 23.52, 24.02, 24.52],
+            },
+            acima_30k: {
+              D1: [2.08, 4.04, 5.62, 6.23, 6.84, 7.43, 8.02, 9.39, 10.76, 11.30, 11.93, 12.81, 13.14, 15.60, 17.01, 18.18, 19.07, 18.50, 19.20, 21.99, 22.49, 22.99],
+              D0: [2.38, 4.11, 7.12, 8.23, 8.84, 9.45, 10.03, 10.36, 11.13, 11.67, 12.19, 13.05, 13.17, 15.65, 17.06, 18.51, 19.14, 19.20, 19.23, 23.49, 23.99, 24.49],
+            },
+          },
+        },
+        link_pagamento: {
+          vm: { todos: { D1: LINK_RATES, D0: LINK_RATES } },
+          elo: { todos: { D1: LINK_RATES, D0: LINK_RATES } },
+        },
+        taptap: {
+          vm: {
+            todos: {
+              D1: [0.37, 3.65, 5.75, 6.56, 8.26, 8.55, 8.85, 9.95, 10.09, 10.79, 11.49, 12.19, 12.29, 12.94, 14.01, 15.03, 16.13, 17.21, 18.49, 19.77, 21.05, 22.33],
+              D0: [0.67, 3.68, 5.79, 6.60, 8.30, 8.59, 8.89, 9.99, 10.19, 10.81, 11.55, 12.25, 12.35, 12.84, 13.91, 14.93, 16.03, 17.11, 18.39, 19.67, 20.95, 22.23],
+            },
+          },
+          elo: {
+            todos: {
+              D1: [1.86, 4.24, 6.94, 7.74, 9.48, 9.74, 9.84, 11.14, 11.28, 11.98, 12.68, 13.38, 13.48, 14.12, 14.79, 16.22, 17.32, 18.40, 19.68, 20.96, 22.24, 23.52],
+              D0: [2.06, 4.27, 6.98, 7.78, 9.58, 9.78, 9.88, 11.18, 11.38, 12.04, 12.74, 13.44, 13.54, 14.18, 14.82, 16.21, 17.31, 18.39, 19.67, 20.95, 22.23, 23.51],
+            },
+          },
+        },
+      };
+
+      const OBJECTIONS_CATALOG = [
+        {
+          id: 'taxa_alta',
+          title: 'Comparação de taxas (“Minha taxa atual é menor / recebi proposta mais barata”)',
+          summary: 'Foco no valor líquido real na parcela mais vendida, sem antecipação oculta.',
+          script:
+            'Faz todo sentido avaliar com calma. O mais importante não é apenas a taxa de vitrine no débito ou no 1x, mas quanto realmente sobra líquido no seu caixa na parcela que seus clientes mais usam.\n\n' +
+            'Se você me disser qual modalidade gira mais aí no balcão, eu calculo o valor líquido exato para compararmos lado a lado sem compromisso.',
+        },
+        {
+          id: 'outra_maquininha',
+          title: 'Já usa outra maquininha (“Já tenho maquininha e está funcionando bem”)',
+          summary: 'Diagnóstico sem atrito para verificar margem deixada na mesa.',
+          script:
+            'Quando a operação já roda bem, ninguém quer dor de cabeça à toa. A ideia não é trocar por trocar, mas conferir se você não está pagando mais caro nas vendas parceladas ou no prazo de recebimento.\n\n' +
+            'Podemos fazer uma simulação rápida em cima de uma venda real do seu dia a dia para você validar se a economia líquida compensa.',
+        },
+        {
+          id: 'prazo_recebimento',
+          title: 'Prazo de recebimento D0 / D+1 (“Preciso do dinheiro rápido para girar estoque”)',
+          summary: 'Clareza sobre fluxo de caixa na hora (D0) ou em 1 dia útil (D+1).',
+          script:
+            'Ter previsibilidade de caixa faz toda diferença para repor estoque sem depender de limite bancário.\n\n' +
+            'Aqui você escolhe entre receber na hora (D0) ou em 1 dia útil (D+1), já sabendo exatamente a taxa final de cada parcela antes de passar a venda.',
+        },
+        {
+          id: 'custo_troca',
+          title: 'Custo de troca / adesão (“Tenho receio de parar o balcão na troca”)',
+          summary: 'Transição segura em paralelo sem interromper vendas.',
+          script:
+            'Essa preocupação é muito válida porque o atendimento não pode parar. A ativação é rápida e você pode validar os primeiros recebimentos em paralelo antes de migrar o volume principal, garantindo total segurança.',
+        },
+        {
+          id: 'venda_distancia',
+          title: 'Venda à distância / Link e TapTap (“Vendo muito pelo WhatsApp”)',
+          summary: 'Uso de Link de Pagamento e TapTap para fechar pedidos fora do balcão.',
+          script:
+            'Para fechar pedidos pelo WhatsApp ou redes sociais sem depender do cliente ir até a loja, o Link de Pagamento permite cobrar em segundos com parcelamento em até 21x, e o TapTap transforma o celular em ponto de recebimento.',
+        },
+      ];
+
+      /* =====================================================================
+       * ESTADO DA APLICAÇÃO
+       * ===================================================================== */
+      const state = {
+        activeTab: 'carteira',
+        leads: [],
+        users: [],
+        activeUserId: 'user-1',
+        portfolioScope: 'MINE',
+        hotLeadsExpanded: true,
+        activeLeadId: null,
+        searchQuery: '',
+        stageFilter: 'TODAS',
+        batchSize: 10,
+        visibleLimit: 10,
+        drawerOpen: false,
+        lastClearedLeads: null,
+        realtime: {
+          dbUrl: '',
+          roomCode: '',
+          status: 'local', // 'local' | 'connecting' | 'live' | 'error'
+          statusMsg: '',
+          updatedAt: 0,
+        },
+        sim: {
+          settlement: 'D1',
+          plan: 'mega_plus',
+          brand: 'vm',
+          tier: 'promocional',
+          modalityIndex: 1,
+          saleAmountRaw: '',
+          customRateOverride: null,
+        },
+      };
+
+      let toastTimer = null;
+      let searchTimer = null;
+      let rtPollTimer = null;
+      let rtPushTimer = null;
+      let isApplyingRemote = false;
+      const CLIENT_ID = 'cli_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+
+      /* =====================================================================
+       * UTILITÁRIOS GERAIS
+       * ===================================================================== */
+      function genId(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function readJson(key, fallback) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeJson(key, val) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(val));
+          return true;
+        } catch (e) {
+          showToast('Aviso: limite de armazenamento local atingido.');
+          return false;
+        }
+      }
+
+      function readStr(key) {
+        try {
+          return window.localStorage.getItem(key) || '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function writeStr(key, val) {
+        try {
+          if (val) window.localStorage.setItem(key, String(val));
+          else window.localStorage.removeItem(key);
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const txt = document.getElementById('toast-msg');
+        if (!el || !txt) return;
+        txt.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => el.classList.add('hidden'), 4200);
+      }
+
+      function digitsOnly(v) {
+        return String(v || '').replace(/\D+/g, '');
+      }
+
+      function parseDecimal(raw) {
+        if (raw === null || raw === undefined) return null;
+        if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
+        let s = String(raw).trim().replace(/[R$\s%]/g, '');
+        if (!s) return null;
+        if (s.includes(',') && s.includes('.')) {
+          s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+        } else if (s.includes(',')) {
+          s = s.replace(',', '.');
+        }
+        const n = Number(s);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function formatCnpj(v) {
+        const d = digitsOnly(v);
+        if (d.length !== 14) return v || '';
+        return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+      }
+
+      function formatPhoneDisplay(v) {
+        const d = digitsOnly(v);
+        if (d.length === 11) return d.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
+        if (d.length === 10) return d.replace(/^(\d{2})(\d{4})(\d{4})$/, '($1) $2-$3');
+        return v || 'Não informado';
+      }
+
+      function formatCurrency(num) {
+        const n = Number(num) || 0;
+        return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function formatPercent(num) {
+        if (num === null || num === undefined || !Number.isFinite(Number(num))) return '—';
+        return Number(num).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+      }
+
+      function buildWhatsAppUrl(phone, text) {
+        let d = digitsOnly(phone);
+        if (d.length === 10 || d.length === 11) d = '55' + d;
+        const base = d.length >= 12 ? 'https://wa.me/' + d : 'https://wa.me/';
+        return text ? base + '?text=' + encodeURIComponent(text) : base;
+      }
+
+      function copyText(text, msg) {
+        const clean = String(text || '').trim();
+        if (!clean) {
+          showToast('Nada para copiar.');
+          return;
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = clean;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(msg || 'Copiado.');
+        } catch (e) {
+          showToast('Não foi possível copiar.');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getActiveUser() {
+        return (
+          state.users.find((u) => u.id === state.activeUserId) ||
+          state.users[0] || { id: 'user-1', name: 'Usuário 1', role: '' }
+        );
+      }
+
+      function getUserName(userId) {
+        const u = state.users.find((x) => x.id === userId);
+        return u ? u.name : 'Usuário 1';
+      }
+
+      function getScopedLeads() {
+        if (state.portfolioScope === 'ALL') return state.leads;
+        return state.leads.filter((l) => (l.ownerUserId || 'user-1') === state.activeUserId);
+      }
+
+      function getEffectiveLimit(totalCount) {
+        if (state.visibleLimit === 'ALL' || state.batchSize === 'ALL') return totalCount;
+        return Math.max(10, Number(state.visibleLimit) || 10);
+      }
+
+      function hasKnownDecisionMaker(tomador) {
+        const t = String(tomador || '').trim();
+        return Boolean(t) && t.toLowerCase() !== 'não identificado' && t.toLowerCase() !== 'nao identificado';
+      }
+
+      function getFirstNameDecisionMaker(tomador) {
+        if (!hasKnownDecisionMaker(tomador)) return '';
+        const firstPartner = String(tomador).split(/\s*\/\s*/)[0].trim();
+        return firstPartner.split(/\s+/)[0] || '';
+      }
+
+      /* =====================================================================
+       * INICIALIZAÇÃO DO ESTADO (BASE INICIA COM 0 LEADS, SEM RÓTULOS DE CARGO)
+       * ===================================================================== */
+      function loadState() {
+        const savedUsers = readJson(STORAGE.USERS, null);
+        if (Array.isArray(savedUsers) && savedUsers.length > 0) {
+          state.users = savedUsers.map((u, idx) => ({
+            id: u.id || 'user-' + (idx + 1),
+            name: String(u.name || 'Usuário ' + (idx + 1)).trim(),
+            role: String(u.role || '').trim(),
+          }));
+        } else {
+          state.users = [{ id: 'user-1', name: 'Usuário 1', role: '' }];
+          writeJson(STORAGE.USERS, state.users);
+        }
+
+        const savedActiveUser = readStr(STORAGE.ACTIVE_USER);
+        state.activeUserId = state.users.some((u) => u.id === savedActiveUser) ? savedActiveUser : state.users[0].id;
+
+        const savedLeads = readJson(STORAGE.LEADS, null);
+        state.leads = Array.isArray(savedLeads)
+          ? savedLeads.map((l) => ({
+              ...l,
+              ownerUserId: l.ownerUserId || state.activeUserId,
+              tomador: normalizeStoredDecisionMaker(l.tomador),
+            }))
+          : [];
+        if (!Array.isArray(savedLeads)) writeJson(STORAGE.LEADS, []);
+
+        const bRaw = readStr(STORAGE.BATCH_SIZE);
+        if (bRaw === 'ALL') {
+          state.batchSize = 'ALL';
+          state.visibleLimit = 'ALL';
+        } else {
+          const bNum = Number(bRaw);
+          state.batchSize = [10, 20, 30, 40].includes(bNum) ? bNum : 10;
+          state.visibleLimit = state.batchSize;
+        }
+
+        const scoped = getScopedLeads();
+        const savedLead = readStr(STORAGE.ACTIVE_LEAD);
+        state.activeLeadId = scoped.some((l) => l.id === savedLead) ? savedLead : scoped[0] ? scoped[0].id : null;
+
+        const savedTab = readStr(STORAGE.ACTIVE_TAB);
+        if (['carteira', 'simulador', 'objecoes', 'usuarios'].includes(savedTab)) {
+          state.activeTab = savedTab;
+        }
+
+        state.realtime.dbUrl = readStr(STORAGE.RT_URL);
+        state.realtime.roomCode = readStr(STORAGE.RT_ROOM);
+        state.realtime.updatedAt = Number(readStr(STORAGE.RT_UPDATED_AT)) || 0;
+      }
+
+      /* =====================================================================
+       * NAVEGAÇÃO & KPIs
+       * ===================================================================== */
+      function setTab(tabName) {
+        state.activeTab = tabName;
+        writeStr(STORAGE.ACTIVE_TAB, tabName);
+
+        const btns = document.querySelectorAll('#main-tabs .tab-btn');
+        for (let i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === tabName);
+        }
+
+        const secs = document.querySelectorAll('.tab-section');
+        for (let i = 0; i < secs.length; i++) {
+          secs[i].classList.toggle('hidden', secs[i].id !== 'tab-' + tabName);
+        }
+
+        if (tabName === 'simulador') renderSimulator();
+        if (tabName === 'objecoes') renderObjections();
+        if (tabName === 'usuarios') renderUsersView();
+      }
+
+      function renderHeaderAndKpis() {
+        const activeUser = getActiveUser();
+        const userSelect = document.getElementById('hdr-user-select');
+        if (userSelect) {
+          userSelect.innerHTML = '';
+          state.users.forEach((u) => {
+            const opt = document.createElement('option');
+            opt.value = u.id;
+            opt.textContent = u.name;
+            if (u.id === state.activeUserId) opt.selected = true;
+            userSelect.appendChild(opt);
+          });
+        }
+
+        const scoped = getScopedLeads();
+        let negCount = 0;
+        let credCount = 0;
+        let informedRevenue = 0;
+
+        for (let i = 0; i < scoped.length; i++) {
+          const l = scoped[i];
+          if (l.etapa === 'Qualificando' || l.etapa === 'Negociação') negCount++;
+          if (l.etapa === 'Credenciado') credCount++;
+          const fat = Number(l.faturamento);
+          if (Number.isFinite(fat) && fat > 0) informedRevenue += fat;
+        }
+
+        document.getElementById('kpi-total').textContent = String(scoped.length);
+        document.getElementById('kpi-scope-foot').textContent =
+          state.portfolioScope === 'ALL' ? 'Visão geral da base' : 'Carteira de ' + activeUser.name;
+        document.getElementById('kpi-neg').textContent = String(negCount);
+        document.getElementById('kpi-cred').textContent = String(credCount);
+        document.getElementById('kpi-fat').textContent = formatCurrency(informedRevenue);
+
+        document.getElementById('scope-mine-btn').classList.toggle('active', state.portfolioScope === 'MINE');
+        document.getElementById('scope-all-btn').classList.toggle('active', state.portfolioScope === 'ALL');
+
+        const activeLead = scoped.find((l) => l.id === state.activeLeadId) || null;
+        document.getElementById('active-lead-indicator').textContent = activeLead
+          ? 'Lead em foco: ' + activeLead.empresa
+          : 'Lead em foco: Nenhum';
+      }
+
+      /* =====================================================================
+       * MOTOR DE CLIENTES QUENTES (FOGUINHOS + MOTIVOS OBJETIVOS)
+       * ===================================================================== */
+      function evaluateLeadHeat(lead) {
+        if (!lead) return null;
+        if (lead.etapa === 'Credenciado' || lead.etapa === 'Negativa' || lead.etapa === 'Descartado') {
+          return null;
+        }
+
+        let score = 0;
+        const reasons = [];
+
+        if (lead.etapa === 'Negociação') {
+          score += 40;
+          reasons.push('Etapa: Negociação');
+        } else if (lead.etapa === 'Qualificando') {
+          score += 28;
+          reasons.push('Etapa: Qualificando');
+        } else if (lead.etapa === 'Planejado') {
+          score += 14;
+          reasons.push('Etapa: Planejado');
+        }
+
+        const hasDecisionMaker = hasKnownDecisionMaker(lead.tomador);
+        if (hasDecisionMaker) {
+          score += 18;
+          reasons.push('Tomador: ' + lead.tomador);
+        }
+
+        const phoneDigits = digitsOnly(lead.contato);
+        if (phoneDigits.length >= 10) {
+          score += 16;
+          reasons.push('WhatsApp direto disponível');
+        }
+
+        const fat = Number(lead.faturamento) || 0;
+        if (fat >= 15000) {
+          score += 24;
+          reasons.push('Potencial: ' + formatCurrency(fat) + '/mês');
+        } else if (fat > 0) {
+          score += 12;
+          reasons.push('Faturamento: ' + formatCurrency(fat) + '/mês');
+        }
+
+        const segNorm = normalizeUpperNoAccents(lead.segmento);
+        const highTurnoverKeywords = [
+          'COMERCIO', 'VAREJ', 'MERCADO', 'SUPERMERCADO', 'PADARIA', 'RESTAURANTE',
+          'LANCHONETE', 'ALIMENT', 'CLINICA', 'SAUDE', 'ODONTO', 'ESTETICA',
+          'FARMACIA', 'DROGARIA', 'AUTO', 'PECAS', 'OFICINA', 'BEBIDAS', 'MODA', 'VESTUARIO',
+        ];
+        if (segNorm && highTurnoverKeywords.some((k) => segNorm.includes(k))) {
+          score += 12;
+          reasons.push('Segmento de alto giro');
+        }
+
+        if (score < 12) return null;
+
+        let level = 'warm';
+        let flames = '🔥';
+        let label = 'Aquecer / Validar Dados';
+
+        if (score >= 58) {
+          level = 'max';
+          flames = '🔥🔥🔥';
+          label = 'Prioridade Máxima';
+        } else if (score >= 34) {
+          level = 'good';
+          flames = '🔥🔥';
+          label = 'Boa Oportunidade';
+        }
+
+        return {
+          score,
+          level,
+          flames,
+          label,
+          reasons: reasons.slice(0, 4),
+        };
+      }
+
+      function getHotLeads() {
+        const scoped = getScopedLeads();
+        const ranked = [];
+        for (let i = 0; i < scoped.length; i++) {
+          const lead = scoped[i];
+          const heat = evaluateLeadHeat(lead);
+          if (heat) ranked.push({ lead, heat });
+        }
+        ranked.sort((a, b) => b.heat.score - a.heat.score);
+        return ranked.slice(0, 5);
+      }
+
+      function renderHotLeads() {
+        const body = document.getElementById('hot-leads-body');
+        const toggleBtn = document.getElementById('btn-toggle-hot');
+        const listEl = document.getElementById('hot-leads-list');
+
+        body.classList.toggle('hidden', !state.hotLeadsExpanded);
+        toggleBtn.textContent = state.hotLeadsExpanded ? 'Ocultar' : 'Mostrar';
+        toggleBtn.setAttribute('aria-expanded', state.hotLeadsExpanded ? 'true' : 'false');
+
+        const hot = getHotLeads();
+        listEl.innerHTML = '';
+
+        if (hot.length === 0) {
+          listEl.innerHTML =
+            '<div style="font-size:0.77rem;color:var(--text-subtle);">' +
+            'Cadastre ou importe leads ativos para exibir as sugestões prioritárias.' +
+            '</div>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        hot.forEach(({ lead, heat }) => {
+          const hasPhone = digitsOnly(lead.contato).length >= 10;
+          const first = getFirstNameDecisionMaker(lead.tomador);
+          const greeting = (first ? 'Olá ' + first : 'Olá') + ', tudo bem? Vi aqui a ' + lead.empresa + ' e gostaria de apresentar uma proposta comercial objetiva.';
+          const waUrl = buildWhatsAppUrl(lead.contato, greeting);
+
+          const item = document.createElement('div');
+          item.className = 'hot-card';
+          item.innerHTML =
+            '<div style="min-width:0;flex:1;">' +
+              '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">' +
+                '<span class="heat-badge ' + heat.level + '">' + heat.flames + ' ' + escapeHtml(heat.label) + '</span>' +
+                '<strong style="font-size:0.86rem;color:var(--text-graphite);">' + escapeHtml(lead.empresa) + '</strong>' +
+              '</div>' +
+              '<div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">' +
+                escapeHtml(heat.reasons.join(' • ')) +
+              '</div>' +
+            '</div>' +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn btn-sm" data-action="focus-lead" data-id="' + lead.id + '">Focar</button>' +
+              '<button type="button" class="btn btn-champagne btn-sm" data-action="ai-lead" data-id="' + lead.id + '">Abordagem IA</button>' +
+              (hasPhone
+                ? '<a class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" href="' + waUrl + '">WhatsApp</a>'
+                : '') +
+            '</div>';
+          frag.appendChild(item);
+        });
+        listEl.appendChild(frag);
+      }
+
+      /* =====================================================================
+       * CARTEIRA DE LEADS (CARTÃO COMPLETO + LOTES DE 10, 20, 30, 40...)
+       * ===================================================================== */
+      function toggleLeadDrawer(open) {
+        state.drawerOpen = Boolean(open);
+        const drawer = document.getElementById('new-lead-drawer');
+        const btn = document.getElementById('btn-toggle-new-lead');
+        drawer.classList.toggle('hidden', !state.drawerOpen);
+        btn.setAttribute('aria-expanded', state.drawerOpen ? 'true' : 'false');
+        btn.textContent = state.drawerOpen ? 'Fechar Cadastro' : '+ Novo Lead';
+      }
+
+      function resetLeadForm() {
+        document.getElementById('lead-form').reset();
+        document.getElementById('lead-edit-id').value = '';
+        document.getElementById('f-cnpj').value = '';
+        document.getElementById('lead-drawer-heading').textContent = 'Cadastrar Novo Lead';
+        const st = document.getElementById('cnpj-lookup-status');
+        st.classList.add('hidden');
+        st.textContent = '';
+      }
+
+      function getFilteredLeads() {
+        const scoped = getScopedLeads();
+        const q = state.searchQuery.trim().toLowerCase();
+        const stage = state.stageFilter;
+
+        return scoped.filter((l) => {
+          if (stage !== 'TODAS' && l.etapa !== stage) return false;
+          if (!q) return true;
+          const hay = [l.empresa, l.tomador, l.contato, l.cnpj, l.endereco, l.segmento, l.etapa]
+            .join(' ')
+            .toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      function setActiveLead(leadId, notify) {
+        state.activeLeadId = leadId;
+        writeStr(STORAGE.ACTIVE_LEAD, leadId || '');
+        renderHeaderAndKpis();
+        renderLeads();
+        if (notify) {
+          const lead = state.leads.find((l) => l.id === leadId);
+          if (lead) showToast('Lead em foco: ' + lead.empresa);
+        }
+      }
+
+      function saveLeadsAndRefresh() {
+        writeJson(STORAGE.LEADS, state.leads);
+        renderHeaderAndKpis();
+        renderHotLeads();
+        renderLeads();
+        pushStateToRealtime(false);
+      }
+
+      function renderLeads() {
+        const container = document.getElementById('leads-container');
+        const filtered = getFilteredLeads();
+        const total = filtered.length;
+        const limit = getEffectiveLimit(total);
+        const visible = filtered.slice(0, limit);
+
+        document.getElementById('leads-counter-text').textContent =
+          'Exibindo ' + visible.length + ' de ' + total + ' leads';
+
+        const batchFooter = document.getElementById('batch-footer');
+        if (total > 0 && visible.length < total) {
+          const step = Number(state.batchSize) || 10;
+          const nextInc = Math.min(step, total - visible.length);
+          document.getElementById('batch-info').textContent =
+            'Mostrando ' + visible.length + ' de ' + total + ' leads';
+          document.getElementById('btn-load-more-10').textContent = 'Carregar +' + nextInc + ' leads';
+          document.getElementById('btn-load-more-10').classList.remove('hidden');
+          document.getElementById('btn-reset-10').classList.toggle('hidden', visible.length <= step);
+          batchFooter.classList.remove('hidden');
+        } else if (total > 0 && state.batchSize !== 'ALL' && visible.length > Number(state.batchSize)) {
+          document.getElementById('batch-info').textContent = 'Todos os ' + total + ' leads exibidos';
+          document.getElementById('btn-load-more-10').classList.add('hidden');
+          document.getElementById('btn-reset-10').classList.remove('hidden');
+          batchFooter.classList.remove('hidden');
+        } else {
+          batchFooter.classList.add('hidden');
+        }
+
+        container.innerHTML = '';
+
+        if (total === 0) {
+          const isEmptyBase = getScopedLeads().length === 0;
+          container.innerHTML =
+            '<div class="empty-state">' +
+              '<h3>' + (isEmptyBase ? 'Nenhum lead na carteira' : 'Nenhum lead encontrado para o filtro') + '</h3>' +
+              '<p>' +
+                (isEmptyBase
+                  ? 'A base inicia vazia. Toque em + Novo Lead para cadastrar ou consultar CNPJ, ou clique em Importar arquivo (.xlsx, .csv, .json).'
+                  : 'Ajuste o termo de busca ou selecione outra etapa do funil.') +
+              '</p>' +
+            '</div>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        visible.forEach((l) => {
+          const isFocus = l.id === state.activeLeadId;
+          const isMine = (l.ownerUserId || 'user-1') === state.activeUserId;
+          const hasPhone = digitsOnly(l.contato).length >= 10;
+          const knownTomador = hasKnownDecisionMaker(l.tomador);
+          const first = getFirstNameDecisionMaker(l.tomador);
+          const greeting = (first ? 'Olá ' + first : 'Olá') + ', tudo bem? Aqui é do comercial sobre a ' + l.empresa + '.';
+          const waUrl = buildWhatsAppUrl(l.contato, greeting);
+          const heat = evaluateLeadHeat(l);
+
+          const fatDisplay =
+            Number(l.faturamento) > 0 ? formatCurrency(l.faturamento) + '/mês' : 'Não informado';
+
+          const stageOptions = STAGES.map(
+            (st) => '<option value="' + st + '"' + (l.etapa === st ? ' selected' : '') + '>' + st + '</option>'
+          ).join('');
+
+          const userOptions = state.users
+            .map(
+              (u) =>
+                '<option value="' + u.id + '"' + ((l.ownerUserId || 'user-1') === u.id ? ' selected' : '') + '>' +
+                escapeHtml(u.name) +
+                '</option>'
+            )
+            .join('');
+
+          const card = document.createElement('article');
+          card.className = 'lead-card' + (isFocus ? ' is-active' : '');
+          card.innerHTML =
+            '<div class="lead-card-header">' +
+              '<div class="lead-title-wrap">' +
+                '<h3 class="lead-company">' + escapeHtml(l.empresa) + '</h3>' +
+                (isFocus ? '<span class="badge-focus">Em foco</span>' : '') +
+                (l.cnpj ? '<span class="badge-cnpj tabular">' + escapeHtml(formatCnpj(l.cnpj)) + '</span>' : '') +
+                (heat ? '<span class="heat-badge ' + heat.level + '">' + heat.flames + ' ' + escapeHtml(heat.label) + '</span>' : '') +
+              '</div>' +
+              '<div style="display:flex;align-items:center;gap:6px;">' +
+                '<select class="select" style="padding:6px 10px;font-size:0.78rem;width:auto;" data-action="stage-change" data-id="' + l.id + '" aria-label="Etapa">' +
+                  stageOptions +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="lead-details-grid">' +
+              '<div class="lead-detail-item">' +
+                '<span class="detail-key">Tomador de decisão</span>' +
+                '<span class="detail-val ' + (knownTomador ? 'decision-maker' : 'muted-val') + '">' +
+                  escapeHtml(knownTomador ? l.tomador : 'Não identificado') +
+                '</span>' +
+              '</div>' +
+
+              '<div class="lead-detail-item">' +
+                '<span class="detail-key">Contato / WhatsApp</span>' +
+                '<span class="detail-val tabular ' + (hasPhone ? '' : 'muted-val') + '">' +
+                  escapeHtml(formatPhoneDisplay(l.contato)) +
+                '</span>' +
+              '</div>' +
+
+              '<div class="lead-detail-item">' +
+                '<span class="detail-key">Segmento</span>' +
+                '<span class="detail-val ' + (l.segmento ? '' : 'muted-val') + '">' +
+                  escapeHtml(l.segmento || 'Não informado') +
+                '</span>' +
+              '</div>' +
+
+              '<div class="lead-detail-item span-wide">' +
+                '<span class="detail-key">Endereço</span>' +
+                '<span class="detail-val ' + (l.endereco ? '' : 'muted-val') + '">' +
+                  escapeHtml(l.endereco || 'Não informado') +
+                '</span>' +
+              '</div>' +
+
+              '<div class="lead-detail-item">' +
+                '<span class="detail-key">Potencial mensal</span>' +
+                '<span class="detail-val tabular ' + (Number(l.faturamento) > 0 ? '' : 'muted-val') + '">' +
+                  escapeHtml(fatDisplay) +
+                '</span>' +
+              '</div>' +
+            '</div>' +
+
+            (l.notas ? '<div class="lead-notes-strip"><strong>Obs.:</strong> ' + escapeHtml(l.notas) + '</div>' : '') +
+
+            '<div class="lead-card-actions">' +
+              (hasPhone
+                ? '<a class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" href="' + waUrl + '">WhatsApp</a>'
+                : '<button type="button" class="btn btn-sm" disabled>Sem WhatsApp</button>') +
+              '<button type="button" class="btn btn-tint btn-sm" data-action="sim-lead" data-id="' + l.id + '">Simular</button>' +
+              '<button type="button" class="btn btn-champagne btn-sm" data-action="ai-lead" data-id="' + l.id + '">Apoio IA</button>' +
+              (!isFocus ? '<button type="button" class="btn btn-sm" data-action="focus-lead" data-id="' + l.id + '">Focar</button>' : '') +
+              '<button type="button" class="btn btn-sm" data-action="edit-lead" data-id="' + l.id + '">Editar</button>' +
+              (!isMine
+                ? '<button type="button" class="btn btn-tint btn-sm" data-action="claim-lead" data-id="' + l.id + '">Assumir (' + escapeHtml(getUserName(l.ownerUserId)) + ')</button>'
+                : (state.users.length > 1
+                    ? '<select class="select" style="padding:6px 9px;font-size:0.74rem;width:auto;" data-action="transfer-user" data-id="' + l.id + '" title="Responsável">' + userOptions + '</select>'
+                    : '')) +
+              '<button type="button" class="btn btn-sm" data-action="delete-lead" data-id="' + l.id + '">Excluir</button>' +
+            '</div>';
+
+          frag.appendChild(card);
+        });
+
+        container.appendChild(frag);
+      }
+
+      /* =====================================================================
+       * SINCRONIZAÇÃO EM TEMPO REAL (FIREBASE REST + ABAS LOCAIS)
+       * ===================================================================== */
+      function normalizeFirebaseUrl(rawUrl) {
+        let u = String(rawUrl || '').trim().replace(/\/+$/, '');
+        if (!u) return '';
+        if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+        return u;
+      }
+
+      function sanitizeRoomCode(rawRoom) {
+        return String(rawRoom || '')
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/g, '-')
+          .replace(/-+/g, '-')
+          .replace(/^-|-$/g, '');
+      }
+
+      function buildRealtimeEndpoint() {
+        const base = normalizeFirebaseUrl(state.realtime.dbUrl);
+        const room = sanitizeRoomCode(state.realtime.roomCode);
+        if (!base || !room) return '';
+        return base + '/nexo_hub/' + encodeURIComponent(room) + '.json';
+      }
+
+      function updateRealtimeUiStatus() {
+        const pill = document.getElementById('hdr-sync-pill');
+        const pillLabel = document.getElementById('hdr-sync-label');
+        const badge = document.getElementById('rt-status-badge');
+        const fbBox = document.getElementById('rt-feedback-box');
+
+        const st = state.realtime.status;
+        if (pill && pillLabel) {
+          pill.classList.remove('live', 'error');
+          if (st === 'live') {
+            pill.classList.add('live');
+            pillLabel.textContent = 'Tempo real ativo';
+          } else if (st === 'connecting') {
+            pillLabel.textContent = 'Sincronizando...';
+          } else if (st === 'error') {
+            pill.classList.add('error');
+            pillLabel.textContent = 'Erro sync';
+          } else {
+            pillLabel.textContent = 'Local';
+          }
+        }
+
+        if (badge) {
+          badge.classList.remove('live', 'error');
+          if (st === 'live') {
+            badge.classList.add('live');
+            badge.textContent = 'Tempo real ativo (' + state.realtime.roomCode + ')';
+          } else if (st === 'connecting') {
+            badge.textContent = 'Sincronizando...';
+          } else if (st === 'error') {
+            badge.classList.add('error');
+            badge.textContent = 'Erro de conexão/permissão';
+          } else {
+            badge.textContent = 'Modo Local';
+          }
+        }
+
+        if (fbBox) {
+          if (state.realtime.statusMsg) {
+            fbBox.textContent = state.realtime.statusMsg;
+            fbBox.className =
+              'status-box ' + (st === 'live' ? 'success' : st === 'error' ? 'error' : '');
+            fbBox.classList.remove('hidden');
+          } else {
+            fbBox.classList.add('hidden');
+          }
+        }
+      }
+
+      function applyRemoteSnapshot(payload) {
+        if (!payload || typeof payload !== 'object') return;
+        if (payload.clientId && payload.clientId === CLIENT_ID) return;
+
+        const remoteTs = Number(payload.updatedAt) || 0;
+        if (remoteTs > 0 && remoteTs <= state.realtime.updatedAt) return;
+
+        isApplyingRemote = true;
+        try {
+          if (Array.isArray(payload.users) && payload.users.length > 0) {
+            state.users = payload.users.map((u, idx) => ({
+              id: u.id || 'user-' + (idx + 1),
+              name: String(u.name || 'Usuário ' + (idx + 1)).trim(),
+              role: String(u.role || '').trim(),
+            }));
+            writeJson(STORAGE.USERS, state.users);
+            if (!state.users.some((u) => u.id === state.activeUserId)) {
+              state.activeUserId = state.users[0].id;
+              writeStr(STORAGE.ACTIVE_USER, state.activeUserId);
+            }
+          }
+
+          if (Array.isArray(payload.leads)) {
+            state.leads = payload.leads.map((l) => ({
+              ...l,
+              ownerUserId: l.ownerUserId || state.users[0].id,
+              tomador: normalizeStoredDecisionMaker(l.tomador),
+            }));
+            writeJson(STORAGE.LEADS, state.leads);
+            const scoped = getScopedLeads();
+            if (!scoped.some((l) => l.id === state.activeLeadId)) {
+              state.activeLeadId = scoped[0] ? scoped[0].id : null;
+              writeStr(STORAGE.ACTIVE_LEAD, state.activeLeadId || '');
+            }
+          }
+
+          if (remoteTs > 0) {
+            state.realtime.updatedAt = remoteTs;
+            writeStr(STORAGE.RT_UPDATED_AT, String(remoteTs));
+          }
+
+          renderHeaderAndKpis();
+          renderHotLeads();
+          renderLeads();
+          if (state.activeTab === 'usuarios') renderUsersView();
+          if (state.activeTab === 'objecoes') renderObjections();
+        } finally {
+          isApplyingRemote = false;
+        }
+      }
+
+      async function fetchWithTimeout(url, options, ms) {
+        const ctrl = new AbortController();
+        const timer = window.setTimeout(() => ctrl.abort(), ms);
+        try {
+          const opts = Object.assign({}, options || {}, { signal: ctrl.signal });
+          const res = await fetch(url, opts);
+          if (!res.ok) {
+            let detail = '';
+            try {
+              const errJson = await res.json();
+              if (errJson && errJson.error) detail = ' — ' + errJson.error;
+            } catch (e) {}
+            throw new Error('HTTP ' + res.status + detail);
+          }
+          return await res.json();
+        } finally {
+          window.clearTimeout(timer);
+        }
+      }
+
+      function pushStateToRealtime(immediate) {
+        if (isApplyingRemote) return;
+        const endpoint = buildRealtimeEndpoint();
+        if (!endpoint) return;
+
+        const runPush = async () => {
+          const ts = Date.now();
+          state.realtime.updatedAt = ts;
+          writeStr(STORAGE.RT_UPDATED_AT, String(ts));
+
+          const body = JSON.stringify({
+            clientId: CLIENT_ID,
+            updatedAt: ts,
+            leads: state.leads,
+            users: state.users,
+          });
+
+          try {
+            await fetchWithTimeout(
+              endpoint,
+              { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body },
+              5000
+            );
+            state.realtime.status = 'live';
+            state.realtime.statusMsg =
+              'Conectado à sala "' + state.realtime.roomCode + '". Sincronizando automaticamente a cada 4s.';
+            updateRealtimeUiStatus();
+          } catch (err) {
+            state.realtime.status = 'error';
+            state.realtime.statusMsg =
+              'Falha ao gravar no Firebase (' + (err && err.message ? err.message : 'erro de rede') +
+              '). Verifique se as regras do Realtime Database permitem leitura e escrita.';
+            updateRealtimeUiStatus();
+          }
+        };
+
+        if (rtPushTimer) window.clearTimeout(rtPushTimer);
+        if (immediate) {
+          runPush();
+        } else {
+          rtPushTimer = window.setTimeout(runPush, 350);
+        }
+      }
+
+      async function pullStateFromRealtime(isManual) {
+        const endpoint = buildRealtimeEndpoint();
+        if (!endpoint) {
+          if (isManual) showToast('Configure a URL do Firebase e o Código da sala primeiro.');
+          return;
+        }
+        if (document.hidden && !isManual) return;
+
+        try {
+          const data = await fetchWithTimeout(endpoint, { method: 'GET' }, 5000);
+          state.realtime.status = 'live';
+          state.realtime.statusMsg =
+            'Conectado à sala "' + state.realtime.roomCode + '". Sincronizando automaticamente a cada 4s.';
+          updateRealtimeUiStatus();
+
+          if (!data || typeof data !== 'object') {
+            await pushStateToRealtime(true);
+            if (isManual) showToast('Conectado e base inicial enviada para a sala ' + state.realtime.roomCode + '.');
+            return;
+          }
+
+          const remoteTs = Number(data.updatedAt) || 0;
+          if (remoteTs > state.realtime.updatedAt) {
+            applyRemoteSnapshot(data);
+            if (isManual) showToast('Dados atualizados a partir da nuvem.');
+          } else {
+            if (state.realtime.updatedAt > remoteTs && (state.leads.length > 0 || state.users.length > 1)) {
+              pushStateToRealtime(true);
+            }
+            if (isManual) showToast('Sincronização em tempo real ativa e atualizada.');
+          }
+        } catch (err) {
+          state.realtime.status = 'error';
+          state.realtime.statusMsg =
+            'Não foi possível conectar ao Firebase (' + (err && err.message ? err.message : 'erro de rede') +
+            '). Verifique a URL e as regras de leitura/escrita do Realtime Database.';
+          updateRealtimeUiStatus();
+          if (isManual) showToast('Erro ao conectar no Firebase. Veja o detalhe na aba Usuário.');
+        }
+      }
+
+      function stopRealtimePolling() {
+        if (rtPollTimer) {
+          window.clearInterval(rtPollTimer);
+          rtPollTimer = null;
+        }
+        if (rtPushTimer) {
+          window.clearTimeout(rtPushTimer);
+          rtPushTimer = null;
+        }
+      }
+
+      function startRealtimeSync(isAutoStart) {
+        const endpoint = buildRealtimeEndpoint();
+        if (!endpoint) {
+          state.realtime.status = 'local';
+          state.realtime.statusMsg = '';
+          updateRealtimeUiStatus();
+          if (!isAutoStart) showToast('Informe a URL do Firebase e o Código da sala.');
+          return;
+        }
+
+        stopRealtimePolling();
+        state.realtime.status = 'connecting';
+        state.realtime.statusMsg = 'Conectando ao Firebase Realtime Database...';
+        updateRealtimeUiStatus();
+
+        pullStateFromRealtime(!isAutoStart);
+
+        // Polling leve a cada 4 segundos sem bloquear a thread principal
+        rtPollTimer = window.setInterval(() => {
+          if (!document.hidden && buildRealtimeEndpoint()) {
+            pullStateFromRealtime(false);
+          }
+        }, 4000);
+      }
+
+      function disconnectRealtime() {
+        stopRealtimePolling();
+        state.realtime.dbUrl = '';
+        state.realtime.roomCode = '';
+        state.realtime.status = 'local';
+        state.realtime.statusMsg = 'Desconectado da nuvem. Operando em modo Local.';
+        writeStr(STORAGE.RT_URL, '');
+        writeStr(STORAGE.RT_ROOM, '');
+        const urlEl = document.getElementById('rt-db-url');
+        const roomEl = document.getElementById('rt-room-code');
+        if (urlEl) urlEl.value = '';
+        if (roomEl) roomEl.value = '';
+        updateRealtimeUiStatus();
+        showToast('Nuvem desconectada (Modo Local).');
+      }
+
+      function syncAcrossSameBrowserTabs(e) {
+        if (!e || !e.key) return;
+        if (e.key === STORAGE.LEADS || e.key === STORAGE.USERS || e.key === STORAGE.ACTIVE_USER) {
+          isApplyingRemote = true;
+          try {
+            const latestUsers = readJson(STORAGE.USERS, null);
+            if (Array.isArray(latestUsers) && latestUsers.length > 0) state.users = latestUsers;
+            const latestLeads = readJson(STORAGE.LEADS, null);
+            if (Array.isArray(latestLeads)) {
+              state.leads = latestLeads.map((l) => ({
+                ...l,
+                ownerUserId: l.ownerUserId || state.activeUserId,
+                tomador: normalizeStoredDecisionMaker(l.tomador),
+              }));
+            }
+            renderHeaderAndKpis();
+            renderHotLeads();
+            renderLeads();
+            if (state.activeTab === 'usuarios') renderUsersView();
+          } finally {
+            isApplyingRemote = false;
+          }
+        }
+      }
+
+      /* =====================================================================
+       * CONSULTA CNPJ (BRASILAPI + MINHA RECEITA) COM REGRA DO TOMADOR
+       * ===================================================================== */
+      async function lookupCnpjInForm() {
+        const doc = digitsOnly(document.getElementById('f-cnpj').value);
+        const statusEl = document.getElementById('cnpj-lookup-status');
+        const btn = document.getElementById('btn-lookup-cnpj');
+
+        if (doc.length !== 14) {
+          statusEl.className = 'status-box error';
+          statusEl.textContent = 'Digite um CNPJ válido com 14 dígitos.';
+          statusEl.classList.remove('hidden');
+          return;
+        }
+
+        btn.disabled = true;
+        statusEl.className = 'status-box';
+        statusEl.textContent = 'Consultando CNPJ...';
+        statusEl.classList.remove('hidden');
+
+        try {
+          let raw = null;
+          try {
+            raw = await fetchWithTimeout('https://brasilapi.com.br/api/cnpj/v1/' + doc, null, 7000);
+          } catch (e1) {
+            raw = await fetchWithTimeout('https://minhareceita.org/' + doc, null, 7000);
+          }
+
+          const razao = raw.razao_social || raw.nome || '';
+          const fantasia = raw.nome_fantasia || raw.fantasia || '';
+          const empresa = fantasia || razao || '';
+          const cnae =
+            raw.cnae_fiscal_descricao ||
+            (Array.isArray(raw.atividade_principal) && raw.atividade_principal[0] && raw.atividade_principal[0].text) ||
+            '';
+          const phone = digitsOnly(raw.ddd_telefone_1 || raw.telefone || '');
+          const street = [raw.logradouro, raw.numero, raw.complemento].filter(Boolean).join(', ');
+          const city = [raw.bairro, raw.municipio || raw.cidade, raw.uf].filter(Boolean).join(' - ');
+          const endereco = [street, city].filter(Boolean).join(' • ');
+
+          const qsa = Array.isArray(raw.qsa) ? raw.qsa.map((s) => s.nome_socio || s.nome || '').filter(Boolean) : [];
+          const tomadorResolvido = resolverTomadorDecisao(razao, qsa);
+
+          if (empresa) document.getElementById('f-empresa').value = empresa.trim();
+          document.getElementById('f-tomador').value = tomadorResolvido;
+          if (phone && !document.getElementById('f-contato').value) document.getElementById('f-contato').value = phone;
+          if (cnae) document.getElementById('f-segmento').value = cnae.trim().slice(0, 75);
+          if (endereco) document.getElementById('f-endereco').value = endereco;
+
+          const situacao = raw.descricao_situacao_cadastral || raw.situacao || 'Consultado';
+          statusEl.textContent = 'Dados preenchidos (' + situacao + ') • Tomador: ' + tomadorResolvido;
+        } catch (err) {
+          statusEl.className = 'status-box error';
+          statusEl.textContent = 'Consulta indisponível no momento. Preencha os campos manualmente.';
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      /* =====================================================================
+       * PARSER NATIVO COMPLETO DE .XLSX (CENTRAL DIRECTORY + NAMESPACES XML)
+       * ===================================================================== */
+      function normalizeCol(h) {
+        return String(h || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]/g, '');
+      }
+
+      function detectSep(sample) {
+        const lines = String(sample || '').split(/\r?\n/).filter((l) => l.trim()).slice(0, 5).join('\n');
+        const sc = (lines.match(/;/g) || []).length;
+        const cm = (lines.match(/,/g) || []).length;
+        const tb = (lines.match(/\t/g) || []).length;
+        if (sc >= cm && sc >= tb && sc > 0) return ';';
+        if (tb >= cm && tb > 0) return '\t';
+        return ',';
+      }
+
+      function parseDelimitedText(text) {
+        const sep = detectSep(text);
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let inQuotes = false;
+        const clean = String(text || '').replace(/^\uFEFF/, '');
+
+        for (let i = 0; i < clean.length; i++) {
+          const c = clean[i];
+          const next = clean[i + 1];
+          if (inQuotes) {
+            if (c === '"' && next === '"') {
+              cell += '"';
+              i++;
+            } else if (c === '"') {
+              inQuotes = false;
+            } else {
+              cell += c;
+            }
+          } else if (c === '"') {
+            inQuotes = true;
+          } else if (c === sep) {
+            row.push(cell.trim());
+            cell = '';
+          } else if (c === '\n' || c === '\r') {
+            if (c === '\r' && next === '\n') i++;
+            row.push(cell.trim());
+            if (row.some((v) => v !== '')) rows.push(row);
+            row = [];
+            cell = '';
+          } else {
+            cell += c;
+          }
+        }
+        if (cell !== '' || row.length > 0) {
+          row.push(cell.trim());
+          if (row.some((v) => v !== '')) rows.push(row);
+        }
+        return rows;
+      }
+
+      function colRefToIndex(ref) {
+        const letters = String(ref || '').replace(/[0-9]/g, '');
+        let idx = 0;
+        for (let i = 0; i < letters.length; i++) {
+          idx = idx * 26 + (letters.charCodeAt(i) - 64);
+        }
+        return Math.max(0, idx - 1);
+      }
+
+      function xmlNodesByLocalName(root, localName) {
+        if (!root) return [];
+        if (typeof root.getElementsByTagNameNS === 'function') {
+          const nsList = root.getElementsByTagNameNS('*', localName);
+          if (nsList && nsList.length > 0) return nsList;
+        }
+        return root.getElementsByTagName(localName);
+      }
+
+      function findHeaderRowIndex(matrix) {
+        const markers = [
+          'cnpj',
+          'razaosocial',
+          'nomefantasia',
+          'empresa',
+          'nome',
+          'telefoneprincipal',
+          'telefonesecundario',
+          'telefone',
+          'logradouro',
+          'socio',
+          'atividadeprincipal',
+        ];
+        let bestIdx = 0;
+        let bestScore = -1;
+        const limit = Math.min(matrix.length, 6);
+        for (let r = 0; r < limit; r++) {
+          const normRow = (matrix[r] || []).map(normalizeCol);
+          let score = 0;
+          for (let c = 0; c < normRow.length; c++) {
+            const h = normRow[c];
+            if (h && markers.some((m) => h === m || h.includes(m))) score++;
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            bestIdx = r;
+          }
+        }
+        return bestScore > 0 ? bestIdx : 0;
+      }
+
+      function parseSheetXmlToMatrix(sheetXml, sharedStrings, parser) {
+        const cleanXml = String(sheetXml || '').replace(/^\uFEFF/, '');
+        const sheetDoc = parser.parseFromString(cleanXml, 'text/xml');
+        if (xmlNodesByLocalName(sheetDoc, 'parsererror').length > 0) return [];
+
+        const rowNodes = xmlNodesByLocalName(sheetDoc, 'row');
+        const matrix = [];
+
+        for (let r = 0; r < rowNodes.length; r++) {
+          const cNodes = xmlNodesByLocalName(rowNodes[r], 'c');
+          const rowArr = [];
+          for (let c = 0; c < cNodes.length; c++) {
+            const cell = cNodes[c];
+            const colIdx = cell.getAttribute('r') ? colRefToIndex(cell.getAttribute('r')) : c;
+            const type = cell.getAttribute('t');
+            const vNode = xmlNodesByLocalName(cell, 'v')[0];
+            const isNode = xmlNodesByLocalName(cell, 'is')[0];
+            let val = '';
+
+            if (type === 's' && vNode) {
+              const sIdx = Number(vNode.textContent);
+              val = sharedStrings[sIdx] !== undefined ? sharedStrings[sIdx] : '';
+            } else if (type === 'inlineStr' && isNode) {
+              const tNodes = xmlNodesByLocalName(isNode, 't');
+              if (tNodes.length > 0) {
+                for (let k = 0; k < tNodes.length; k++) val += tNodes[k].textContent || '';
+              } else {
+                val = isNode.textContent || '';
+              }
+            } else if (vNode) {
+              val = vNode.textContent || '';
+            }
+            rowArr[colIdx] = String(val).trim();
+          }
+          if (rowArr.some((x) => x && x !== '')) matrix.push(rowArr);
+        }
+        return matrix;
+      }
+
+      async function decompressZipStream(compressedBytes) {
+        if (typeof DecompressionStream === 'undefined') return null;
+        const modes = ['deflate-raw', 'deflate'];
+        for (let i = 0; i < modes.length; i++) {
+          try {
+            const ds = new DecompressionStream(modes[i]);
+            const writer = ds.writable.getWriter();
+            writer.write(compressedBytes);
+            writer.close();
+            const outBuf = await new Response(ds.readable).arrayBuffer();
+            return new TextDecoder('utf-8').decode(outBuf);
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      async function parseNativeXlsxWorkbook(arrayBuffer) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const view = new DataView(arrayBuffer);
+        const decoder = new TextDecoder('utf-8');
+        const entries = [];
+
+        let eocdOffset = -1;
+        const minSearch = Math.max(0, bytes.length - 65558);
+        for (let i = bytes.length - 22; i >= minSearch; i--) {
+          if (view.getUint32(i, true) === 0x06054b50) {
+            eocdOffset = i;
+            break;
+          }
+        }
+
+        if (eocdOffset !== -1) {
+          const totalEntries = view.getUint16(eocdOffset + 10, true);
+          const cdOffset = view.getUint32(eocdOffset + 16, true);
+          let ptr = cdOffset;
+
+          for (let i = 0; i < totalEntries && ptr + 46 <= bytes.length; i++) {
+            if (view.getUint32(ptr, true) !== 0x02014b50) break;
+            const method = view.getUint16(ptr + 10, true);
+            const compSize = view.getUint32(ptr + 20, true);
+            const nameLen = view.getUint16(ptr + 28, true);
+            const extraLen = view.getUint16(ptr + 30, true);
+            const commentLen = view.getUint16(ptr + 32, true);
+            const localHeaderOffset = view.getUint32(ptr + 42, true);
+            const fileName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+
+            if (localHeaderOffset + 30 <= bytes.length && view.getUint32(localHeaderOffset, true) === 0x04034b50) {
+              const localNameLen = view.getUint16(localHeaderOffset + 26, true);
+              const localExtraLen = view.getUint16(localHeaderOffset + 28, true);
+              const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
+              entries.push({
+                name: fileName,
+                method,
+                data: bytes.subarray(dataStart, dataStart + compSize),
+              });
+            }
+            ptr += 46 + nameLen + extraLen + commentLen;
+          }
+        } else {
+          let offset = 0;
+          while (offset + 30 < bytes.length) {
+            if (view.getUint32(offset, true) !== 0x04034b50) break;
+            const flags = view.getUint16(offset + 6, true);
+            const method = view.getUint16(offset + 8, true);
+            let compSize = view.getUint32(offset + 18, true);
+            const nameLen = view.getUint16(offset + 26, true);
+            const extraLen = view.getUint16(offset + 28, true);
+            const nameStart = offset + 30;
+            const fileName = decoder.decode(bytes.subarray(nameStart, nameStart + nameLen));
+            const dataStart = nameStart + nameLen + extraLen;
+
+            if ((flags & 0x08) !== 0 && compSize === 0) {
+              let scan = dataStart;
+              while (scan + 4 < bytes.length) {
+                const sig = view.getUint32(scan, true);
+                if (sig === 0x04034b50 || sig === 0x02014b50) break;
+                scan++;
+              }
+              compSize = Math.max(0, scan - dataStart);
+            }
+            entries.push({
+              name: fileName,
+              method,
+              data: bytes.subarray(dataStart, dataStart + compSize),
+            });
+            offset = dataStart + compSize;
+          }
+        }
+
+        const zipFiles = {};
+        for (let i = 0; i < entries.length; i++) {
+          const ent = entries[i];
+          const lower = ent.name.toLowerCase();
+          if (
+            lower === 'xl/sharedstrings.xml' ||
+            lower === 'xl/workbook.xml' ||
+            lower === 'xl/_rels/workbook.xml.rels' ||
+            (lower.startsWith('xl/worksheets/sheet') && lower.endsWith('.xml'))
+          ) {
+            if (ent.method === 0) {
+              zipFiles[lower] = decoder.decode(ent.data);
+            } else if (ent.method === 8) {
+              const xmlStr = await decompressZipStream(ent.data);
+              if (xmlStr) zipFiles[lower] = xmlStr;
+            }
+          }
+        }
+
+        const parser = new DOMParser();
+        const sharedStrings = [];
+        if (zipFiles['xl/sharedstrings.xml']) {
+          const cleanSs = zipFiles['xl/sharedstrings.xml'].replace(/^\uFEFF/, '');
+          const ssDoc = parser.parseFromString(cleanSs, 'text/xml');
+          const siNodes = xmlNodesByLocalName(ssDoc, 'si');
+          for (let i = 0; i < siNodes.length; i++) {
+            const tNodes = xmlNodesByLocalName(siNodes[i], 't');
+            let str = '';
+            for (let j = 0; j < tNodes.length; j++) str += tNodes[j].textContent || '';
+            sharedStrings.push(str.trim());
+          }
+        }
+
+        const sheetNameByTarget = {};
+        if (zipFiles['xl/workbook.xml'] && zipFiles['xl/_rels/workbook.xml.rels']) {
+          const relDoc = parser.parseFromString(zipFiles['xl/_rels/workbook.xml.rels'].replace(/^\uFEFF/, ''), 'text/xml');
+          const relNodes = xmlNodesByLocalName(relDoc, 'Relationship');
+          const targetByRid = {};
+          for (let i = 0; i < relNodes.length; i++) {
+            const rid = relNodes[i].getAttribute('Id');
+            const tgt = String(relNodes[i].getAttribute('Target') || '')
+              .replace(/^\/?xl\//i, 'xl/')
+              .toLowerCase();
+            if (rid && tgt) targetByRid[rid] = tgt.startsWith('xl/') ? tgt : 'xl/' + tgt;
+          }
+
+          const wbDoc = parser.parseFromString(zipFiles['xl/workbook.xml'].replace(/^\uFEFF/, ''), 'text/xml');
+          const sheetNodes = xmlNodesByLocalName(wbDoc, 'sheet');
+          for (let i = 0; i < sheetNodes.length; i++) {
+            const sName = sheetNodes[i].getAttribute('name') || '';
+            const rid =
+              sheetNodes[i].getAttribute('r:id') ||
+              sheetNodes[i].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+            const target = targetByRid[rid];
+            if (target) sheetNameByTarget[target] = sName.toLowerCase();
+          }
+        }
+
+        const sheets = {};
+        Object.keys(zipFiles).forEach((key) => {
+          if (key.startsWith('xl/worksheets/sheet') && key.endsWith('.xml')) {
+            const matrix = parseSheetXmlToMatrix(zipFiles[key], sharedStrings, parser);
+            const label = sheetNameByTarget[key] || key;
+            sheets[label] = matrix;
+            if (!sheets.primary || matrix.length > sheets.primary.length) {
+              sheets.primary = matrix;
+            }
+          }
+        });
+
+        return sheets;
+      }
+
+      function buildPartnersMapFromSheets(sheets) {
+        const partnersByCnpj = {};
+        Object.keys(sheets).forEach((sheetKey) => {
+          if (sheetKey === 'primary') return;
+          if (!sheetKey.includes('soci') && !sheetKey.includes('qsa')) return;
+          const matrix = sheets[sheetKey] || [];
+          if (matrix.length < 2) return;
+          const hIdx = findHeaderRowIndex(matrix);
+          const headers = (matrix[hIdx] || []).map(normalizeCol);
+
+          const findIdx = (keys) => headers.findIndex((h) => keys.some((k) => h === k || h.includes(k)));
+          const cnpjIdx = findIdx(['cnpj', 'documento', 'cnpjempresa']);
+          const socioIdx = findIdx(['socio', 'nome', 'administrador', 'responsavel', 'representante']);
+
+          if (cnpjIdx === -1 || socioIdx === -1) return;
+
+          for (let r = hIdx + 1; r < matrix.length; r++) {
+            const row = matrix[r] || [];
+            const doc = digitsOnly(row[cnpjIdx]);
+            const socioName = String(row[socioIdx] || '').trim();
+            if (doc.length === 14 && socioName) {
+              if (!partnersByCnpj[doc]) partnersByCnpj[doc] = [];
+              if (!partnersByCnpj[doc].includes(socioName)) partnersByCnpj[doc].push(socioName);
+            }
+          }
+        });
+        return partnersByCnpj;
+      }
+
+      function mapRowToCandidate(headers, row, partnersByCnpj) {
+        const getAll = (keys) => {
+          const vals = [];
+          for (let i = 0; i < headers.length; i++) {
+            if (keys.some((k) => headers[i] === k || headers[i].includes(k))) {
+              const v = row[i];
+              if (v !== undefined && v !== null && String(v).trim() !== '') vals.push(String(v).trim());
+            }
+          }
+          return vals;
+        };
+
+        const getFirst = (keys) => {
+          const all = getAll(keys);
+          return all.length > 0 ? all[0] : '';
+        };
+
+        const doc = digitsOnly(getFirst(['cnpj', 'documento', 'cpfcnpj']));
+        const fantasia = getFirst(['nomefantasia', 'fantasia']);
+        const razao = getFirst(['razaosocial', 'razao']);
+        const empresa = fantasia || razao || getFirst(['empresa', 'estabelecimento', 'cliente', 'nome']);
+
+        const socioSheetList = doc && partnersByCnpj && partnersByCnpj[doc] ? partnersByCnpj[doc] : [];
+        const tomadorCols = getAll(['tomador', 'socio', 'responsavel', 'decisor', 'proprietario', 'gestor', 'administrador']);
+        const combinedSocios = socioSheetList.concat(tomadorCols);
+        const tomador = resolverTomadorDecisao(razao || empresa, combinedSocios);
+
+        const pPrincipal = getFirst(['telefoneprincipal']);
+        const pSecundario = getFirst(['telefonesecundario']);
+        const otherPhones = getAll(['whatsapp', 'celular', 'fone', 'telefone', 'tel', 'contato']);
+        const contato = pPrincipal || pSecundario || (otherPhones.length > 0 ? otherPhones[0] : '');
+
+        const logradouro = getFirst(['logradouro', 'rua', 'endereco']);
+        const numero = getFirst(['numero', 'nro', 'num']);
+        const bairro = getFirst(['bairro', 'distrito']);
+        const cidade = getFirst(['cidade', 'municipio']);
+        const uf = getFirst(['estado', 'uf']);
+
+        const addrParts = [];
+        if (logradouro) addrParts.push(numero && !logradouro.includes(numero) ? logradouro + ', ' + numero : logradouro);
+        if (bairro) addrParts.push(bairro);
+        if (cidade || uf) addrParts.push([cidade, uf].filter(Boolean).join(' - '));
+        const endereco = addrParts.length > 0 ? addrParts.join(' • ') : getFirst(['localizacao']);
+
+        const segmento = getFirst(['atividadeprincipal', 'segmento', 'ramo', 'atividade', 'cnae', 'setor']);
+        const porte = getFirst(['porte']);
+        const capital = getFirst(['capitalsocial', 'capital']);
+        const situacao = getFirst(['situacao', 'situacaocadastral', 'status']);
+
+        const notasCols = getAll(['observacoes', 'observacao', 'obs', 'notas', 'nota', 'email']);
+        if (pSecundario && pPrincipal && pSecundario !== pPrincipal) notasCols.unshift('Tel. 2: ' + formatPhoneDisplay(pSecundario));
+        if (capital) notasCols.unshift('Capital Social: ' + capital);
+        if (porte) notasCols.unshift('Porte: ' + porte);
+        if (razao && fantasia && razao !== fantasia) notasCols.unshift('Razão: ' + razao);
+        if (situacao) notasCols.unshift('Situação: ' + situacao);
+
+        return {
+          empresa,
+          tomador,
+          contato,
+          cnpj: doc,
+          endereco,
+          segmento,
+          etapa: getFirst(['etapa', 'estagio', 'fase', 'funil']),
+          faturamento: getFirst(['faturamento', 'potencial', 'volume', 'receita', 'mensal']),
+          notas: notasCols.join(' | '),
+        };
+      }
+
+      function processCandidatesInChunks(candidates, onDone) {
+        const existingCnpj = new Set(state.leads.map((l) => digitsOnly(l.cnpj)).filter((d) => d.length === 14));
+        const existingSig = new Set(
+          state.leads.map((l) => String(l.empresa || '').toLowerCase() + '|' + digitsOnly(l.contato))
+        );
+
+        let idx = 0;
+        let added = 0;
+        let skipped = 0;
+        const fresh = [];
+        const chunkSize = 35;
+
+        function step() {
+          const end = Math.min(candidates.length, idx + chunkSize);
+          for (; idx < end; idx++) {
+            const raw = candidates[idx];
+            const empresa = String(raw.empresa || '').trim();
+            if (!empresa) continue;
+
+            const doc = digitsOnly(raw.cnpj);
+            const phone = digitsOnly(raw.contato);
+            const sig = empresa.toLowerCase() + '|' + phone;
+
+            if ((doc.length === 14 && existingCnpj.has(doc)) || (phone && existingSig.has(sig))) {
+              skipped++;
+              continue;
+            }
+
+            if (doc.length === 14) existingCnpj.add(doc);
+            if (phone) existingSig.add(sig);
+
+            const etapaIn = String(raw.etapa || 'Mapeado').trim();
+            const matchedStage = STAGES.find(
+              (s) =>
+                s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') ===
+                etapaIn.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            );
+            const fatNum = parseDecimal(raw.faturamento);
+            const resolvedTomador = raw.tomador
+              ? normalizeStoredDecisionMaker(raw.tomador)
+              : resolverTomadorDecisao(empresa, []);
+
+            fresh.push({
+              id: genId('lead'),
+              ownerUserId: state.activeUserId,
+              empresa,
+              tomador: resolvedTomador,
+              contato: phone,
+              cnpj: doc,
+              endereco: String(raw.endereco || '').trim(),
+              segmento: String(raw.segmento || '').trim(),
+              etapa: matchedStage || 'Mapeado',
+              faturamento: fatNum !== null && fatNum > 0 ? fatNum : 0,
+              notas: String(raw.notas || '').trim(),
+            });
+            added++;
+          }
+
+          if (idx < candidates.length) {
+            window.setTimeout(step, 0);
+          } else {
+            if (fresh.length > 0) {
+              state.leads = fresh.concat(state.leads);
+              if (!state.activeLeadId) {
+                state.activeLeadId = fresh[0].id;
+                writeStr(STORAGE.ACTIVE_LEAD, state.activeLeadId);
+              }
+              saveLeadsAndRefresh();
+            }
+            onDone({ added, skipped });
+          }
+        }
+
+        window.setTimeout(step, 0);
+      }
+
+      function handleFileImport(e) {
+        const input = e.target;
+        const file = input.files && input.files[0];
+        if (!file) return;
+
+        const name = (file.name || '').toLowerCase();
+        const reader = new FileReader();
+
+        reader.onerror = function () {
+          showToast('Falha ao ler o arquivo no dispositivo. Tente novamente.');
+          input.value = '';
+        };
+
+        reader.onload = async function (ev) {
+          try {
+            if (name.endsWith('.xlsx')) {
+              const sheets = await parseNativeXlsxWorkbook(ev.target.result);
+              const estKey = Object.keys(sheets).find((k) => k.includes('estabelec')) || 'primary';
+              const matrix = sheets[estKey] || sheets.primary;
+
+              if (!matrix || matrix.length < 2) {
+                showToast('Não foi possível extrair linhas do .xlsx. Verifique se o arquivo não está protegido.');
+                input.value = '';
+                return;
+              }
+
+              const partnersByCnpj = buildPartnersMapFromSheets(sheets);
+              const hIdx = findHeaderRowIndex(matrix);
+              const headers = (matrix[hIdx] || []).map(normalizeCol);
+              const mapped = matrix.slice(hIdx + 1).map((r) => mapRowToCandidate(headers, r, partnersByCnpj));
+
+              processCandidatesInChunks(mapped, (res) => {
+                document.getElementById('undo-clear-strip').classList.add('hidden');
+                showToast(
+                  res.added > 0
+                    ? res.added + ' lead(s) importado(s)' + (res.skipped > 0 ? ' (' + res.skipped + ' duplicado(s) ignorado(s))' : '.')
+                    : 'Nenhum registro novo encontrado na planilha.'
+                );
+              });
+              input.value = '';
+              return;
+            }
+
+            if (name.endsWith('.xls')) {
+              showToast('Arquivo .xls antigo detectado. Salve como .xlsx ou CSV (UTF-8) no Excel.');
+              input.value = '';
+              return;
+            }
+
+            const text = String(ev.target.result || '');
+            if (name.endsWith('.json') || text.trim().startsWith('[') || text.trim().startsWith('{')) {
+              const parsed = JSON.parse(text);
+              const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed.leads) ? parsed.leads : [];
+              processCandidatesInChunks(list, (res) => {
+                document.getElementById('undo-clear-strip').classList.add('hidden');
+                showToast(res.added + ' lead(s) importado(s) do JSON.');
+              });
+              input.value = '';
+              return;
+            }
+
+            const rows = parseDelimitedText(text);
+            if (rows.length < 2) {
+              showToast('Nenhuma linha válida encontrada no arquivo.');
+              input.value = '';
+              return;
+            }
+            const hIdx = findHeaderRowIndex(rows);
+            const headers = rows[hIdx].map(normalizeCol);
+            const mapped = rows.slice(hIdx + 1).map((r) => mapRowToCandidate(headers, r, {}));
+            processCandidatesInChunks(mapped, (res) => {
+              document.getElementById('undo-clear-strip').classList.add('hidden');
+              showToast(
+                res.added > 0
+                  ? res.added + ' lead(s) importado(s)' + (res.skipped > 0 ? ' (' + res.skipped + ' duplicado(s) ignorado(s))' : '.')
+                  : 'Nenhum registro novo importado.'
+              );
+            });
+            input.value = '';
+          } catch (err) {
+            showToast('Falha ao processar o arquivo: ' + (err && err.message ? err.message : 'formato inválido'));
+            input.value = '';
+          }
+        };
+
+        if (name.endsWith('.xlsx')) {
+          reader.readAsArrayBuffer(file);
+        } else {
+          reader.readAsText(file, 'utf-8');
+        }
+      }
+
+      /* =====================================================================
+       * SIMULADOR (D+1 E D0 + 6 FAIXAS + TODAS AS TAXAS + VALOR LIMPO)
+       * ===================================================================== */
+      function resolvePlanColumn(plan, tierId) {
+        const planMap = TIER_COLUMN_MAP[plan] || TIER_COLUMN_MAP.mega_plus;
+        return planMap[tierId] || { col: 'promocional', note: 'Promocional' };
+      }
+
+      function getRateArray(plan, brand, tierId, settlement) {
+        const pObj = RATES_CATALOG[plan] || RATES_CATALOG.mega_plus;
+        const bObj = pObj[brand] || pObj.vm;
+        const resolved = resolvePlanColumn(plan, tierId);
+        const colKey = bObj[resolved.col] ? resolved.col : Object.keys(bObj)[0];
+        const sObj = bObj[colKey];
+        return sObj[settlement] || sObj.D1;
+      }
+
+      function renderSimulator() {
+        const segBtns = document.querySelectorAll('#tab-simulador .seg-btn');
+        for (let i = 0; i < segBtns.length; i++) {
+          const active = segBtns[i].getAttribute('data-settlement') === state.sim.settlement;
+          segBtns[i].classList.toggle('active', active);
+          segBtns[i].setAttribute('aria-selected', active ? 'true' : 'false');
+        }
+
+        document.getElementById('sim-link-notice').classList.toggle('hidden', state.sim.plan !== 'link_pagamento');
+
+        const arr = getRateArray(state.sim.plan, state.sim.brand, state.sim.tier, state.sim.settlement);
+        if (arr[state.sim.modalityIndex] === null) state.sim.modalityIndex = 1;
+
+        const modSelect = document.getElementById('sim-modality');
+        modSelect.innerHTML = '';
+        MODALITIES.forEach((m) => {
+          const r = arr[m.index];
+          const opt = document.createElement('option');
+          opt.value = String(m.index);
+          if (r === null) {
+            opt.textContent = m.label + ' (Indisponível)';
+            opt.disabled = true;
+          } else {
+            opt.textContent = m.label + ' — ' + formatPercent(r);
+          }
+          if (m.index === state.sim.modalityIndex) opt.selected = true;
+          modSelect.appendChild(opt);
+        });
+
+        const tableRate = arr[state.sim.modalityIndex];
+        const activeRate = state.sim.customRateOverride !== null ? state.sim.customRateOverride : tableRate;
+
+        const customInput = document.getElementById('sim-custom-rate');
+        if (document.activeElement !== customInput) {
+          customInput.value =
+            activeRate !== null && activeRate !== undefined
+              ? Number(activeRate).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+              : '';
+        }
+
+        const saleVal = parseDecimal(state.sim.saleAmountRaw);
+        const modObj = MODALITIES[state.sim.modalityIndex] || MODALITIES[1];
+        const settlementLabel = state.sim.settlement === 'D0' ? 'D0 (Na Hora)' : 'D+1 (Dias Úteis)';
+        const planLabel = PLAN_LABELS[state.sim.plan];
+        const brandLabel = state.sim.plan === 'link_pagamento' ? 'Todas as bandeiras' : BRAND_LABELS[state.sim.brand];
+        const resolved = resolvePlanColumn(state.sim.plan, state.sim.tier);
+
+        document.getElementById('grid-plan-caption').textContent =
+          planLabel + ' • ' + brandLabel + ' • ' + resolved.note + ' (' + settlementLabel + ')';
+
+        document.getElementById('res-rate').textContent = formatPercent(activeRate);
+
+        const summaryBox = document.getElementById('sim-summary-box');
+        if (saleVal !== null && saleVal > 0 && activeRate !== null) {
+          const feeVal = saleVal * (activeRate / 100);
+          const netVal = Math.max(0, saleVal - feeVal);
+          const instVal = saleVal / modObj.installments;
+
+          document.getElementById('res-fee').textContent = formatCurrency(feeVal);
+          document.getElementById('res-net').textContent = formatCurrency(netVal);
+          document.getElementById('res-installment').textContent =
+            modObj.installments > 1 ? modObj.installments + 'x de ' + formatCurrency(instVal) : formatCurrency(saleVal);
+          document.getElementById('sim-context-line').textContent = planLabel + ' • ' + settlementLabel + ' • ' + modObj.label;
+
+          const lead = state.leads.find((l) => l.id === state.activeLeadId);
+          summaryBox.value =
+            (lead ? 'Cliente: ' + lead.empresa + '\n' : '') +
+            'Condição: ' + planLabel + ' | ' + brandLabel + ' | ' + resolved.note + '\n' +
+            (state.sim.plan === 'link_pagamento' ? 'Prazo: 30 dias (Link de Pagamento)' : 'Recebimento: ' + settlementLabel) + '\n' +
+            '• Valor da venda: ' + formatCurrency(saleVal) + ' (' + modObj.label + ')\n' +
+            '• Taxa aplicada: ' + formatPercent(activeRate) + '\n' +
+            '• Valor descontado: ' + formatCurrency(feeVal) + '\n' +
+            '• Valor líquido a receber: ' + formatCurrency(netVal) + '\n' +
+            '• Valor da parcela: ' +
+            (modObj.installments > 1 ? modObj.installments + 'x de ' + formatCurrency(instVal) : formatCurrency(saleVal));
+        } else {
+          document.getElementById('res-fee').textContent = '—';
+          document.getElementById('res-net').textContent = '—';
+          document.getElementById('res-installment').textContent =
+            saleVal !== null && saleVal > 0
+              ? modObj.installments > 1
+                ? modObj.installments + 'x de ' + formatCurrency(saleVal / modObj.installments)
+                : formatCurrency(saleVal)
+              : '—';
+          document.getElementById('sim-context-line').textContent = 'Informe o valor da venda ao lado para calcular';
+          summaryBox.value = '';
+        }
+
+        const tbody = document.getElementById('sim-rates-tbody');
+        tbody.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        MODALITIES.forEach((m) => {
+          const r = arr[m.index];
+          if (r === null) return;
+          const rowRate = m.index === state.sim.modalityIndex && state.sim.customRateOverride !== null ? state.sim.customRateOverride : r;
+          const tr = document.createElement('tr');
+          tr.style.cursor = 'pointer';
+          tr.dataset.modIndex = String(m.index);
+          if (m.index === state.sim.modalityIndex) tr.className = 'selected-row';
+
+          const netCell =
+            saleVal !== null && saleVal > 0 ? formatCurrency(Math.max(0, saleVal - saleVal * (rowRate / 100))) : '—';
+          const instCell =
+            saleVal !== null && saleVal > 0
+              ? m.installments > 1
+                ? m.installments + 'x ' + formatCurrency(saleVal / m.installments)
+                : formatCurrency(saleVal)
+              : '—';
+
+          tr.innerHTML =
+            '<td>' + m.label + '</td>' +
+            '<td class="num">' + formatPercent(rowRate) + '</td>' +
+            '<td class="num">' + netCell + '</td>' +
+            '<td class="num">' + instCell + '</td>';
+          frag.appendChild(tr);
+        });
+        tbody.appendChild(frag);
+      }
+
+      /* =====================================================================
+       * CENTRAL DE CONTORNO DE OBJEÇÕES (SEM ASSINATURA AUTOMÁTICA)
+       * ===================================================================== */
+      function renderObjections() {
+        const listEl = document.getElementById('objections-cards-list');
+        const lead = state.leads.find((l) => l.id === state.activeLeadId);
+        const knownTomador = lead && hasKnownDecisionMaker(lead.tomador);
+        document.getElementById('obj-lead-ref').textContent = lead
+          ? 'Lead em foco: ' + lead.empresa + (knownTomador ? ' • Tomador: ' + lead.tomador : '')
+          : 'Respostas consultivas prontas (selecione um lead na carteira para personalizar)';
+
+        listEl.innerHTML = '';
+        const frag = document.createDocumentFragment();
+
+        OBJECTIONS_CATALOG.forEach((obj) => {
+          const first = lead ? getFirstNameDecisionMaker(lead.tomador) : '';
+          const personalized = (first ? first + ', ' : '') + obj.script;
+
+          const card = document.createElement('article');
+          card.className = 'obj-card';
+          card.innerHTML =
+            '<div>' +
+              '<h3 style="margin:0;font-size:0.9rem;color:var(--text-graphite);">' + escapeHtml(obj.title) + '</h3>' +
+              '<p class="section-desc">' + escapeHtml(obj.summary) + '</p>' +
+            '</div>' +
+            '<textarea class="textarea" rows="4" id="obj-txt-' + obj.id + '">' + escapeHtml(personalized) + '</textarea>' +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn btn-tint btn-sm" data-action="copy-obj" data-obj="' + obj.id + '">Copiar</button>' +
+              '<a class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" href="' + buildWhatsAppUrl(lead ? lead.contato : '', personalized) + '">Enviar WhatsApp</a>' +
+              '<button type="button" class="btn btn-champagne btn-sm" data-action="ai-obj" data-obj="' + obj.id + '">Aprimorar com IA</button>' +
+            '</div>';
+          frag.appendChild(card);
+        });
+
+        listEl.appendChild(frag);
+      }
+
+      /* =====================================================================
+       * MÚLTIPLOS USUÁRIOS (NEUTRO, SEM RÓTULOS DE CARGO NEM ASSINATURA)
+       * ===================================================================== */
+      function switchActiveUser(userId) {
+        if (!state.users.some((u) => u.id === userId)) return;
+        state.activeUserId = userId;
+        writeStr(STORAGE.ACTIVE_USER, userId);
+
+        const scoped = getScopedLeads();
+        if (!scoped.some((l) => l.id === state.activeLeadId)) {
+          state.activeLeadId = scoped[0] ? scoped[0].id : null;
+          writeStr(STORAGE.ACTIVE_LEAD, state.activeLeadId || '');
+        }
+
+        renderHeaderAndKpis();
+        renderHotLeads();
+        renderLeads();
+        renderUsersView();
+        showToast('Usuário ativo: ' + getActiveUser().name);
+      }
+
+      function renderUsersView() {
+        const listEl = document.getElementById('users-list-container');
+        document.getElementById('users-count-badge').textContent =
+          state.users.length === 1 ? '1 usuário' : state.users.length + ' usuários';
+
+        const urlEl = document.getElementById('rt-db-url');
+        const roomEl = document.getElementById('rt-room-code');
+        if (urlEl && document.activeElement !== urlEl) urlEl.value = state.realtime.dbUrl || '';
+        if (roomEl && document.activeElement !== roomEl) roomEl.value = state.realtime.roomCode || '';
+        updateRealtimeUiStatus();
+
+        listEl.innerHTML = '';
+        state.users.forEach((u) => {
+          const isCurrent = u.id === state.activeUserId;
+          const count = state.leads.filter((l) => (l.ownerUserId || 'user-1') === u.id).length;
+
+          const row = document.createElement('div');
+          row.style.cssText =
+            'background:' + (isCurrent ? '#F4F7FA' : '#fff') +
+            ';border:1px solid ' + (isCurrent ? 'rgba(30,58,95,0.42)' : 'var(--border-stone)') +
+            ';border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;';
+
+          row.innerHTML =
+            '<div>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                '<strong style="font-size:0.85rem;">' + escapeHtml(u.name) + '</strong>' +
+                (isCurrent ? '<span class="badge-focus">Ativo</span>' : '') +
+                '<span class="badge-cnpj tabular">' + count + ' lead(s)</span>' +
+              '</div>' +
+              (u.role ? '<div style="font-size:0.74rem;color:var(--text-subtle);margin-top:2px;">' + escapeHtml(u.role) + '</div>' : '') +
+            '</div>' +
+            '<div class="btn-row">' +
+              (!isCurrent ? '<button type="button" class="btn btn-primary btn-sm" data-action="select-user" data-id="' + u.id + '">Selecionar</button>' : '') +
+              '<button type="button" class="btn btn-sm" data-action="edit-user" data-id="' + u.id + '">Editar</button>' +
+              (state.users.length > 1 ? '<button type="button" class="btn btn-sm" data-action="delete-user" data-id="' + u.id + '">Remover</button>' : '') +
+            '</div>';
+
+          listEl.appendChild(row);
+        });
+      }
+
+      /* =====================================================================
+       * APOIO IA DISCRETO (MOTOR LOCAL ESTRITAMENTE NOS DADOS REAIS)
+       * ===================================================================== */
+      function openAiDrawer(presetAction, customDraft) {
+        const backdrop = document.getElementById('ai-drawer-backdrop');
+        const sel = document.getElementById('ia-lead-select');
+        sel.innerHTML = '<option value="">Sem lead vinculado (contexto geral)</option>';
+
+        getScopedLeads().forEach((l) => {
+          const opt = document.createElement('option');
+          opt.value = l.id;
+          opt.textContent = l.empresa + (hasKnownDecisionMaker(l.tomador) ? ' — ' + l.tomador : '');
+          if (l.id === state.activeLeadId) opt.selected = true;
+          sel.appendChild(opt);
+        });
+
+        backdrop.classList.remove('hidden');
+
+        if (customDraft) {
+          document.getElementById('ia-notes-input').value = 'Aprimorar objeção: ' + customDraft.slice(0, 120);
+          runAiAction('refine_text', customDraft);
+        } else if (presetAction) {
+          runAiAction(presetAction);
+        }
+      }
+
+      function closeAiDrawer() {
+        document.getElementById('ai-drawer-backdrop').classList.add('hidden');
+      }
+
+      function inferStandardTierForLead(lead) {
+        const fat = lead ? Number(lead.faturamento) || 0 : 0;
+        if (fat <= 0) return state.sim.tier || 'promocional';
+        if (fat <= 3000) return 'ate_3k';
+        if (fat <= 6000) return '3k_6k';
+        if (fat <= 10000) return '6k_10k';
+        if (fat <= 30000) return '10k_30k';
+        return 'acima_30k';
+      }
+
+      function buildLocalAiText(actionType, lead, extraNotes, baseDraft) {
+        const settlement = state.sim.settlement;
+        const settlementLabel = settlement === 'D0' ? 'D0 (Na Hora)' : 'D+1 (Dias Úteis)';
+        const brandLabel = BRAND_LABELS[state.sim.brand];
+        const mod = MODALITIES[state.sim.modalityIndex] || MODALITIES[1];
+        const simSummary = document.getElementById('sim-summary-box').value.trim();
+        const knownTomador = lead && hasKnownDecisionMaker(lead.tomador);
+        const first = lead ? getFirstNameDecisionMaker(lead.tomador) : '';
+        const saudacao = first ? 'Olá ' + first + ', tudo bem?' : 'Olá, tudo bem?';
+        const empresa = lead ? lead.empresa : 'sua empresa';
+
+        if (actionType === 'refine_text' && baseDraft) {
+          return (
+            baseDraft +
+            (lead ? '\n\nAplicado para ' + lead.empresa + (knownTomador ? ' (' + lead.tomador + ')' : '') + '.' : '') +
+            (simSummary ? '\n\n' + simSummary : '')
+          );
+        }
+
+        if (actionType === 'best_plan') {
+          const baseTier = inferStandardTierForLead(lead);
+          const plans = ['mega_plus', 'super_mega', 'top', 'taptap'];
+          const comp = plans
+            .map((pKey) => {
+              const arr = getRateArray(pKey, state.sim.brand, baseTier, settlement);
+              const resolved = resolvePlanColumn(pKey, baseTier);
+              return {
+                name: PLAN_LABELS[pKey],
+                tier: resolved.note,
+                rate: arr[mod.index],
+                deb: arr[0],
+                vista: arr[1],
+              };
+            })
+            .filter((x) => x.rate !== null)
+            .sort((a, b) => a.rate - b.rate);
+
+          const lines = comp.map(
+            (c, idx) =>
+              (idx + 1) + '. ' + c.name + ' (' + c.tier + '): ' + formatPercent(c.rate) + ' em ' + mod.label +
+              ' (Débito ' + formatPercent(c.deb) + ' | 1x ' + formatPercent(c.vista) + ')'
+          );
+
+          return (
+            'Sugestão técnica de plano para ' + empresa + ':\n' +
+            '• Bandeira: ' + brandLabel + ' | Recebimento: ' + settlementLabel + '\n' +
+            '• Faturamento considerado: ' +
+            (lead && Number(lead.faturamento) > 0
+              ? formatCurrency(lead.faturamento) + '/mês'
+              : 'Não informado (faixa ' + (comp[0] ? comp[0].tier : '') + ')') +
+            '\n\n' +
+            lines.join('\n') +
+            (comp[0] ? '\n\nMelhor condição na modalidade ' + mod.label + ': ' + comp[0].name + ' (' + formatPercent(comp[0].rate) + ').' : '')
+          );
+        }
+
+        if (actionType === 'decision_maker') {
+          return (
+            saudacao + '\n\n' +
+            'Estou falando diretamente com você' + (knownTomador ? ' (' + lead.tomador + ')' : '') +
+            ' pela gestão da ' + empresa + (lead && lead.segmento ? ' (' + lead.segmento + ')' : '') +
+            ' para apresentar um comparativo transparente de condições comerciais (' + settlementLabel + ').\n\n' +
+            (simSummary ? simSummary + '\n\n' : '') +
+            (extraNotes ? extraNotes + '\n\n' : '') +
+            'Podemos conversar 3 minutos hoje para avaliar se faz sentido para o seu negócio?'
+          );
+        }
+
+        return (
+          saudacao + ' Segue a apresentação das condições comerciais para a ' + empresa + ':\n\n' +
+          '• Plano avaliado: ' + PLAN_LABELS[state.sim.plan] + ' (' + brandLabel + ')\n' +
+          '• Recebimento: ' + settlementLabel + '\n' +
+          (simSummary ? '\n' + simSummary + '\n' : '\n• Visualização clara do valor líquido a receber por parcela, sem surpresas.\n') +
+          (extraNotes ? '\nObservação: ' + extraNotes + '\n' : '') +
+          '\nFico à disposição para simular outra condição conforme sua necessidade.'
+        );
+      }
+
+      function runAiAction(actionType, baseDraft) {
+        const leadId = document.getElementById('ia-lead-select').value;
+        const lead = state.leads.find((l) => l.id === leadId) || null;
+        if (lead && lead.id !== state.activeLeadId) setActiveLead(lead.id, true);
+
+        const extraNotes = document.getElementById('ia-notes-input').value.trim();
+        const outEl = document.getElementById('ia-output');
+        const badge = document.getElementById('ia-action-badge');
+
+        outEl.value = buildLocalAiText(actionType, lead, extraNotes, baseDraft);
+        badge.textContent = 'Sugestão pronta';
+      }
+
+      /* =====================================================================
+       * EVENTOS
+       * ===================================================================== */
+      function bindEvents() {
+        document.getElementById('toast-close').addEventListener('click', () => {
+          document.getElementById('toast').classList.add('hidden');
+        });
+
+        document.getElementById('main-tabs').addEventListener('click', (e) => {
+          const btn = e.target.closest('.tab-btn');
+          if (btn) setTab(btn.getAttribute('data-tab'));
+        });
+
+        document.getElementById('hdr-user-select').addEventListener('change', (e) => {
+          switchActiveUser(e.target.value);
+        });
+
+        document.getElementById('hdr-sync-pill').addEventListener('click', () => {
+          setTab('usuarios');
+          const urlInput = document.getElementById('rt-db-url');
+          if (urlInput) urlInput.focus();
+        });
+
+        document.getElementById('btn-open-ai-drawer').addEventListener('click', () => openAiDrawer('presentation'));
+        document.getElementById('btn-close-ai-drawer').addEventListener('click', closeAiDrawer);
+        document.getElementById('ai-drawer-backdrop').addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) closeAiDrawer();
+        });
+
+        document.getElementById('scope-mine-btn').addEventListener('click', () => {
+          state.portfolioScope = 'MINE';
+          state.visibleLimit = state.batchSize;
+          saveLeadsAndRefresh();
+        });
+        document.getElementById('scope-all-btn').addEventListener('click', () => {
+          state.portfolioScope = 'ALL';
+          state.visibleLimit = state.batchSize;
+          saveLeadsAndRefresh();
+        });
+
+        document.getElementById('btn-toggle-hot').addEventListener('click', () => {
+          state.hotLeadsExpanded = !state.hotLeadsExpanded;
+          renderHotLeads();
+        });
+        document.getElementById('btn-hot-ai').addEventListener('click', () => {
+          const hot = getHotLeads();
+          if (hot.length === 0) {
+            showToast('Cadastre ou importe leads ativos primeiro.');
+            return;
+          }
+          setActiveLead(hot[0].lead.id, true);
+          openAiDrawer('decision_maker');
+        });
+        document.getElementById('hot-leads-list').addEventListener('click', (e) => {
+          const el = e.target.closest('[data-action]');
+          if (!el) return;
+          const id = el.getAttribute('data-id');
+          if (el.getAttribute('data-action') === 'focus-lead') setActiveLead(id, true);
+          if (el.getAttribute('data-action') === 'ai-lead') {
+            setActiveLead(id, true);
+            openAiDrawer('decision_maker');
+          }
+        });
+
+        document.getElementById('btn-toggle-new-lead').addEventListener('click', () => {
+          if (state.drawerOpen) {
+            resetLeadForm();
+            toggleLeadDrawer(false);
+          } else {
+            resetLeadForm();
+            toggleLeadDrawer(true);
+          }
+        });
+        document.getElementById('btn-close-lead-drawer').addEventListener('click', () => {
+          resetLeadForm();
+          toggleLeadDrawer(false);
+        });
+        document.getElementById('btn-lookup-cnpj').addEventListener('click', lookupCnpjInForm);
+
+        document.getElementById('lead-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('lead-edit-id').value.trim();
+          const empresa = document.getElementById('f-empresa').value.trim();
+          if (!empresa) return;
+
+          const fatRaw = document.getElementById('f-faturamento').value.trim();
+          const fatNum = fatRaw === '' ? 0 : Math.max(0, Number(fatRaw) || 0);
+          const doc = digitsOnly(document.getElementById('f-cnpj').value);
+          const phone = digitsOnly(document.getElementById('f-contato').value);
+          const rawTomador = document.getElementById('f-tomador').value.trim();
+          const tomadorFinal = rawTomador ? normalizeStoredDecisionMaker(rawTomador) : resolverTomadorDecisao(empresa, []);
+
+          const payload = {
+            empresa,
+            tomador: tomadorFinal,
+            contato: phone,
+            cnpj: doc,
+            segmento: document.getElementById('f-segmento').value.trim(),
+            etapa: document.getElementById('f-etapa').value || 'Mapeado',
+            endereco: document.getElementById('f-endereco').value.trim(),
+            faturamento: fatNum,
+            notas: document.getElementById('f-notas').value.trim(),
+          };
+
+          if (editId) {
+            const idx = state.leads.findIndex((l) => l.id === editId);
+            if (idx !== -1) {
+              state.leads[idx] = { ...state.leads[idx], ...payload };
+              saveLeadsAndRefresh();
+              resetLeadForm();
+              toggleLeadDrawer(false);
+              showToast('Lead atualizado.');
+              return;
+            }
+          }
+
+          const dup = state.leads.find(
+            (l) =>
+              (doc.length === 14 && digitsOnly(l.cnpj) === doc) ||
+              (l.empresa.toLowerCase() === empresa.toLowerCase() && phone && digitsOnly(l.contato) === phone)
+          );
+          if (dup) {
+            showToast('Lead já está na carteira de ' + getUserName(dup.ownerUserId) + '. Duplicidade bloqueada.');
+            return;
+          }
+
+          const created = { id: genId('lead'), ownerUserId: state.activeUserId, ...payload };
+          state.leads.unshift(created);
+          state.activeLeadId = created.id;
+          writeStr(STORAGE.ACTIVE_LEAD, created.id);
+          saveLeadsAndRefresh();
+          resetLeadForm();
+          toggleLeadDrawer(false);
+          showToast('Lead salvo na carteira de ' + getActiveUser().name + '.');
+        });
+
+        document.getElementById('leads-container').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-action');
+          const id = btn.getAttribute('data-id');
+
+          if (action === 'focus-lead') setActiveLead(id, true);
+          if (action === 'ai-lead') {
+            setActiveLead(id, true);
+            openAiDrawer('decision_maker');
+          }
+          if (action === 'sim-lead') {
+            setActiveLead(id, true);
+            setTab('simulador');
+          }
+          if (action === 'edit-lead') {
+            const l = state.leads.find((x) => x.id === id);
+            if (!l) return;
+            document.getElementById('lead-edit-id').value = l.id;
+            document.getElementById('f-empresa').value = l.empresa || '';
+            document.getElementById('f-tomador').value = hasKnownDecisionMaker(l.tomador) ? l.tomador : '';
+            document.getElementById('f-contato').value = l.contato || '';
+            document.getElementById('f-cnpj').value = l.cnpj || '';
+            document.getElementById('f-segmento').value = l.segmento || '';
+            document.getElementById('f-etapa').value = l.etapa || 'Mapeado';
+            document.getElementById('f-endereco').value = l.endereco || '';
+            document.getElementById('f-faturamento').value = Number(l.faturamento) > 0 ? String(l.faturamento) : '';
+            document.getElementById('f-notas').value = l.notas || '';
+            document.getElementById('lead-drawer-heading').textContent = 'Editar Lead';
+            toggleLeadDrawer(true);
+          }
+          if (action === 'delete-lead') {
+            state.leads = state.leads.filter((x) => x.id !== id);
+            if (state.activeLeadId === id) state.activeLeadId = state.leads[0] ? state.leads[0].id : null;
+            saveLeadsAndRefresh();
+            showToast('Lead removido.');
+          }
+          if (action === 'claim-lead') {
+            const idx = state.leads.findIndex((x) => x.id === id);
+            if (idx !== -1) {
+              state.leads[idx].ownerUserId = state.activeUserId;
+              saveLeadsAndRefresh();
+              showToast('Atendimento assumido por ' + getActiveUser().name + '.');
+            }
+          }
+        });
+
+        document.getElementById('leads-container').addEventListener('change', (e) => {
+          const sel = e.target.closest('select[data-action]');
+          if (!sel) return;
+          const action = sel.getAttribute('data-action');
+          const id = sel.getAttribute('data-id');
+          const idx = state.leads.findIndex((x) => x.id === id);
+          if (idx === -1) return;
+
+          if (action === 'stage-change') {
+            state.leads[idx].etapa = sel.value;
+            saveLeadsAndRefresh();
+            showToast('Etapa atualizada para ' + sel.value + '.');
+          }
+          if (action === 'transfer-user') {
+            state.leads[idx].ownerUserId = sel.value;
+            saveLeadsAndRefresh();
+            showToast('Transferido para ' + getUserName(sel.value) + '.');
+          }
+        });
+
+        document.getElementById('file-import-input').addEventListener('change', handleFileImport);
+
+        document.getElementById('btn-export-csv').addEventListener('click', () => {
+          const cols = ['empresa', 'tomador', 'contato', 'cnpj', 'endereco', 'segmento', 'etapa', 'faturamento', 'notas'];
+          const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+          const lines = [cols.join(';')];
+          getScopedLeads().forEach((l) => lines.push(cols.map((c) => esc(l[c])).join(';')));
+          const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'nexohub-leads.csv';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('CSV exportado.');
+        });
+
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify({ app: 'Nexo Hub', leads: getScopedLeads() }, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'nexohub-leads.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('JSON exportado.');
+        });
+
+        document.getElementById('btn-clear-base-init').addEventListener('click', () => {
+          document.getElementById('clear-confirm-strip').classList.remove('hidden');
+        });
+        document.getElementById('btn-clear-cancel').addEventListener('click', () => {
+          document.getElementById('clear-confirm-strip').classList.add('hidden');
+        });
+        document.getElementById('btn-clear-confirm').addEventListener('click', () => {
+          document.getElementById('clear-confirm-strip').classList.add('hidden');
+          const scoped = getScopedLeads();
+          if (scoped.length === 0) {
+            showToast('Carteira já está vazia.');
+            return;
+          }
+          state.lastClearedLeads = state.leads.slice();
+          state.leads =
+            state.portfolioScope === 'ALL'
+              ? []
+              : state.leads.filter((l) => (l.ownerUserId || 'user-1') !== state.activeUserId);
+          state.activeLeadId = getScopedLeads()[0] ? getScopedLeads()[0].id : null;
+          state.visibleLimit = state.batchSize;
+          saveLeadsAndRefresh();
+          document.getElementById('undo-clear-label').textContent = scoped.length + ' lead(s) removido(s).';
+          document.getElementById('undo-clear-strip').classList.remove('hidden');
+        });
+        document.getElementById('btn-undo-clear').addEventListener('click', () => {
+          if (!state.lastClearedLeads) return;
+          state.leads = state.lastClearedLeads;
+          state.lastClearedLeads = null;
+          document.getElementById('undo-clear-strip').classList.add('hidden');
+          saveLeadsAndRefresh();
+          showToast('Base restaurada.');
+        });
+
+        document.getElementById('search-leads').addEventListener('input', (e) => {
+          const v = e.target.value;
+          if (searchTimer) window.clearTimeout(searchTimer);
+          searchTimer = window.setTimeout(() => {
+            state.searchQuery = v;
+            state.visibleLimit = state.batchSize;
+            renderLeads();
+          }, 200);
+        });
+        document.getElementById('filter-stage').addEventListener('change', (e) => {
+          state.stageFilter = e.target.value;
+          state.visibleLimit = state.batchSize;
+          renderLeads();
+        });
+        document.getElementById('batch-size-select').addEventListener('change', (e) => {
+          const raw = e.target.value;
+          if (raw === 'ALL') {
+            state.batchSize = 'ALL';
+            state.visibleLimit = 'ALL';
+          } else {
+            const val = Number(raw) || 10;
+            state.batchSize = [10, 20, 30, 40].includes(val) ? val : 10;
+            state.visibleLimit = state.batchSize;
+          }
+          writeStr(STORAGE.BATCH_SIZE, String(state.batchSize));
+          renderLeads();
+        });
+        document.getElementById('btn-load-more-10').addEventListener('click', () => {
+          const total = getFilteredLeads().length;
+          const step = Number(state.batchSize) || 10;
+          const current = getEffectiveLimit(total);
+          state.visibleLimit = Math.min(total, current + step);
+          renderLeads();
+        });
+        document.getElementById('btn-reset-10').addEventListener('click', () => {
+          state.visibleLimit = state.batchSize;
+          renderLeads();
+        });
+
+        document.getElementById('tab-simulador').addEventListener('click', (e) => {
+          const seg = e.target.closest('.seg-btn');
+          if (seg && seg.dataset.settlement) {
+            state.sim.settlement = seg.dataset.settlement;
+            state.sim.customRateOverride = null;
+            renderSimulator();
+          }
+          const tr = e.target.closest('tr[data-mod-index]');
+          if (tr) {
+            state.sim.modalityIndex = Number(tr.dataset.modIndex) || 1;
+            state.sim.customRateOverride = null;
+            renderSimulator();
+          }
+        });
+        document.getElementById('sim-plan').addEventListener('change', (e) => {
+          state.sim.plan = e.target.value;
+          state.sim.customRateOverride = null;
+          renderSimulator();
+        });
+        document.getElementById('sim-brand').addEventListener('change', (e) => {
+          state.sim.brand = e.target.value;
+          state.sim.customRateOverride = null;
+          renderSimulator();
+        });
+        document.getElementById('sim-tier').addEventListener('change', (e) => {
+          state.sim.tier = e.target.value;
+          state.sim.customRateOverride = null;
+          renderSimulator();
+        });
+        document.getElementById('sim-modality').addEventListener('change', (e) => {
+          state.sim.modalityIndex = Number(e.target.value) || 1;
+          state.sim.customRateOverride = null;
+          renderSimulator();
+        });
+        document.getElementById('sim-amount').addEventListener('input', (e) => {
+          state.sim.saleAmountRaw = e.target.value;
+          renderSimulator();
+        });
+        document.getElementById('sim-custom-rate').addEventListener('input', (e) => {
+          state.sim.customRateOverride = parseDecimal(e.target.value);
+          renderSimulator();
+        });
+        document.getElementById('btn-reset-rate').addEventListener('click', () => {
+          state.sim.customRateOverride = null;
+          renderSimulator();
+        });
+        document.getElementById('btn-clear-sale-val').addEventListener('click', () => {
+          state.sim.saleAmountRaw = '';
+          document.getElementById('sim-amount').value = '';
+          renderSimulator();
+        });
+        document.getElementById('btn-copy-sim-text').addEventListener('click', () => {
+          copyText(document.getElementById('sim-summary-box').value, 'Simulação copiada.');
+        });
+        document.getElementById('btn-sim-to-ai').addEventListener('click', () => openAiDrawer('presentation'));
+        document.getElementById('btn-sim-to-wa').addEventListener('click', () => {
+          const txt = document.getElementById('sim-summary-box').value.trim();
+          if (!txt) {
+            showToast('Digite o valor da venda primeiro.');
+            return;
+          }
+          const lead = state.leads.find((l) => l.id === state.activeLeadId);
+          window.open(buildWhatsAppUrl(lead ? lead.contato : '', txt), '_blank', 'noopener,noreferrer');
+        });
+
+        document.getElementById('objections-cards-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const objId = btn.getAttribute('data-obj');
+          const ta = document.getElementById('obj-txt-' + objId);
+          if (!ta) return;
+          if (btn.getAttribute('data-action') === 'copy-obj') copyText(ta.value, 'Resposta copiada.');
+          if (btn.getAttribute('data-action') === 'ai-obj') openAiDrawer('refine_text', ta.value);
+        });
+
+        document.getElementById('users-list-container').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const id = btn.getAttribute('data-id');
+          const action = btn.getAttribute('data-action');
+          if (action === 'select-user') switchActiveUser(id);
+          if (action === 'edit-user') {
+            const u = state.users.find((x) => x.id === id);
+            if (!u) return;
+            document.getElementById('u-edit-id').value = u.id;
+            document.getElementById('u-name').value = u.name;
+            document.getElementById('u-role').value = u.role || '';
+            document.getElementById('user-form-heading').textContent = 'Editando: ' + u.name;
+          }
+          if (action === 'delete-user' && state.users.length > 1) {
+            const fallback = state.users.find((x) => x.id !== id);
+            state.leads = state.leads.map((l) => (l.ownerUserId === id ? { ...l, ownerUserId: fallback.id } : l));
+            state.users = state.users.filter((x) => x.id !== id);
+            writeJson(STORAGE.LEADS, state.leads);
+            writeJson(STORAGE.USERS, state.users);
+            pushStateToRealtime(false);
+            if (state.activeUserId === id) switchActiveUser(fallback.id);
+            else {
+              saveLeadsAndRefresh();
+              renderUsersView();
+            }
+            showToast('Usuário removido.');
+          }
+        });
+
+        document.getElementById('user-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('u-edit-id').value.trim();
+          const name = document.getElementById('u-name').value.trim();
+          if (!name) return;
+          const role = document.getElementById('u-role').value.trim();
+
+          if (editId) {
+            const idx = state.users.findIndex((u) => u.id === editId);
+            if (idx !== -1) {
+              state.users[idx] = { ...state.users[idx], name, role };
+              writeJson(STORAGE.USERS, state.users);
+              pushStateToRealtime(false);
+              document.getElementById('user-form').reset();
+              document.getElementById('u-edit-id').value = '';
+              document.getElementById('user-form-heading').textContent = 'Adicionar / Editar Usuário';
+              renderHeaderAndKpis();
+              renderLeads();
+              renderUsersView();
+              showToast('Usuário atualizado.');
+              return;
+            }
+          }
+
+          const created = { id: genId('user'), name, role };
+          state.users.push(created);
+          writeJson(STORAGE.USERS, state.users);
+          pushStateToRealtime(false);
+          document.getElementById('user-form').reset();
+          switchActiveUser(created.id);
+        });
+
+        document.getElementById('btn-user-new-clear').addEventListener('click', () => {
+          document.getElementById('user-form').reset();
+          document.getElementById('u-edit-id').value = '';
+          document.getElementById('user-form-heading').textContent = 'Adicionar / Editar Usuário';
+        });
+
+        // Controles de Sincronização em Tempo Real (Firebase)
+        document.getElementById('btn-rt-connect').addEventListener('click', () => {
+          const cleanUrl = normalizeFirebaseUrl(document.getElementById('rt-db-url').value);
+          const cleanRoom = sanitizeRoomCode(document.getElementById('rt-room-code').value);
+          if (!cleanUrl || !cleanRoom) {
+            showToast('Preencha a URL do Firebase e o Código da sala.');
+            return;
+          }
+          state.realtime.dbUrl = cleanUrl;
+          state.realtime.roomCode = cleanRoom;
+          document.getElementById('rt-db-url').value = cleanUrl;
+          document.getElementById('rt-room-code').value = cleanRoom;
+          writeStr(STORAGE.RT_URL, cleanUrl);
+          writeStr(STORAGE.RT_ROOM, cleanRoom);
+          startRealtimeSync(false);
+        });
+
+        document.getElementById('btn-rt-force-pull').addEventListener('click', () => {
+          pullStateFromRealtime(true);
+        });
+
+        document.getElementById('btn-rt-disconnect').addEventListener('click', () => {
+          disconnectRealtime();
+        });
+
+        window.addEventListener('storage', syncAcrossSameBrowserTabs);
+
+        document.getElementById('ia-lead-select').addEventListener('change', (e) => {
+          setActiveLead(e.target.value || null, true);
+        });
+        document.getElementById('btn-ia-presentation').addEventListener('click', () => runAiAction('presentation'));
+        document.getElementById('btn-ia-best-plan').addEventListener('click', () => runAiAction('best_plan'));
+        document.getElementById('btn-ia-decision-maker').addEventListener('click', () => runAiAction('decision_maker'));
+        document.getElementById('btn-ia-copy').addEventListener('click', () => {
+          copyText(document.getElementById('ia-output').value, 'Texto copiado.');
+        });
+        document.getElementById('btn-ia-wa').addEventListener('click', () => {
+          const txt = document.getElementById('ia-output').value.trim();
+          if (!txt) return;
+          const lead = state.leads.find((l) => l.id === state.activeLeadId);
+          window.open(buildWhatsAppUrl(lead ? lead.contato : '', txt), '_blank', 'noopener,noreferrer');
+        });
+      }
+
+      /* =====================================================================
+       * INICIALIZAÇÃO SEGURA E INSTANTÂNEA
+       * ===================================================================== */
+      function init() {
+        try {
+          loadState();
+          document.getElementById('batch-size-select').value = String(state.batchSize);
+          bindEvents();
+          toggleLeadDrawer(false);
+          renderHeaderAndKpis();
+          renderHotLeads();
+          renderLeads();
+          renderSimulator();
+          renderObjections();
+          renderUsersView();
+          setTab(state.activeTab);
+          updateRealtimeUiStatus();
+
+          if (state.realtime.dbUrl && state.realtime.roomCode) {
+            window.setTimeout(() => {
+              startRealtimeSync(true);
+            }, 350);
+          }
+        } catch (err) {
+          console.error('Erro na inicialização do Nexo Hub:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
