@@ -1420,6 +1420,8 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
      * ===================================================================== */
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
     const defaultFirebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const DEFAULT_RTDB_URL = 'https://nexo-hub-ia-default-rtdb.firebaseio.com';
+    const STORAGE_FB_KEY = 'nexohub_firebase_conn_v1';
 
     let fbMod = null;
     let app = null;
@@ -1920,6 +1922,15 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
 
     function syncShareUrlParam(rawStr) {
       try {
+        if (rawStr) {
+          localStorage.setItem(STORAGE_FB_KEY, rawStr);
+        } else {
+          localStorage.removeItem(STORAGE_FB_KEY);
+        }
+      } catch (e) {
+        // Ignora bloqueio de storage
+      }
+      try {
         const url = new URL(window.location.href);
         if (rawStr) {
           url.searchParams.set('fb', encodeSharePayload(rawStr));
@@ -1945,7 +1956,13 @@ Escolha um atalho acima ou digite sua dúvida abaixo!</div>
       } catch (e) {
         // Ignora
       }
-      return '';
+      try {
+        const saved = localStorage.getItem(STORAGE_FB_KEY);
+        if (saved) return saved;
+      } catch (e) {
+        // Ignora
+      }
+      return DEFAULT_RTDB_URL;
     }
 
     function parseFirebaseConnectionInput(rawInput) {
