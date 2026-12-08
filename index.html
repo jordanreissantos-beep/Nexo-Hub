@@ -151,6 +151,39 @@
       flex-shrink: 0;
     }
 
+    .sync-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg-stone);
+      color: var(--text-muted);
+      border: 1px solid var(--border-stone);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sync-pill.live {
+      background: var(--navy-tint);
+      color: var(--navy-primary);
+      border-color: rgba(30, 58, 95, 0.3);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94A3B8;
+      display: inline-block;
+    }
+
+    .sync-pill.live .sync-dot {
+      background: var(--navy-primary);
+    }
+
     .user-pill-select {
       appearance: none;
       background: var(--bg-stone);
@@ -161,7 +194,7 @@
       font-weight: 600;
       padding: 7px 10px;
       border-radius: 999px;
-      max-width: 155px;
+      max-width: 145px;
       cursor: pointer;
     }
 
@@ -903,6 +936,10 @@
           </div>
 
           <div class="header-actions">
+            <button type="button" id="hdr-sync-pill" class="sync-pill" title="Configurar sincronização em tempo real">
+              <span class="sync-dot"></span>
+              <span id="hdr-sync-label">Local</span>
+            </button>
             <select id="hdr-user-select" class="user-pill-select" aria-label="Usuário ativo"></select>
             <button type="button" id="btn-open-ai-drawer" class="btn btn-champagne btn-sm">Apoio IA</button>
           </div>
@@ -1354,7 +1391,7 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- MÓDULO 4: USUÁRIO (MÚLTIPLOS USUÁRIOS SEM RÓTULOS NEM ASSINATURA) -->
+      <!-- MÓDULO 4: USUÁRIO & SINCRONIZAÇÃO EM TEMPO REAL                   -->
       <!-- ================================================================= -->
       <section id="tab-usuarios" class="tab-section panel-card hidden">
         <div class="section-head">
@@ -1410,6 +1447,52 @@
                   <input class="input" id="u-gemini-key" type="password" autocomplete="off" placeholder="AIza..." />
                   <button type="button" id="btn-save-gemini-key" class="btn btn-tint">Salvar</button>
                 </div>
+              </div>
+            </div>
+
+            <div style="border-top: 1px solid var(--border-stone); padding-top: 12px; display: flex; flex-direction: column; gap: 10px;">
+              <div class="section-head" style="flex-direction: row; align-items: center; justify-content: space-between;">
+                <div>
+                  <h4 style="margin: 0; font-size: 0.86rem; color: var(--text-graphite);">Sincronização em Tempo Real (Firebase Realtime Database)</h4>
+                  <p class="section-desc">Sincroniza carteira e usuários entre celular, PC e navegadores sem travar</p>
+                </div>
+                <span id="rt-status-badge" class="kpi-badge">Modo Local</span>
+              </div>
+
+              <div class="form-grid cols-2">
+                <div class="field-group">
+                  <label class="field-label" for="rt-db-url">URL do Banco Firebase (Realtime Database)</label>
+                  <input
+                    class="input"
+                    id="rt-db-url"
+                    type="url"
+                    placeholder="https://seu-projeto-default-rtdb.firebaseio.com"
+                  />
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="rt-room-code">Código da Sala / Equipe</label>
+                  <input
+                    class="input"
+                    id="rt-room-code"
+                    type="text"
+                    placeholder="ex.: nexo-equipe-01"
+                  />
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" id="btn-rt-connect" class="btn btn-primary btn-sm">Conectar / Sincronizar</button>
+                <button type="button" id="btn-rt-disconnect" class="btn btn-sm hidden">Desconectar</button>
+                <button type="button" id="btn-rt-guide-toggle" class="btn btn-tint btn-sm">Como obter a URL gratuita</button>
+              </div>
+
+              <div id="rt-guide-box" class="status-box hidden" style="line-height: 1.5;">
+                <strong>Passo a passo rápido (plano gratuito Spark):</strong><br />
+                1. Acesse <strong>console.firebase.google.com</strong> e crie um projeto gratuito.<br />
+                2. No menu lateral, clique em <strong>Criação &gt; Realtime Database &gt; Criar banco de dados</strong>.<br />
+                3. Escolha <strong>Iniciar no modo de teste</strong> (ou libere leitura/escrita nas Regras) e copie a URL exibida no topo (termina em <code>.firebaseio.com</code>).<br />
+                4. Cole a URL acima, defina um <strong>Código da Sala / Equipe</strong> igual nos dois dispositivos e clique em <strong>Conectar / Sincronizar</strong>.
               </div>
             </div>
           </div>
@@ -1482,13 +1565,16 @@
        * ARMAZENAMENTO LOCAL (BASE INICIA COM 0 LEADS)
        * ===================================================================== */
       const STORAGE = {
-        LEADS: 'nexohub_leads_v6',
-        USERS: 'nexohub_users_v6',
-        ACTIVE_USER: 'nexohub_active_user_v6',
-        GEMINI_KEY: 'nexohub_gemini_key_v6',
-        ACTIVE_TAB: 'nexohub_tab_v6',
-        ACTIVE_LEAD: 'nexohub_active_lead_v6',
-        BATCH_SIZE: 'nexohub_batch_size_v6',
+        LEADS: 'nexohub_leads_v7',
+        USERS: 'nexohub_users_v7',
+        ACTIVE_USER: 'nexohub_active_user_v7',
+        GEMINI_KEY: 'nexohub_gemini_key_v7',
+        ACTIVE_TAB: 'nexohub_tab_v7',
+        ACTIVE_LEAD: 'nexohub_active_lead_v7',
+        BATCH_SIZE: 'nexohub_batch_size_v7',
+        RT_URL: 'nexohub_rt_url_v7',
+        RT_ROOM: 'nexohub_rt_room_v7',
+        RT_UPDATED_AT: 'nexohub_rt_updated_v7',
       };
 
       const STAGES = [
@@ -1896,6 +1982,12 @@
         visibleLimit: 10,
         drawerOpen: false,
         lastClearedLeads: null,
+        realtime: {
+          dbUrl: '',
+          roomCode: '',
+          status: 'local', // 'local' | 'connecting' | 'live' | 'error'
+          updatedAt: 0,
+        },
         sim: {
           settlement: 'D1',
           plan: 'mega_plus',
@@ -1909,9 +2001,13 @@
 
       let toastTimer = null;
       let searchTimer = null;
+      let rtPollTimer = null;
+      let rtPushTimer = null;
+      let isApplyingRemote = false;
+      const CLIENT_ID = 'cli_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
 
       /* =====================================================================
-       * UTILITÁRIOS
+       * UTILITÁRIOS GERAIS
        * ===================================================================== */
       function genId(prefix) {
         return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
@@ -2119,159 +2215,167 @@
         if (['carteira', 'simulador', 'objecoes', 'usuarios'].includes(savedTab)) {
           state.activeTab = savedTab;
         }
+
+        state.realtime.dbUrl = readStr(STORAGE.RT_URL);
+        state.realtime.roomCode = readStr(STORAGE.RT_ROOM);
+        state.realtime.updatedAt = Number(readStr(STORAGE.RT_UPDATED_AT)) || 0;
       }
 
       /* =====================================================================
-       * NAVEGAÇÃO ENTRE ABAS
+       * NAVEGAÇÃO & KPIs
        * ===================================================================== */
-      function setTab(tabId) {
-        const valid = ['carteira', 'simulador', 'objecoes', 'usuarios'];
-        const next = valid.includes(tabId) ? tabId : 'carteira';
-        state.activeTab = next;
-        writeStr(STORAGE.ACTIVE_TAB, next);
+      function setTab(tabName) {
+        state.activeTab = tabName;
+        writeStr(STORAGE.ACTIVE_TAB, tabName);
 
         const btns = document.querySelectorAll('#main-tabs .tab-btn');
         for (let i = 0; i < btns.length; i++) {
-          btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === next);
+          btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === tabName);
         }
 
         const secs = document.querySelectorAll('.tab-section');
         for (let i = 0; i < secs.length; i++) {
-          secs[i].classList.toggle('hidden', secs[i].id !== 'tab-' + next);
+          secs[i].classList.toggle('hidden', secs[i].id !== 'tab-' + tabName);
         }
 
-        if (next === 'objecoes') renderObjections();
-        if (next === 'usuarios') renderUsersView();
+        if (tabName === 'simulador') renderSimulator();
+        if (tabName === 'objecoes') renderObjections();
+        if (tabName === 'usuarios') renderUsersView();
       }
 
-      /* =====================================================================
-       * KPIS E CABEÇALHO
-       * ===================================================================== */
       function renderHeaderAndKpis() {
+        const activeUser = getActiveUser();
+        const userSelect = document.getElementById('hdr-user-select');
+        if (userSelect) {
+          userSelect.innerHTML = '';
+          state.users.forEach((u) => {
+            const opt = document.createElement('option');
+            opt.value = u.id;
+            opt.textContent = u.name;
+            if (u.id === state.activeUserId) opt.selected = true;
+            userSelect.appendChild(opt);
+          });
+        }
+
         const scoped = getScopedLeads();
-        const total = scoped.length;
-        let neg = 0;
-        let cred = 0;
-        let totalFat = 0;
+        let negCount = 0;
+        let credCount = 0;
+        let informedRevenue = 0;
 
         for (let i = 0; i < scoped.length; i++) {
           const l = scoped[i];
-          if (l.etapa === 'Qualificando' || l.etapa === 'Negociação') neg++;
-          if (l.etapa === 'Credenciado') cred++;
-          const f = Number(l.faturamento);
-          if (Number.isFinite(f) && f > 0) totalFat += f;
+          if (l.etapa === 'Qualificando' || l.etapa === 'Negociação') negCount++;
+          if (l.etapa === 'Credenciado') credCount++;
+          const fat = Number(l.faturamento);
+          if (Number.isFinite(fat) && fat > 0) informedRevenue += fat;
         }
 
-        document.getElementById('kpi-total').textContent = String(total);
-        document.getElementById('kpi-neg').textContent = String(neg);
-        document.getElementById('kpi-cred').textContent = String(cred);
-        document.getElementById('kpi-fat').textContent = formatCurrency(totalFat);
-
-        const activeUser = getActiveUser();
+        document.getElementById('kpi-total').textContent = String(scoped.length);
         document.getElementById('kpi-scope-foot').textContent =
           state.portfolioScope === 'ALL' ? 'Visão geral da base' : 'Carteira de ' + activeUser.name;
-
-        const userSel = document.getElementById('hdr-user-select');
-        userSel.innerHTML = '';
-        state.users.forEach((u) => {
-          const opt = document.createElement('option');
-          opt.value = u.id;
-          opt.textContent = u.name;
-          if (u.id === state.activeUserId) opt.selected = true;
-          userSel.appendChild(opt);
-        });
+        document.getElementById('kpi-neg').textContent = String(negCount);
+        document.getElementById('kpi-cred').textContent = String(credCount);
+        document.getElementById('kpi-fat').textContent = formatCurrency(informedRevenue);
 
         document.getElementById('scope-mine-btn').classList.toggle('active', state.portfolioScope === 'MINE');
         document.getElementById('scope-all-btn').classList.toggle('active', state.portfolioScope === 'ALL');
 
-        const activeLead = state.leads.find((l) => l.id === state.activeLeadId);
-        document.getElementById('active-lead-indicator').textContent =
-          'Lead em foco: ' + (activeLead ? activeLead.empresa : 'Nenhum');
+        const activeLead = scoped.find((l) => l.id === state.activeLeadId) || null;
+        document.getElementById('active-lead-indicator').textContent = activeLead
+          ? 'Lead em foco: ' + activeLead.empresa
+          : 'Lead em foco: Nenhum';
       }
 
       /* =====================================================================
-       * LEADS QUENTES APRIMORADOS COM FOGUINHO E DETALHES REAIS
+       * MOTOR DE LEADS QUENTES (FOGUINHOS + MOTIVOS OBJETIVOS)
        * ===================================================================== */
-      const HIGH_TURNOVER_KEYWORDS = [
-        'VAREJ', 'MERCAD', 'MERCEARIA', 'SUPERMERCADO', 'BEBIDA', 'ALIMENT',
-        'RESTAURANTE', 'LANCHONETE', 'PADARIA', 'PIZZARIA', 'FARMAC', 'DROGARIA',
-        'CLINICA', 'SAUDE', 'ODONTO', 'ESTETICA', 'SALAO', 'BARBEARIA',
-        'AUTO', 'PECAS', 'OFICINA', 'VESTUARIO', 'ROUPA', 'CALCADOS',
-        'OTICA', 'PET', 'MATERIAL DE CONSTRUCAO', 'COMERCIO',
-      ];
-
-      function isHighTurnoverSegment(segmento) {
-        const norm = normalizeUpperNoAccents(segmento);
-        if (!norm) return false;
-        return HIGH_TURNOVER_KEYWORDS.some((kw) => norm.includes(kw));
-      }
-
-      function classifyLeadHeat(l) {
-        const stageWeights = { Negociação: 42, Qualificando: 32, Planejado: 18, Mapeado: 10 };
-        const baseStageScore = stageWeights[l.etapa] || 0;
-        let score = baseStageScore;
-
-        const reasons = ['Etapa: ' + l.etapa];
-        const hasTomador = hasKnownDecisionMaker(l.tomador);
-        const hasWhatsApp = digitsOnly(l.contato).length >= 10;
-        const fat = Number(l.faturamento) || 0;
-        const highTurnover = isHighTurnoverSegment(l.segmento);
-
-        if (hasTomador) {
-          score += 18;
-          reasons.push('Tomador: ' + l.tomador);
-        } else {
-          reasons.push('Tomador: Não identificado');
+      function evaluateLeadHeat(lead) {
+        if (!lead) return null;
+        if (lead.etapa === 'Credenciado' || lead.etapa === 'Negativa' || lead.etapa === 'Descartado') {
+          return null;
         }
 
-        if (hasWhatsApp) {
-          score += 18;
-          reasons.push('WhatsApp ativo');
-        }
+        let score = 0;
+        const reasons = [];
 
-        if (fat > 0) {
-          score += Math.min(30, 12 + Math.round(fat / 1500));
-          reasons.push('Faturamento informado: ' + formatCurrency(fat) + '/mês');
-        }
-
-        if (highTurnover) {
+        if (lead.etapa === 'Negociação') {
+          score += 40;
+          reasons.push('Etapa: Negociação');
+        } else if (lead.etapa === 'Qualificando') {
+          score += 28;
+          reasons.push('Etapa: Qualificando');
+        } else if (lead.etapa === 'Planejado') {
           score += 14;
-          reasons.push('Alto giro: ' + String(l.segmento).slice(0, 42));
-        } else if (l.segmento) {
-          reasons.push('Segmento: ' + String(l.segmento).slice(0, 42));
+          reasons.push('Etapa: Planejado');
         }
 
-        // Classificação objetiva com foguinhos
-        let tierClass = 'warm';
-        let heatBadge = '🔥 Aquecer / Validar';
-
-        if (
-          (l.etapa === 'Negociação' || l.etapa === 'Qualificando') &&
-          hasTomador &&
-          hasWhatsApp &&
-          (fat > 0 || highTurnover)
-        ) {
-          tierClass = 'max';
-          heatBadge = '🔥🔥🔥 Prioridade Máxima';
-        } else if (
-          (hasTomador && hasWhatsApp) ||
-          ((l.etapa === 'Negociação' || l.etapa === 'Qualificando') && hasWhatsApp) ||
-          (score >= 55 && hasWhatsApp)
-        ) {
-          tierClass = 'good';
-          heatBadge = '🔥🔥 Boa Oportunidade';
+        const hasDecisionMaker = hasKnownDecisionMaker(lead.tomador);
+        if (hasDecisionMaker) {
+          score += 18;
+          reasons.push('Tomador: ' + lead.tomador);
         }
 
-        return { lead: l, score, tierClass, heatBadge, reasons };
+        const phoneDigits = digitsOnly(lead.contato);
+        if (phoneDigits.length >= 10) {
+          score += 16;
+          reasons.push('WhatsApp direto disponível');
+        }
+
+        const fat = Number(lead.faturamento) || 0;
+        if (fat >= 15000) {
+          score += 24;
+          reasons.push('Potencial: ' + formatCurrency(fat) + '/mês');
+        } else if (fat > 0) {
+          score += 12;
+          reasons.push('Faturamento: ' + formatCurrency(fat) + '/mês');
+        }
+
+        const segNorm = normalizeUpperNoAccents(lead.segmento);
+        const highTurnoverKeywords = [
+          'COMERCIO', 'VAREJ', 'MERCADO', 'SUPERMERCADO', 'PADARIA', 'RESTAURANTE',
+          'LANCHONETE', 'ALIMENT', 'CLINICA', 'SAUDE', 'ODONTO', 'ESTETICA',
+          'FARMACIA', 'DROGARIA', 'AUTO', 'PECAS', 'OFICINA', 'BEBIDAS', 'MODA', 'VESTUARIO',
+        ];
+        if (segNorm && highTurnoverKeywords.some((k) => segNorm.includes(k))) {
+          score += 12;
+          reasons.push('Segmento de alto giro');
+        }
+
+        if (score < 12) return null;
+
+        let level = 'warm';
+        let flames = '🔥';
+        let label = 'Aquecer';
+
+        if (score >= 58) {
+          level = 'max';
+          flames = '🔥🔥🔥';
+          label = 'Prioridade Máxima';
+        } else if (score >= 34) {
+          level = 'good';
+          flames = '🔥🔥';
+          label = 'Boa Oportunidade';
+        }
+
+        return {
+          score,
+          level,
+          flames,
+          label,
+          reasons: reasons.slice(0, 4),
+        };
       }
 
       function getHotLeads() {
-        const activeStages = new Set(['Negociação', 'Qualificando', 'Planejado', 'Mapeado']);
-        return getScopedLeads()
-          .filter((l) => activeStages.has(l.etapa))
-          .map(classifyLeadHeat)
-          .sort((a, b) => b.score - a.score)
-          .slice(0, 4);
+        const scoped = getScopedLeads();
+        const ranked = [];
+        for (let i = 0; i < scoped.length; i++) {
+          const lead = scoped[i];
+          const heat = evaluateLeadHeat(lead);
+          if (heat) ranked.push({ lead, heat });
+        }
+        ranked.sort((a, b) => b.heat.score - a.heat.score);
+        return ranked.slice(0, 5);
       }
 
       function renderHotLeads() {
@@ -2287,75 +2391,46 @@
         listEl.innerHTML = '';
 
         if (hot.length === 0) {
-          const p = document.createElement('div');
-          p.style.fontSize = '0.77rem';
-          p.style.color = 'var(--text-muted)';
-          p.textContent = 'Cadastre ou importe leads ativos para exibir as sugestões prioritárias.';
-          listEl.appendChild(p);
+          listEl.innerHTML =
+            '<div style="font-size:0.77rem;color:var(--text-subtle);">' +
+            'Cadastre ou importe leads ativos para exibir as sugestões prioritárias.' +
+            '</div>';
           return;
         }
 
         const frag = document.createDocumentFragment();
+        hot.forEach(({ lead, heat }) => {
+          const hasPhone = digitsOnly(lead.contato).length >= 10;
+          const first = getFirstNameDecisionMaker(lead.tomador);
+          const greeting = (first ? 'Olá ' + first : 'Olá') + ', tudo bem? Vi aqui a ' + lead.empresa + ' e gostaria de apresentar uma proposta comercial objetiva.';
+          const waUrl = buildWhatsAppUrl(lead.contato, greeting);
 
-        hot.forEach((item, idx) => {
-          const l = item.lead;
-          const isOther = (l.ownerUserId || 'user-1') !== state.activeUserId;
-          const row = document.createElement('div');
-          row.className = 'hot-card';
-
-          const left = document.createElement('div');
-          left.style.flex = '1';
-          left.style.minWidth = '200px';
-          left.innerHTML =
-            '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-              '<span class="heat-badge ' + item.tierClass + '">' + item.heatBadge + '</span>' +
-              '<strong style="font-size:0.86rem;color:var(--text-graphite);">#' + (idx + 1) + ' ' + escapeHtml(l.empresa) + '</strong>' +
-              (isOther ? '<span class="badge-cnpj">' + escapeHtml(getUserName(l.ownerUserId)) + '</span>' : '') +
+          const item = document.createElement('div');
+          item.className = 'hot-card';
+          item.innerHTML =
+            '<div style="min-width:0;flex:1;">' +
+              '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">' +
+                '<span class="heat-badge ' + heat.level + '">' + heat.flames + ' ' + escapeHtml(heat.label) + '</span>' +
+                '<strong style="font-size:0.86rem;color:var(--text-graphite);">' + escapeHtml(lead.empresa) + '</strong>' +
+              '</div>' +
+              '<div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">' +
+                escapeHtml(heat.reasons.join(' • ')) +
+              '</div>' +
             '</div>' +
-            '<div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;line-height:1.4;">' +
-              escapeHtml(item.reasons.join(' • ')) +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn btn-sm" data-action="focus-lead" data-id="' + lead.id + '">Focar</button>' +
+              '<button type="button" class="btn btn-champagne btn-sm" data-action="ai-lead" data-id="' + lead.id + '">Abordagem IA</button>' +
+              (hasPhone
+                ? '<a class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" href="' + waUrl + '">WhatsApp</a>'
+                : '') +
             '</div>';
-
-          const right = document.createElement('div');
-          right.className = 'btn-row';
-
-          if (!isOther) {
-            const first = getFirstNameDecisionMaker(l.tomador);
-            const msg =
-              'Olá' +
-              (first ? ' ' + first : '') +
-              ', tudo bem? Preparei um comparativo objetivo de taxas e prazos de recebimento para a ' +
-              l.empresa +
-              '. Podemos conversar rapidamente?';
-            const wa = document.createElement('a');
-            wa.className = 'btn btn-primary btn-sm';
-            wa.target = '_blank';
-            wa.rel = 'noopener noreferrer';
-            wa.href = buildWhatsAppUrl(l.contato, msg);
-            wa.textContent = 'Abordar no WhatsApp';
-            wa.dataset.action = 'focus-lead';
-            wa.dataset.id = l.id;
-            right.appendChild(wa);
-          }
-
-          const aiBtn = document.createElement('button');
-          aiBtn.type = 'button';
-          aiBtn.className = 'btn btn-tint btn-sm';
-          aiBtn.textContent = 'Sugerir proposta IA';
-          aiBtn.dataset.action = 'ai-lead';
-          aiBtn.dataset.id = l.id;
-          right.appendChild(aiBtn);
-
-          row.appendChild(left);
-          row.appendChild(right);
-          frag.appendChild(row);
+          frag.appendChild(item);
         });
-
         listEl.appendChild(frag);
       }
 
       /* =====================================================================
-       * CARTEIRA DE LEADS (LOTES 10, 20, 30, 40 OU TODOS)
+       * CARTEIRA DE LEADS (CARTÃO COMPLETO + LOTES DE 10, 20, 30, 40...)
        * ===================================================================== */
       function toggleLeadDrawer(open) {
         state.drawerOpen = Boolean(open);
@@ -2363,170 +2438,43 @@
         const btn = document.getElementById('btn-toggle-new-lead');
         drawer.classList.toggle('hidden', !state.drawerOpen);
         btn.setAttribute('aria-expanded', state.drawerOpen ? 'true' : 'false');
-        btn.textContent = state.drawerOpen ? 'Fechar ficha' : '+ Novo Lead';
+        btn.textContent = state.drawerOpen ? 'Fechar Cadastro' : '+ Novo Lead';
       }
 
       function resetLeadForm() {
         document.getElementById('lead-form').reset();
         document.getElementById('lead-edit-id').value = '';
         document.getElementById('f-cnpj').value = '';
-        document.getElementById('cnpj-lookup-status').classList.add('hidden');
         document.getElementById('lead-drawer-heading').textContent = 'Cadastrar Novo Lead';
+        const st = document.getElementById('cnpj-lookup-status');
+        st.classList.add('hidden');
+        st.textContent = '';
       }
 
       function getFilteredLeads() {
+        const scoped = getScopedLeads();
         const q = state.searchQuery.trim().toLowerCase();
-        const st = state.stageFilter;
-        return getScopedLeads().filter((l) => {
-          if (st !== 'TODAS' && l.etapa !== st) return false;
+        const stage = state.stageFilter;
+
+        return scoped.filter((l) => {
+          if (stage !== 'TODAS' && l.etapa !== stage) return false;
           if (!q) return true;
-          const hay = [l.empresa, l.tomador, l.cnpj, l.contato, l.endereco, l.segmento, l.notas].join(' ').toLowerCase();
+          const hay = [l.empresa, l.tomador, l.contato, l.cnpj, l.endereco, l.segmento, l.etapa]
+            .join(' ')
+            .toLowerCase();
           return hay.includes(q);
         });
       }
 
-      function renderLeads() {
-        const container = document.getElementById('leads-container');
-        const counterText = document.getElementById('leads-counter-text');
-        const batchFooter = document.getElementById('batch-footer');
-        const batchInfo = document.getElementById('batch-info');
-        const btnLoadMore = document.getElementById('btn-load-more-10');
-        const btnReset10 = document.getElementById('btn-reset-10');
-
-        const scoped = getScopedLeads();
-        const filtered = getFilteredLeads();
-        const limit = getEffectiveLimit(filtered.length);
-        const visible = filtered.slice(0, limit);
-
-        counterText.textContent =
-          state.searchQuery.trim() || state.stageFilter !== 'TODAS'
-            ? 'Exibindo ' + visible.length + ' de ' + filtered.length + ' filtrados (' + scoped.length + ' na carteira)'
-            : 'Exibindo ' + visible.length + ' de ' + scoped.length + ' leads';
-
-        container.innerHTML = '';
-
-        if (scoped.length === 0) {
-          batchFooter.classList.add('hidden');
-          container.innerHTML =
-            '<div class="empty-state">' +
-            '<h3>Nenhum lead na carteira</h3>' +
-            '<p>A base inicia vazia. Toque em <strong>+ Novo Lead</strong> para cadastrar ou consultar CNPJ, ou clique em <strong>Importar arquivo</strong> (.xlsx, .csv, .json).</p>' +
-            '</div>';
-          return;
+      function setActiveLead(leadId, notify) {
+        state.activeLeadId = leadId;
+        writeStr(STORAGE.ACTIVE_LEAD, leadId || '');
+        renderHeaderAndKpis();
+        renderLeads();
+        if (notify) {
+          const lead = state.leads.find((l) => l.id === leadId);
+          if (lead) showToast('Lead em foco: ' + lead.empresa);
         }
-
-        if (visible.length === 0) {
-          batchFooter.classList.add('hidden');
-          container.innerHTML =
-            '<div class="empty-state">' +
-            '<h3>Nenhum resultado encontrado</h3>' +
-            '<p>Ajuste o termo de busca ou o filtro de etapa.</p>' +
-            '</div>';
-          return;
-        }
-
-        const frag = document.createDocumentFragment();
-
-        for (let i = 0; i < visible.length; i++) {
-          const l = visible[i];
-          const isFocused = l.id === state.activeLeadId;
-          const ownerId = l.ownerUserId || 'user-1';
-          const isOther = ownerId !== state.activeUserId;
-          const ownerName = getUserName(ownerId);
-
-          const card = document.createElement('article');
-          card.className = 'lead-card' + (isFocused ? ' is-active' : '');
-
-          const stageOptions = STAGES.map(
-            (st) => '<option value="' + st + '"' + (l.etapa === st ? ' selected' : '') + '>' + st + '</option>'
-          ).join('');
-
-          const transferOptions = state.users
-            .map(
-              (u) =>
-                '<option value="' + u.id + '"' + (u.id === ownerId ? ' selected' : '') + '>Usuário: ' + escapeHtml(u.name) + '</option>'
-            )
-            .join('');
-
-          const tomadorDisplay = normalizeStoredDecisionMaker(l.tomador);
-          const knownTomador = hasKnownDecisionMaker(tomadorDisplay);
-          const first = getFirstNameDecisionMaker(tomadorDisplay);
-          const waMsg =
-            'Olá' +
-            (first ? ' ' + first : '') +
-            ', tudo bem? Estou entrando em contato sobre as condições de pagamento para a ' +
-            l.empresa +
-            '.';
-
-          const fatDisplay = Number(l.faturamento) > 0 ? formatCurrency(l.faturamento) + '/mês' : 'Não informado';
-
-          card.innerHTML =
-            '<div class="lead-card-header">' +
-              '<div class="lead-title-wrap">' +
-                '<h3 class="lead-company">' + escapeHtml(l.empresa) + '</h3>' +
-                (isFocused ? '<span class="badge-focus">Em foco</span>' : '') +
-                (l.cnpj ? '<span class="badge-cnpj tabular">CNPJ ' + escapeHtml(formatCnpj(l.cnpj)) + '</span>' : '') +
-              '</div>' +
-              '<select class="select" data-action="stage-change" data-id="' + l.id + '" style="width:auto;min-width:145px;"' + (isOther ? ' disabled' : '') + '>' +
-                stageOptions +
-              '</select>' +
-            '</div>' +
-            '<div class="lead-details-grid">' +
-              '<div class="lead-detail-item">' +
-                '<span class="detail-key">Tomador de decisão</span>' +
-                '<span class="detail-val ' + (knownTomador ? 'decision-maker' : 'muted-val') + '">' + escapeHtml(tomadorDisplay) + '</span>' +
-              '</div>' +
-              '<div class="lead-detail-item">' +
-                '<span class="detail-key">Contato / WhatsApp</span>' +
-                '<span class="detail-val tabular">' + escapeHtml(l.contato ? formatPhoneDisplay(l.contato) : 'Não informado') + '</span>' +
-              '</div>' +
-              '<div class="lead-detail-item">' +
-                '<span class="detail-key">Segmento / CNAE</span>' +
-                '<span class="detail-val">' + escapeHtml(l.segmento || 'Não informado') + '</span>' +
-              '</div>' +
-              '<div class="lead-detail-item">' +
-                '<span class="detail-key">Faturamento mensal</span>' +
-                '<span class="detail-val tabular">' + escapeHtml(fatDisplay) + '</span>' +
-              '</div>' +
-              '<div class="lead-detail-item">' +
-                '<span class="detail-key">Responsável</span>' +
-                '<span class="detail-val">' + escapeHtml(ownerName) + '</span>' +
-              '</div>' +
-              '<div class="lead-detail-item span-wide">' +
-                '<span class="detail-key">Endereço completo</span>' +
-                '<span class="detail-val">' + escapeHtml(l.endereco || 'Não informado') + '</span>' +
-              '</div>' +
-            '</div>' +
-            (l.notas ? '<div class="lead-notes-strip">' + escapeHtml(l.notas) + '</div>' : '') +
-            '<div class="lead-card-actions">' +
-              (isOther
-                ? '<span style="font-size:0.75rem;color:var(--text-muted);">Atendimento exclusivo de <strong>' + escapeHtml(ownerName) + '</strong></span>' +
-                  '<button type="button" class="btn btn-tint btn-sm" data-action="claim-lead" data-id="' + l.id + '">Assumir atendimento</button>'
-                : '<a class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" href="' + buildWhatsAppUrl(l.contato, waMsg) + '" data-action="focus-lead" data-id="' + l.id + '">WhatsApp</a>' +
-                  '<button type="button" class="btn btn-champagne btn-sm" data-action="ai-lead" data-id="' + l.id + '">Apoio IA</button>' +
-                  '<button type="button" class="btn btn-tint btn-sm" data-action="sim-lead" data-id="' + l.id + '">Simular</button>' +
-                  '<button type="button" class="btn btn-sm" data-action="edit-lead" data-id="' + l.id + '">Editar</button>' +
-                  '<select class="select" data-action="transfer-user" data-id="' + l.id + '" style="width:auto;padding:6px 9px;font-size:0.75rem;">' + transferOptions + '</select>' +
-                  '<button type="button" class="btn btn-sm" data-action="delete-lead" data-id="' + l.id + '">Excluir</button>') +
-            '</div>';
-
-          frag.appendChild(card);
-        }
-
-        container.appendChild(frag);
-
-        batchFooter.classList.remove('hidden');
-        const remaining = Math.max(0, filtered.length - visible.length);
-        const step = state.batchSize === 'ALL' ? remaining : Math.min(Number(state.batchSize) || 10, remaining);
-        batchInfo.textContent =
-          remaining > 0
-            ? 'Mostrando ' + visible.length + ' de ' + filtered.length + ' (' + remaining + ' restantes)'
-            : 'Todos os ' + visible.length + ' leads visíveis';
-
-        btnLoadMore.classList.toggle('hidden', remaining === 0);
-        if (remaining > 0) btnLoadMore.textContent = 'Carregar +' + step + ' leads';
-        const baseStep = state.batchSize === 'ALL' ? filtered.length : Number(state.batchSize) || 10;
-        btnReset10.classList.toggle('hidden', visible.length <= baseStep || filtered.length <= baseStep);
       }
 
       function saveLeadsAndRefresh() {
@@ -2534,34 +2482,428 @@
         renderHeaderAndKpis();
         renderHotLeads();
         renderLeads();
+        pushStateToRealtime(false);
       }
 
-      function setActiveLead(leadId, silent) {
-        state.activeLeadId = leadId || null;
-        writeStr(STORAGE.ACTIVE_LEAD, state.activeLeadId || '');
-        renderHeaderAndKpis();
-        renderLeads();
-        if (!silent && leadId) {
-          const found = state.leads.find((l) => l.id === leadId);
-          if (found) showToast('"' + found.empresa + '" em foco.');
+      function renderLeads() {
+        const container = document.getElementById('leads-container');
+        const filtered = getFilteredLeads();
+        const total = filtered.length;
+        const limit = getEffectiveLimit(total);
+        const visible = filtered.slice(0, limit);
+
+        document.getElementById('leads-counter-text').textContent =
+          'Exibindo ' + visible.length + ' de ' + total + ' leads';
+
+        const batchFooter = document.getElementById('batch-footer');
+        if (total > 0 && visible.length < total) {
+          const step = Number(state.batchSize) || 10;
+          const nextInc = Math.min(step, total - visible.length);
+          document.getElementById('batch-info').textContent =
+            'Mostrando ' + visible.length + ' de ' + total + ' leads';
+          document.getElementById('btn-load-more-10').textContent = 'Carregar +' + nextInc + ' leads';
+          document.getElementById('btn-load-more-10').classList.remove('hidden');
+          document.getElementById('btn-reset-10').classList.toggle('hidden', visible.length <= step);
+          batchFooter.classList.remove('hidden');
+        } else if (total > 0 && state.batchSize !== 'ALL' && visible.length > Number(state.batchSize)) {
+          document.getElementById('batch-info').textContent = 'Todos os ' + total + ' leads exibidos';
+          document.getElementById('btn-load-more-10').classList.add('hidden');
+          document.getElementById('btn-reset-10').classList.remove('hidden');
+          batchFooter.classList.remove('hidden');
+        } else {
+          batchFooter.classList.add('hidden');
+        }
+
+        container.innerHTML = '';
+
+        if (total === 0) {
+          const isEmptyBase = getScopedLeads().length === 0;
+          container.innerHTML =
+            '<div class="empty-state">' +
+              '<h3>' + (isEmptyBase ? 'Nenhum lead na carteira' : 'Nenhum lead encontrado para o filtro') + '</h3>' +
+              '<p>' +
+                (isEmptyBase
+                  ? 'A base inicia vazia. Toque em + Novo Lead para cadastrar ou consultar CNPJ, ou clique em Importar arquivo (.xlsx, .csv, .json).'
+                  : 'Ajuste o termo de busca ou selecione outra etapa do funil.') +
+              '</p>' +
+            '</div>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        visible.forEach((l) => {
+          const isFocus = l.id === state.activeLeadId;
+          const isMine = (l.ownerUserId || 'user-1') === state.activeUserId;
+          const hasPhone = digitsOnly(l.contato).length >= 10;
+          const knownTomador = hasKnownDecisionMaker(l.tomador);
+          const first = getFirstNameDecisionMaker(l.tomador);
+          const greeting = (first ? 'Olá ' + first : 'Olá') + ', tudo bem? Aqui é do comercial sobre a ' + l.empresa + '.';
+          const waUrl = buildWhatsAppUrl(l.contato, greeting);
+          const heat = evaluateLeadHeat(l);
+
+          const fatDisplay =
+            Number(l.faturamento) > 0 ? formatCurrency(l.faturamento) + '/mês' : 'Não informado';
+
+          const stageOptions = STAGES.map(
+            (st) => '<option value="' + st + '"' + (l.etapa === st ? ' selected' : '') + '>' + st + '</option>'
+          ).join('');
+
+          const userOptions = state.users
+            .map(
+              (u) =>
+                '<option value="' + u.id + '"' + ((l.ownerUserId || 'user-1') === u.id ? ' selected' : '') + '>' +
+                escapeHtml(u.name) +
+                '</option>'
+            )
+            .join('');
+
+          const card = document.createElement('article');
+          card.className = 'lead-card' + (isFocus ? ' is-active' : '');
+          card.innerHTML =
+            '<div class="lead-card-header">' +
+              '<div class="lead-title-wrap">' +
+                '<h3 class="lead-company">' + escapeHtml(l.empresa) + '</h3>' +
+                (isFocus ? '<span class="badge-focus">Em foco</span>' : '') +
+                (l.cnpj ? '<span class="badge-cnpj tabular">' + escapeHtml(formatCnpj(l.cnpj)) + '</span>' : '') +
+                (heat ? '<span class="heat-badge ' + heat.level + '">' + heat.flames + ' ' + escapeHtml(heat.label) + '</span>' : '') +
+              '</div>' +
+              '<div style="display:flex;align-items:center;gap:6px;">' +
+                '<select class="select" style="padding:6px 10px;font-size:0.78rem;width:auto;" data-action="stage-change" data-id="' + l.id + '" aria-label="Etapa">' +
+                  stageOptions +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="lead-details-grid">' +
+              '<div class="lead-detail-item">' +
+                '<span class="detail-key">Tomador de decisão</span>' +
+                '<span class="detail-val ' + (knownTomador ? 'decision-maker' : 'muted-val') + '">' +
+                  escapeHtml(knownTomador ? l.tomador : 'Não identificado') +
+                '</span>' +
+              '</div>' +
+
+              '<div class="lead-detail-item">' +
+                '<span class="detail-key">Contato / WhatsApp</span>' +
+                '<span class="detail-val tabular ' + (hasPhone ? '' : 'muted-val') + '">' +
+                  escapeHtml(formatPhoneDisplay(l.contato)) +
+                '</span>' +
+              '</div>' +
+
+              '<div class="lead-detail-item">' +
+                '<span class="detail-key">Segmento</span>' +
+                '<span class="detail-val ' + (l.segmento ? '' : 'muted-val') + '">' +
+                  escapeHtml(l.segmento || 'Não informado') +
+                '</span>' +
+              '</div>' +
+
+              '<div class="lead-detail-item span-wide">' +
+                '<span class="detail-key">Endereço</span>' +
+                '<span class="detail-val ' + (l.endereco ? '' : 'muted-val') + '">' +
+                  escapeHtml(l.endereco || 'Não informado') +
+                '</span>' +
+              '</div>' +
+
+              '<div class="lead-detail-item">' +
+                '<span class="detail-key">Potencial mensal</span>' +
+                '<span class="detail-val tabular ' + (Number(l.faturamento) > 0 ? '' : 'muted-val') + '">' +
+                  escapeHtml(fatDisplay) +
+                '</span>' +
+              '</div>' +
+            '</div>' +
+
+            (l.notas ? '<div class="lead-notes-strip"><strong>Obs.:</strong> ' + escapeHtml(l.notas) + '</div>' : '') +
+
+            '<div class="lead-card-actions">' +
+              (hasPhone
+                ? '<a class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" href="' + waUrl + '">WhatsApp</a>'
+                : '<button type="button" class="btn btn-sm" disabled>Sem WhatsApp</button>') +
+              '<button type="button" class="btn btn-tint btn-sm" data-action="sim-lead" data-id="' + l.id + '">Simular</button>' +
+              '<button type="button" class="btn btn-champagne btn-sm" data-action="ai-lead" data-id="' + l.id + '">Apoio IA</button>' +
+              (!isFocus ? '<button type="button" class="btn btn-sm" data-action="focus-lead" data-id="' + l.id + '">Focar</button>' : '') +
+              '<button type="button" class="btn btn-sm" data-action="edit-lead" data-id="' + l.id + '">Editar</button>' +
+              (!isMine
+                ? '<button type="button" class="btn btn-tint btn-sm" data-action="claim-lead" data-id="' + l.id + '">Assumir (' + escapeHtml(getUserName(l.ownerUserId)) + ')</button>'
+                : (state.users.length > 1
+                    ? '<select class="select" style="padding:6px 9px;font-size:0.74rem;width:auto;" data-action="transfer-user" data-id="' + l.id + '" title="Responsável">' + userOptions + '</select>'
+                    : '')) +
+              '<button type="button" class="btn btn-sm" data-action="delete-lead" data-id="' + l.id + '">Excluir</button>' +
+            '</div>';
+
+          frag.appendChild(card);
+        });
+
+        container.appendChild(frag);
+      }
+
+      /* =====================================================================
+       * SINCRONIZAÇÃO EM TEMPO REAL LEVE & SEGURA (POLLING REST + STORAGE)
+       * ===================================================================== */
+      function normalizeFirebaseUrl(rawUrl) {
+        let u = String(rawUrl || '').trim().replace(/\/+$/, '');
+        if (!u) return '';
+        if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+        return u;
+      }
+
+      function sanitizeRoomCode(rawRoom) {
+        return String(rawRoom || '')
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/g, '-')
+          .replace(/-+/g, '-')
+          .replace(/^-|-$/g, '');
+      }
+
+      function buildRealtimeEndpoint() {
+        const base = normalizeFirebaseUrl(state.realtime.dbUrl);
+        const room = sanitizeRoomCode(state.realtime.roomCode);
+        if (!base || !room) return '';
+        return base + '/nexo_hub/' + encodeURIComponent(room) + '.json';
+      }
+
+      function updateRealtimeUiStatus() {
+        const pill = document.getElementById('hdr-sync-pill');
+        const pillLabel = document.getElementById('hdr-sync-label');
+        const badge = document.getElementById('rt-status-badge');
+        const btnConnect = document.getElementById('btn-rt-connect');
+        const btnDisconnect = document.getElementById('btn-rt-disconnect');
+
+        const st = state.realtime.status;
+        if (pill && pillLabel) {
+          pill.classList.toggle('live', st === 'live');
+          if (st === 'live') pillLabel.textContent = 'Tempo real';
+          else if (st === 'connecting') pillLabel.textContent = 'Conectando...';
+          else if (st === 'error') pillLabel.textContent = 'Erro sync';
+          else pillLabel.textContent = 'Local';
+        }
+
+        if (badge) {
+          if (st === 'live') badge.textContent = 'Ativo (' + state.realtime.roomCode + ')';
+          else if (st === 'connecting') badge.textContent = 'Conectando...';
+          else if (st === 'error') badge.textContent = 'Falha de rede';
+          else badge.textContent = 'Modo Local';
+        }
+
+        const hasConfig = Boolean(state.realtime.dbUrl && state.realtime.roomCode);
+        if (btnDisconnect) btnDisconnect.classList.toggle('hidden', !hasConfig && st === 'local');
+        if (btnConnect) btnConnect.textContent = st === 'live' ? 'Sincronizar agora' : 'Conectar / Sincronizar';
+      }
+
+      function applyRemoteSnapshot(payload) {
+        if (!payload || typeof payload !== 'object') return;
+        if (payload.clientId && payload.clientId === CLIENT_ID) return;
+
+        const remoteTs = Number(payload.updatedAt) || 0;
+        if (remoteTs > 0 && remoteTs <= state.realtime.updatedAt) return;
+
+        isApplyingRemote = true;
+        try {
+          if (Array.isArray(payload.users) && payload.users.length > 0) {
+            state.users = payload.users.map((u, idx) => ({
+              id: u.id || 'user-' + (idx + 1),
+              name: String(u.name || 'Usuário ' + (idx + 1)).trim(),
+              role: String(u.role || '').trim(),
+            }));
+            writeJson(STORAGE.USERS, state.users);
+            if (!state.users.some((u) => u.id === state.activeUserId)) {
+              state.activeUserId = state.users[0].id;
+              writeStr(STORAGE.ACTIVE_USER, state.activeUserId);
+            }
+          }
+
+          if (Array.isArray(payload.leads)) {
+            state.leads = payload.leads.map((l) => ({
+              ...l,
+              ownerUserId: l.ownerUserId || state.users[0].id,
+              tomador: normalizeStoredDecisionMaker(l.tomador),
+            }));
+            writeJson(STORAGE.LEADS, state.leads);
+            const scoped = getScopedLeads();
+            if (!scoped.some((l) => l.id === state.activeLeadId)) {
+              state.activeLeadId = scoped[0] ? scoped[0].id : null;
+              writeStr(STORAGE.ACTIVE_LEAD, state.activeLeadId || '');
+            }
+          }
+
+          if (remoteTs > 0) {
+            state.realtime.updatedAt = remoteTs;
+            writeStr(STORAGE.RT_UPDATED_AT, String(remoteTs));
+          }
+
+          renderHeaderAndKpis();
+          renderHotLeads();
+          renderLeads();
+          if (state.activeTab === 'usuarios') renderUsersView();
+          if (state.activeTab === 'objecoes') renderObjections();
+        } finally {
+          isApplyingRemote = false;
+        }
+      }
+
+      async function fetchWithTimeout(url, options, ms) {
+        const ctrl = new AbortController();
+        const timer = window.setTimeout(() => ctrl.abort(), ms);
+        try {
+          const opts = Object.assign({}, options || {}, { signal: ctrl.signal });
+          const res = await fetch(url, opts);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return await res.json();
+        } finally {
+          window.clearTimeout(timer);
+        }
+      }
+
+      function pushStateToRealtime(immediate) {
+        if (isApplyingRemote) return;
+        const endpoint = buildRealtimeEndpoint();
+        if (!endpoint) return;
+
+        const runPush = async () => {
+          const ts = Date.now();
+          state.realtime.updatedAt = ts;
+          writeStr(STORAGE.RT_UPDATED_AT, String(ts));
+
+          const body = JSON.stringify({
+            clientId: CLIENT_ID,
+            updatedAt: ts,
+            leads: state.leads,
+            users: state.users,
+          });
+
+          try {
+            await fetchWithTimeout(
+              endpoint,
+              { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body },
+              5000
+            );
+            if (state.realtime.status !== 'live') {
+              state.realtime.status = 'live';
+              updateRealtimeUiStatus();
+            }
+          } catch (err) {
+            state.realtime.status = 'error';
+            updateRealtimeUiStatus();
+          }
+        };
+
+        if (rtPushTimer) window.clearTimeout(rtPushTimer);
+        if (immediate) {
+          runPush();
+        } else {
+          rtPushTimer = window.setTimeout(runPush, 400);
+        }
+      }
+
+      async function pullStateFromRealtime(isManual) {
+        const endpoint = buildRealtimeEndpoint();
+        if (!endpoint) return;
+        if (document.hidden && !isManual) return;
+
+        try {
+          const data = await fetchWithTimeout(endpoint, { method: 'GET' }, 4500);
+          state.realtime.status = 'live';
+          updateRealtimeUiStatus();
+
+          if (!data || typeof data !== 'object') {
+            if (state.leads.length > 0 || state.users.length > 1) {
+              pushStateToRealtime(true);
+            }
+            if (isManual) showToast('Conectado à sala ' + state.realtime.roomCode + '.');
+            return;
+          }
+
+          const remoteTs = Number(data.updatedAt) || 0;
+          if (remoteTs > state.realtime.updatedAt) {
+            applyRemoteSnapshot(data);
+            if (isManual) showToast('Carteira sincronizada com a nuvem.');
+          } else {
+            if (state.realtime.updatedAt > remoteTs && (state.leads.length > 0 || state.users.length > 1)) {
+              pushStateToRealtime(true);
+            }
+            if (isManual) showToast('Sincronização em tempo real ativa.');
+          }
+        } catch (err) {
+          state.realtime.status = 'error';
+          updateRealtimeUiStatus();
+          if (isManual) {
+            showToast('Não foi possível conectar no Firebase. O app segue funcionando no modo Local.');
+          }
+        }
+      }
+
+      function stopRealtimePolling() {
+        if (rtPollTimer) {
+          window.clearInterval(rtPollTimer);
+          rtPollTimer = null;
+        }
+        if (rtPushTimer) {
+          window.clearTimeout(rtPushTimer);
+          rtPushTimer = null;
+        }
+      }
+
+      function startRealtimeSync(isAutoStart) {
+        const endpoint = buildRealtimeEndpoint();
+        if (!endpoint) {
+          state.realtime.status = 'local';
+          updateRealtimeUiStatus();
+          if (!isAutoStart) showToast('Informe a URL do Firebase e o Código da Sala.');
+          return;
+        }
+
+        stopRealtimePolling();
+        state.realtime.status = 'connecting';
+        updateRealtimeUiStatus();
+
+        pullStateFromRealtime(!isAutoStart);
+
+        // Polling leve a cada 5s apenas quando a aba está visível (zero bloqueio de main-thread)
+        rtPollTimer = window.setInterval(() => {
+          if (!document.hidden && buildRealtimeEndpoint()) {
+            pullStateFromRealtime(false);
+          }
+        }, 5000);
+      }
+
+      function disconnectRealtime(silent) {
+        stopRealtimePolling();
+        state.realtime.dbUrl = '';
+        state.realtime.roomCode = '';
+        state.realtime.status = 'local';
+        writeStr(STORAGE.RT_URL, '');
+        writeStr(STORAGE.RT_ROOM, '');
+        updateRealtimeUiStatus();
+        if (!silent) showToast('Sincronização desconectada (Modo Local).');
+      }
+
+      function syncAcrossSameBrowserTabs(e) {
+        if (!e || !e.key) return;
+        if (e.key === STORAGE.LEADS || e.key === STORAGE.USERS || e.key === STORAGE.ACTIVE_USER) {
+          isApplyingRemote = true;
+          try {
+            const latestUsers = readJson(STORAGE.USERS, null);
+            if (Array.isArray(latestUsers) && latestUsers.length > 0) state.users = latestUsers;
+            const latestLeads = readJson(STORAGE.LEADS, null);
+            if (Array.isArray(latestLeads)) {
+              state.leads = latestLeads.map((l) => ({
+                ...l,
+                ownerUserId: l.ownerUserId || state.activeUserId,
+                tomador: normalizeStoredDecisionMaker(l.tomador),
+              }));
+            }
+            renderHeaderAndKpis();
+            renderHotLeads();
+            renderLeads();
+            if (state.activeTab === 'usuarios') renderUsersView();
+          } finally {
+            isApplyingRemote = false;
+          }
         }
       }
 
       /* =====================================================================
        * CONSULTA CNPJ (BRASILAPI + MINHA RECEITA) COM REGRA DO TOMADOR
        * ===================================================================== */
-      async function fetchWithTimeout(url, ms) {
-        const ctrl = new AbortController();
-        const t = window.setTimeout(() => ctrl.abort(), ms);
-        try {
-          const res = await fetch(url, { signal: ctrl.signal });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return await res.json();
-        } finally {
-          window.clearTimeout(t);
-        }
-      }
-
       async function lookupCnpjInForm() {
         const doc = digitsOnly(document.getElementById('f-cnpj').value);
         const statusEl = document.getElementById('cnpj-lookup-status');
@@ -2582,9 +2924,9 @@
         try {
           let raw = null;
           try {
-            raw = await fetchWithTimeout('https://brasilapi.com.br/api/cnpj/v1/' + doc, 7000);
+            raw = await fetchWithTimeout('https://brasilapi.com.br/api/cnpj/v1/' + doc, null, 7000);
           } catch (e1) {
-            raw = await fetchWithTimeout('https://minhareceita.org/' + doc, 7000);
+            raw = await fetchWithTimeout('https://minhareceita.org/' + doc, null, 7000);
           }
 
           const razao = raw.razao_social || raw.nome || '';
@@ -2983,10 +3325,6 @@
         const razao = getFirst(['razaosocial', 'razao']);
         const empresa = fantasia || razao || getFirst(['empresa', 'estabelecimento', 'cliente', 'nome']);
 
-        // Regra exata do Tomador de Decisão:
-        // 1) Verifica MEI / Empresário Individual na Razão Social (remove prefixo numérico e valida nome pessoal)
-        // 2) Se empresa/sociedade, busca sócio/administrador na aba Sócios ou coluna correspondente
-        // 3) Se não encontrar pessoa física válida, registra "Não identificado"
         const socioSheetList = doc && partnersByCnpj && partnersByCnpj[doc] ? partnersByCnpj[doc] : [];
         const tomadorCols = getAll(['tomador', 'socio', 'responsavel', 'decisor', 'proprietario', 'gestor', 'administrador']);
         const combinedSocios = socioSheetList.concat(tomadorCols);
@@ -3044,7 +3382,7 @@
         let added = 0;
         let skipped = 0;
         const fresh = [];
-        const chunkSize = 40;
+        const chunkSize = 35;
 
         function step() {
           const end = Math.min(candidates.length, idx + chunkSize);
@@ -3401,6 +3739,9 @@
         document.getElementById('users-count-badge').textContent =
           state.users.length === 1 ? '1 usuário' : state.users.length + ' usuários';
         document.getElementById('u-gemini-key').value = state.geminiKey || '';
+        document.getElementById('rt-db-url').value = state.realtime.dbUrl || '';
+        document.getElementById('rt-room-code').value = state.realtime.roomCode || '';
+        updateRealtimeUiStatus();
 
         listEl.innerHTML = '';
         state.users.forEach((u) => {
@@ -3537,10 +3878,10 @@
             saudacao + '\n\n' +
             'Estou falando diretamente com você' + (knownTomador ? ' (' + lead.tomador + ')' : '') +
             ' pela gestão da ' + empresa + (lead && lead.segmento ? ' (' + lead.segmento + ')' : '') +
-            ' para apresentar um comparativo transparente de taxas e prazos de recebimento (' + settlementLabel + ').\n\n' +
+            ' para apresentar um comparativo transparente de condições comerciais (' + settlementLabel + ').\n\n' +
             (simSummary ? simSummary + '\n\n' : '') +
             (extraNotes ? extraNotes + '\n\n' : '') +
-            'Podemos conversar 3 minutos hoje para avaliar se faz sentido para o seu caixa?'
+            'Podemos conversar 3 minutos hoje para avaliar se faz sentido para o seu negócio?'
           );
         }
 
@@ -3550,7 +3891,7 @@
           '• Recebimento: ' + settlementLabel + '\n' +
           (simSummary ? '\n' + simSummary + '\n' : '\n• Visualização clara do valor líquido a receber por parcela, sem surpresas.\n') +
           (extraNotes ? '\nObservação: ' + extraNotes + '\n' : '') +
-          '\nFico à disposição para simular outra parcela conforme sua necessidade.'
+          '\nFico à disposição para simular outra condição conforme sua necessidade.'
         );
       }
 
@@ -3575,16 +3916,15 @@
           const prompt =
             'Você é um assistente comercial do Nexo Hub. Aprimore o texto abaixo em português objetivo e natural, sem mencionar marcas externas, sem incluir assinatura e usando EXCLUSIVAMENTE os dados reais contidos no texto:\n\n' +
             localText;
-          const resp = await fetch(
+          const data = await fetchWithTimeout(
             'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey),
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
-            }
+            },
+            8000
           );
-          if (!resp.ok) throw new Error('HTTP ' + resp.status);
-          const data = await resp.json();
           const aiText =
             data && data.candidates && data.candidates[0] && data.candidates[0].content &&
             data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
@@ -3615,6 +3955,12 @@
 
         document.getElementById('hdr-user-select').addEventListener('change', (e) => {
           switchActiveUser(e.target.value);
+        });
+
+        document.getElementById('hdr-sync-pill').addEventListener('click', () => {
+          setTab('usuarios');
+          const urlInput = document.getElementById('rt-db-url');
+          if (urlInput) urlInput.focus();
         });
 
         document.getElementById('btn-open-ai-drawer').addEventListener('click', () => openAiDrawer('presentation'));
@@ -3992,6 +4338,7 @@
             state.users = state.users.filter((x) => x.id !== id);
             writeJson(STORAGE.LEADS, state.leads);
             writeJson(STORAGE.USERS, state.users);
+            pushStateToRealtime(false);
             if (state.activeUserId === id) switchActiveUser(fallback.id);
             else {
               saveLeadsAndRefresh();
@@ -4013,6 +4360,7 @@
             if (idx !== -1) {
               state.users[idx] = { ...state.users[idx], name, role };
               writeJson(STORAGE.USERS, state.users);
+              pushStateToRealtime(false);
               document.getElementById('user-form').reset();
               document.getElementById('u-edit-id').value = '';
               document.getElementById('user-form-heading').textContent = 'Adicionar / Editar Usuário';
@@ -4027,6 +4375,7 @@
           const created = { id: genId('user'), name, role };
           state.users.push(created);
           writeJson(STORAGE.USERS, state.users);
+          pushStateToRealtime(false);
           document.getElementById('user-form').reset();
           switchActiveUser(created.id);
         });
@@ -4042,6 +4391,32 @@
           writeStr(STORAGE.GEMINI_KEY, state.geminiKey);
           showToast(state.geminiKey ? 'Chave Gemini salva.' : 'Chave removida.');
         });
+
+        document.getElementById('btn-rt-connect').addEventListener('click', () => {
+          const cleanUrl = normalizeFirebaseUrl(document.getElementById('rt-db-url').value);
+          const cleanRoom = sanitizeRoomCode(document.getElementById('rt-room-code').value);
+          if (!cleanUrl || !cleanRoom) {
+            showToast('Preencha a URL do Firebase e o Código da Sala.');
+            return;
+          }
+          state.realtime.dbUrl = cleanUrl;
+          state.realtime.roomCode = cleanRoom;
+          document.getElementById('rt-db-url').value = cleanUrl;
+          document.getElementById('rt-room-code').value = cleanRoom;
+          writeStr(STORAGE.RT_URL, cleanUrl);
+          writeStr(STORAGE.RT_ROOM, cleanRoom);
+          startRealtimeSync(false);
+        });
+
+        document.getElementById('btn-rt-disconnect').addEventListener('click', () => {
+          disconnectRealtime(false);
+        });
+
+        document.getElementById('btn-rt-guide-toggle').addEventListener('click', () => {
+          document.getElementById('rt-guide-box').classList.toggle('hidden');
+        });
+
+        window.addEventListener('storage', syncAcrossSameBrowserTabs);
 
         document.getElementById('ia-lead-select').addEventListener('change', (e) => {
           setActiveLead(e.target.value || null, true);
@@ -4061,20 +4436,32 @@
       }
 
       /* =====================================================================
-       * INICIALIZAÇÃO
+       * INICIALIZAÇÃO SEGURA E INSTANTÂNEA (< 50ms)
        * ===================================================================== */
       function init() {
-        loadState();
-        document.getElementById('batch-size-select').value = String(state.batchSize);
-        bindEvents();
-        toggleLeadDrawer(false);
-        renderHeaderAndKpis();
-        renderHotLeads();
-        renderLeads();
-        renderSimulator();
-        renderObjections();
-        renderUsersView();
-        setTab(state.activeTab);
+        try {
+          loadState();
+          document.getElementById('batch-size-select').value = String(state.batchSize);
+          bindEvents();
+          toggleLeadDrawer(false);
+          renderHeaderAndKpis();
+          renderHotLeads();
+          renderLeads();
+          renderSimulator();
+          renderObjections();
+          renderUsersView();
+          setTab(state.activeTab);
+          updateRealtimeUiStatus();
+
+          // Deferimento não bloqueante para sincronização opcional configurada
+          if (state.realtime.dbUrl && state.realtime.roomCode) {
+            window.setTimeout(() => {
+              startRealtimeSync(true);
+            }, 450);
+          }
+        } catch (err) {
+          console.error('Erro na inicialização do Nexo Hub:', err);
+        }
       }
 
       if (document.readyState === 'loading') {
